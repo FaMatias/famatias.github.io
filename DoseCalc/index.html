@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoseCalc · Dosificación y balance de masas para potabilización</title>
+<meta name="description" content="Calculadora profesional de dosificación para planta potabilizadora: coagulante, cloro, polímero, ajuste de pH, bombas dosificadoras, autonomía de tanques, lodos y balance de masas. Sin registro.">
+<style>
+:root{--bg:#f4f7fa;--card:#fff;--tx:#14202e;--mut:#5a6b7d;--bd:#d8e2ec;--ac:#0877c9;--ac2:#0a9d6c;--warn:#b45309;--bad:#b91c1c;--chip:#e8f2fa}
+[data-theme="dark"]{--bg:#0d141c;--card:#16212e;--tx:#e8f0f7;--mut:#9db2c5;--bd:#2a3b4d;--ac:#3fa9ff;--ac2:#4ade80;--warn:#fbbf24;--bad:#f87171;--chip:#1d2f42}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:.6rem 1rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0}header .sub{color:var(--mut);font-size:.85rem;width:100%}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:.6rem;padding:.5rem .9rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.btn.small{padding:.3rem .6rem;font-size:.85rem}
+main{max-width:1180px;margin:0 auto;padding:1rem;display:grid;gap:1rem}
+.grid{display:grid;gap:1rem}@media(min-width:900px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:1rem}
+.card h2{margin:.1rem 0 .7rem;font-size:1.02rem}.card h3{margin:.8rem 0 .4rem;font-size:.95rem}
+label{display:block;font-size:.83rem;color:var(--mut);margin:.45rem 0 .15rem}
+input,select{width:100%;padding:.5rem;border:1px solid var(--bd);border-radius:.55rem;background:var(--bg);color:var(--tx);font-size:1rem}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
+.kpi{background:var(--chip);border-radius:.8rem;padding:.7rem}.kpi .v{font-size:1.35rem;font-weight:800}.kpi .l{font-size:.78rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:.4rem .35rem;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}
+.bar{height:1.15rem;border-radius:.4rem;background:var(--chip);overflow:hidden;margin:.25rem 0 .6rem}.bar i{display:block;height:100%;background:var(--ac)}
+.bar.green i{background:var(--ac2)}.bar.amber i{background:var(--warn)}
+.note{font-size:.86rem;color:var(--mut)}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:700}
+.scen{display:flex;gap:.5rem;flex-wrap:wrap}.scen button{background:var(--chip);color:var(--tx);border:1px solid var(--bd);border-radius:2rem;padding:.4rem .8rem;cursor:pointer;font-weight:600}
+canvas{width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:.7rem}
+details summary{cursor:pointer;font-weight:700}code{background:var(--chip);padding:.05rem .3rem;border-radius:.3rem}
+footer{color:var(--mut);font-size:.85rem;text-align:center;padding:1.5rem 1rem}
+@media print{header .btn,.scen,.noprint{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn ghost small" href="https://famatias.github.io/">‹ Inicio</a>
+  <h1>🧪 DoseCalc</h1>
+  <button class="btn ghost small" id="themeBtn" type="button">🌙 Oscuro</button>
+  <span class="sub">Dosificación y balance de masas para potabilización · sin registro, todo queda en tu navegador</span>
+</header>
+<main>
+  <section class="card">
+    <h2>Escenarios de entrenamiento</h2>
+    <div class="scen" id="scenarios"></div>
+    <p class="note">Cargá un escenario o ajustá los valores a mano. Todo se recalcula en vivo.</p>
+  </section>
+
+  <div class="grid c2">
+    <section class="card">
+      <h2>Agua cruda y objetivo</h2>
+      <div class="frow">
+        <div><label>Caudal de planta (m³/h)</label><input id="q" type="number" step="any" value="500"></div>
+        <div><label>Turbidez (NTU)</label><input id="turb" type="number" step="any" value="40"></div>
+        <div><label>pH agua cruda</label><input id="ph" type="number" step="0.1" value="7.4"></div>
+        <div><label>Alcalinidad (mg/L CaCO₃)</label><input id="alk" type="number" step="any" value="120"></div>
+        <div><label>Temperatura (°C)</label><input id="temp" type="number" step="any" value="18"></div>
+        <div><label>Cloro residual deseado (mg/L)</label><input id="clRes" type="number" step="0.1" value="0.8"></div>
+        <div><label>Demanda de cloro (mg/L)</label><input id="clDem" type="number" step="0.1" value="1.2"></div>
+        <div><label>Coagulante</label><select id="coagType"><option value="pac">PAC (policloruro de aluminio)</option><option value="alum">Sulfato de aluminio</option><option value="fecl3">Cloruro férrico</option></select></div>
+      </div>
+      <h3>Dosis (mg/L) — orientativa, editable</h3>
+      <div class="frow">
+        <div><label>Coagulante (mg/L)</label><input id="dCoag" type="number" step="any"></div>
+        <div><label>Polímero (mg/L)</label><input id="dPoly" type="number" step="0.01"></div>
+        <div><label>Cloro total aplicado (mg/L)</label><input id="dCl" type="number" step="0.1"></div>
+      </div>
+      <button class="btn small ghost" id="autoBtn" type="button">↺ Volver a dosis orientativa automática</button>
+      <p class="note" id="autoNote"></p>
+    </section>
+
+    <section class="card">
+      <h2>Productos comerciales y tanques</h2>
+      <div class="frow">
+        <div><label>Coagulante: concentración (%)</label><input id="cCoag" type="number" step="any" value="18"></div>
+        <div><label>Coagulante: densidad (kg/L)</label><input id="rhoCoag" type="number" step="0.01" value="1.25"></div>
+        <div><label>Coagulante: tanque útil (L)</label><input id="tankCoag" type="number" step="any" value="10000"></div>
+        <div><label>Hipoclorito: cloro disponible (%)</label><input id="cCl" type="number" step="any" value="12"></div>
+        <div><label>Hipoclorito: densidad (kg/L)</label><input id="rhoCl" type="number" step="0.01" value="1.20"></div>
+        <div><label>Hipoclorito: tanque útil (L)</label><input id="tankCl" type="number" step="any" value="5000"></div>
+        <div><label>Polímero: solución preparada (%)</label><input id="cPoly" type="number" step="0.1" value="0.2"></div>
+        <div><label>Polímero: densidad (kg/L)</label><input id="rhoPoly" type="number" step="0.01" value="1.00"></div>
+        <div><label>Polímero: tanque útil (L)</label><input id="tankPoly" type="number" step="any" value="1000"></div>
+      </div>
+      <p class="note">La concentración es la del producto tal como lo dosifica la bomba: si preparás solución diluida, poné esa concentración.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Resultados</h2>
+    <div class="kpis" id="kpis"></div>
+    <div style="overflow-x:auto"><table id="resTable"></table></div>
+    <p class="note" id="alerts"></p>
+  </section>
+
+  <div class="grid c2">
+    <section class="card">
+      <h2>Balance de masas (kg/día, sólidos secos)</h2>
+      <div id="balance"></div>
+      <p class="note">Entran sólidos del agua cruda y químicos; salen agua tratada y lodos. Estimación orientativa: SST ≈ 1,5 × NTU, remoción 95&nbsp;%.</p>
+    </section>
+    <section class="card">
+      <h2>Dosis orientativa vs turbidez</h2>
+      <canvas id="chart" width="640" height="360"></canvas>
+      <p class="note">Curva empírica de arranque para jar test, no una receta: el punto marca tu turbidez actual.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Jar test orientativo (vasos de 1 L, stock al 1&nbsp;%)</h2>
+    <div style="overflow-x:auto"><table id="jarTable"></table></div>
+    <p class="note">Prepará stock de coagulante al 1&nbsp;% (10 g/L): cada 1 mL en 1 L aporta 10 mg/L. Mezcla rápida 1 min, lenta 15–20 min, decantación 30 min y medí turbidez, pH y color de cada vaso.</p>
+  </section>
+
+  <section class="card noprint">
+    <h2>Historial y exportación</h2>
+    <div class="scen">
+      <button id="saveBtn" type="button">💾 Guardar cálculo</button>
+      <button id="csvBtn" type="button">⬇ Exportar CSV</button>
+      <button id="printBtn" type="button">🖨 Imprimir / PDF</button>
+      <button id="clearBtn" type="button">🗑 Borrar historial</button>
+    </div>
+    <div style="overflow-x:auto"><table id="histTable"></table></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Fórmulas, supuestos y seguridad</summary>
+      <ul>
+        <li><b>Consumo puro:</b> <code>kg/día = dosis (mg/L) × caudal (m³/h) × 24 / 1000</code>.</li>
+        <li><b>Bomba dosificadora:</b> <code>L/h = dosis × caudal / (1000 × densidad × concentración)</code>, con concentración en fracción (18&nbsp;% → 0,18).</li>
+        <li><b>Autonomía:</b> <code>días = tanque útil (L) / (L/h × 24)</code>.</li>
+        <li><b>Cloro aplicado:</b> <code>demanda + residual deseado</code>. Verificá siempre el residual real en red: la demanda cambia con temperatura, materia orgánica y tiempo de contacto.</li>
+        <li><b>Dosis coagulante orientativa:</b> <code>10 + 25 × log₁₀(1 + NTU/10)</code> mg/L, punto de partida para jar test. Aguas frías (&lt;10&nbsp;°C) o con color suelen pedir más dosis y más tiempo de floculación.</li>
+        <li><b>Alcalinidad consumida:</b> sulfato de aluminio ≈ 0,50 mg CaCO₃ por mg; PAC ≈ 0,30; cloruro férrico ≈ 0,92. Si la alcalinidad residual cae bajo ~30 mg/L, el pH se desploma y la coagulación empeora: ahí entra cal o soda.</li>
+        <li><b>Ajuste de pH:</b> la cal/CO₂ que muestra la app es orientativo según alcalinidad residual y pH de entrada; el ajuste fino se hace con curva de titulación de tu agua.</li>
+        <li><b>Lodos secos:</b> <code>SST removidos + precipitado del coagulante</code> (Al(OH)₃ ≈ 0,26 × dosis de alumbre; PAC ≈ 0,15; Fe(OH)₃ ≈ 0,66 × dosis de FeCl₃). Lodo húmedo estimado al 2&nbsp;% de sólidos.</li>
+      </ul>
+      <p class="warn">⚠️ Seguridad: el hipoclorito libera gas cloro si se mezcla con ácidos; el cloruro férrico y el PAC son corrosivos; la cal es cáustica. Usá EPP, ventilación y las fichas de seguridad (SDS) de cada producto. Nunca mezcles químicos en el mismo tanque o línea sin procedimiento aprobado.</p>
+      <p class="bad">Esta herramienta es de apoyo y entrenamiento: no sustituye el criterio del operador, el jar test, los análisis de laboratorio ni la normativa de agua potable vigente.</p>
+    </details>
+  </section>
+</main>
+<footer>DoseCalc · Fabricio Matías Toso · <a href="https://famatias.github.io/">famatias.github.io</a> · Sin registro ni claves</footer>
+
+<script>
+"use strict";
+/* ===== Núcleo de cálculo (puro, testeable) ===== */
+var COAG = {
+  pac:   {alkFactor:0.30, precip:0.15, label:"PAC"},
+  alum:  {alkFactor:0.50, precip:0.26, label:"Sulfato de aluminio"},
+  fecl3: {alkFactor:0.92, precip:0.66, label:"Cloruro férrico"}
+};
+function autoDoses(turb, temp){
+  var coag = 10 + 25*Math.log10(1 + Math.max(turb,0)/10);
+  if (temp < 10) coag *= 1.15;            // agua fría: flóculo más lento
+  var poly = Math.min(0.05 + 0.002*Math.max(turb,0), 0.5);
+  return {coag:coag, poly:poly};
+}
+function productFlow(doseMgL, qM3h, concPct, rho){
+  // L/h de producto comercial
+  if (!(doseMgL>0) || !(qM3h>0) || !(concPct>0) || !(rho>0)) return 0;
+  return doseMgL*qM3h/(1000*rho*(concPct/100));
+}
+function calcDosage(i){
+  var auto = autoDoses(i.turb, i.temp);
+  var dCoag = i.dCoag!=null ? i.dCoag : auto.coag;
+  var dPoly = i.dPoly!=null ? i.dPoly : auto.poly;
+  var dCl   = i.dCl!=null   ? i.dCl   : (i.clDem + i.clRes);
+  var spec = COAG[i.coagType] || COAG.pac;
+  function stream(dose, conc, rho, tank){
+    var lh = productFlow(dose, i.q, conc, rho);
+    return {dose:dose, pureKgD:dose*i.q*24/1000, lh:lh, prodKgD:lh*rho*24,
+            autonomyD: lh>0 ? tank/(lh*24) : Infinity};
+  }
+  var coag = stream(dCoag, i.cCoag, i.rhoCoag, i.tankCoag);
+  var cl   = stream(dCl,   i.cCl,   i.rhoCl,   i.tankCl);
+  var poly = stream(dPoly, i.cPoly, i.rhoPoly, i.tankPoly);
+  var alkUsed = dCoag*spec.alkFactor;
+  var alkRes = i.alk - alkUsed;
+  // Ajuste pH orientativo
+  var limeMgL = 0, co2MgL = 0;
+  if (alkRes < 30) limeMgL = (30-alkRes)*0.74;          // cal hidratada Ca(OH)2 ~0.74 mg por mg CaCO3 a reponer
+  if (i.ph > 8.2 && alkRes >= 30) co2MgL = (i.ph-8.2)*18; // orden de magnitud, titular en laboratorio
+  // Lodos
+  var sstIn = 1.5*Math.max(i.turb,0);                    // mg/L estimados
+  var dryMgL = sstIn*0.95 + dCoag*spec.precip + dPoly;
+  var dryKgD = dryMgL*i.q*24/1000;
+  var wetM3D = dryKgD/20;                               // 2% sólidos -> 20 kg secos/m3
+  return {auto:auto, coag:coag, cl:cl, poly:poly, alkUsed:alkUsed, alkRes:alkRes,
+          limeMgL:limeMgL, limeKgD:limeMgL*i.q*24/1000, co2MgL:co2MgL, co2KgD:co2MgL*i.q*24/1000,
+          sstIn:sstIn, dryKgD:dryKgD, wetM3D:wetM3D,
+          solidsInKgD:sstIn*i.q*24/1000, chemKgD:coag.pureKgD+cl.pureKgD+poly.pureKgD};
+}
+if (typeof module!=="undefined" && module.exports) module.exports={calcDosage:calcDosage,autoDoses:autoDoses,productFlow:productFlow};
+
+/* ===== Interfaz ===== */
+if (typeof document!=="undefined"){
+var $=function(id){return document.getElementById(id)};
+var manual=false;
+var SCEN=[
+ {n:"🌤 Día normal", v:{q:500,turb:40,ph:7.4,alk:120,temp:18,clRes:0.8,clDem:1.2}},
+ {n:"🌧 Crecida / turbidez alta", v:{q:650,turb:450,ph:7.1,alk:90,temp:16,clRes:0.8,clDem:2.0}},
+ {n:"❄ Agua fría, baja alcalinidad", v:{q:420,turb:25,ph:6.9,alk:45,temp:7,clRes:0.8,clDem:0.9}},
+ {n:"☀ Verano, alta demanda de cloro", v:{q:700,turb:60,ph:7.8,alk:150,temp:27,clRes:1.0,clDem:2.4}},
+ {n:"🏭 Planta chica", v:{q:60,turb:80,ph:7.2,alk:100,temp:20,clRes:0.6,clDem:1.4}}
+];
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?0:v}
+function fmt(v,d){if(!isFinite(v))return "∞";return v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function inputs(){
+  return {q:num("q"),turb:num("turb"),ph:num("ph"),alk:num("alk"),temp:num("temp"),
+    clRes:num("clRes"),clDem:num("clDem"),coagType:$("coagType").value,
+    dCoag:manual?num("dCoag"):null,dPoly:manual?num("dPoly"):null,dCl:manual?num("dCl"):null,
+    cCoag:num("cCoag"),rhoCoag:num("rhoCoag"),tankCoag:num("tankCoag"),
+    cCl:num("cCl"),rhoCl:num("rhoCl"),tankCl:num("tankCl"),
+    cPoly:num("cPoly"),rhoPoly:num("rhoPoly"),tankPoly:num("tankPoly")};
+}
+var last=null;
+function render(){
+  var i=inputs(), r=calcDosage(i); last={i:i,r:r};
+  if(!manual){$("dCoag").value=r.coag.dose.toFixed(1);$("dPoly").value=r.poly.dose.toFixed(2);$("dCl").value=r.cl.dose.toFixed(1);}
+  $("autoNote").textContent=manual?"Dosis manual: tocá el botón para volver a la orientativa.":"Dosis automática orientativa según turbidez"+(i.temp<10?" y agua fría (+15 %)":"")+". Editala y pasa a manual.";
+  $("kpis").innerHTML=
+    kpi(fmt(r.coag.dose,1)+" mg/L","Coagulante ("+COAG[i.coagType].label+")")+
+    kpi(fmt(r.cl.dose,1)+" mg/L","Cloro aplicado")+
+    kpi(fmt(r.poly.dose,2)+" mg/L","Polímero")+
+    kpi(fmt(r.alkRes,0)+" mg/L","Alcalinidad residual CaCO₃")+
+    kpi(fmt(r.dryKgD,0)+" kg/día","Lodos secos estimados")+
+    kpi(fmt(r.wetM3D,1)+" m³/día","Lodo húmedo al 2 %");
+  function kpi(v,l){return '<div class="kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'}
+  var rows=[["Coagulante",r.coag],["Hipoclorito (como Cl₂)",r.cl],["Polímero",r.poly]];
+  $("resTable").innerHTML="<tr><th>Producto</th><th>Dosis mg/L</th><th>Puro kg/día</th><th>Bomba L/h</th><th>Producto kg/día</th><th>Autonomía tanque</th></tr>"+
+    rows.map(function(x){var s=x[1];return "<tr><td>"+x[0]+"</td><td>"+fmt(s.dose,2)+"</td><td>"+fmt(s.pureKgD,1)+"</td><td><b>"+fmt(s.lh,2)+"</b></td><td>"+fmt(s.prodKgD,1)+"</td><td>"+fmt(s.autonomyD,1)+" días</td></tr>"}).join("")+
+    (r.limeMgL>0?"<tr><td>Cal hidratada (ajuste alcalinidad)</td><td>"+fmt(r.limeMgL,1)+"</td><td>"+fmt(r.limeKgD,1)+"</td><td>—</td><td>—</td><td>—</td></tr>":"")+
+    (r.co2MgL>0?"<tr><td>CO₂ (bajar pH, orientativo)</td><td>"+fmt(r.co2MgL,1)+"</td><td>"+fmt(r.co2KgD,1)+"</td><td>—</td><td>—</td><td>—</td></tr>":"");
+  var al=[];
+  if(r.alkRes<30)al.push('<span class="bad">Alcalinidad residual baja ('+fmt(r.alkRes,0)+' mg/L): riesgo de caída de pH, evaluá cal/soda y jar test.</span>');
+  if(i.ph<6.5||i.ph>8.5)al.push('<span class="warn">pH de entrada fuera del rango típico de coagulación (6,5–8,5).</span>');
+  if(r.cl.autonomyD<7)al.push('<span class="warn">Autonomía de hipoclorito menor a una semana: ojo, pierde concentración con calor y luz.</span>');
+  if(i.turb>300)al.push('<span class="warn">Turbidez muy alta: considerá pre-sedimentación y dosis por jar test en cada turno.</span>');
+  $("alerts").innerHTML=al.join("<br>");
+  // Balance
+  var max=Math.max(r.solidsInKgD,r.chemKgD,r.dryKgD,1);
+  function bar(l,v,c){return "<div>"+l+": <b>"+fmt(v,0)+" kg/día</b></div><div class='bar "+c+"'><i style='width:"+Math.max(2,v/max*100)+"%'></i></div>"}
+  $("balance").innerHTML=bar("Sólidos que entran (SST estimado)",r.solidsInKgD,"")+
+    bar("Químicos puros que entran",r.chemKgD,"green")+
+    bar("Lodos secos que salen",r.dryKgD,"amber")+
+    "<p class='note'>Agua tratada: "+fmt(i.q*24,0)+" m³/día. La diferencia entre entradas y lodos queda disuelta en el agua tratada (sales, alcalinidad consumida, cloruros).</p>";
+  // Jar test
+  var f=[0.5,0.75,1,1.25,1.5];
+  $("jarTable").innerHTML="<tr><th>Vaso</th>"+f.map(function(x,i2){return "<th>"+(i2+1)+"</th>"}).join("")+"</tr>"+
+    "<tr><td>Dosis coagulante (mg/L)</td>"+f.map(function(x){return "<td>"+fmt(r.coag.dose*x,1)+"</td>"}).join("")+"</tr>"+
+    "<tr><td>Stock 1 % a agregar (mL en 1 L)</td>"+f.map(function(x){return "<td><b>"+fmt(r.coag.dose*x/10,2)+"</b></td>"}).join("")+"</tr>"+
+    "<tr><td>Polímero (mg/L)</td>"+f.map(function(x){return "<td>"+fmt(r.poly.dose*x,2)+"</td>"}).join("")+"</tr>";
+  drawChart(i,r);
+}
+function drawChart(i,r){
+  var c=$("chart"),x=c.getContext("2d"),W=c.width,H=c.height,pad=44;
+  var dark=document.documentElement.getAttribute("data-theme")==="dark";
+  x.clearRect(0,0,W,H);x.strokeStyle=dark?"#2a3b4d":"#d8e2ec";x.fillStyle=dark?"#9db2c5":"#5a6b7d";x.font="12px system-ui";
+  var maxT=600,maxD=autoDoses(maxT,i.temp).coag*1.15;
+  function X(t){return pad+(W-pad-14)*Math.log10(1+t)/Math.log10(1+maxT)}
+  function Y(d){return H-34-(H-60)*d/maxD}
+  [1,10,50,100,300,600].forEach(function(t){x.beginPath();x.moveTo(X(t),12);x.lineTo(X(t),H-34);x.stroke();x.fillText(t+"",X(t)-8,H-16)});
+  x.fillText("NTU →",W-58,H-16);x.fillText("mg/L",6,20);
+  x.strokeStyle="#0877c9";x.lineWidth=2.5;x.beginPath();
+  for(var t=0;t<=maxT;t+=5){var d=autoDoses(t,i.temp).coag;t===0?x.moveTo(X(t),Y(d)):x.lineTo(X(t),Y(d))}
+  x.stroke();x.lineWidth=1;
+  x.fillStyle="#b45309";x.beginPath();x.arc(X(Math.min(i.turb,maxT)),Y(r.auto.coag),6,0,7);x.fill();
+  x.fillStyle=dark?"#e8f0f7":"#14202e";x.fillText("vos: "+fmt(i.turb,0)+" NTU → "+fmt(r.auto.coag,1)+" mg/L",Math.min(X(i.turb)+10,W-170),Y(r.auto.coag)-10);
+}
+/* escenarios */
+SCEN.forEach(function(s){
+  var b=document.createElement("button");b.type="button";b.textContent=s.n;
+  b.onclick=function(){Object.keys(s.v).forEach(function(k){$(k).value=s.v[k]});manual=false;render()};
+  $("scenarios").appendChild(b);
+});
+["q","turb","ph","alk","temp","clRes","clDem","coagType","cCoag","rhoCoag","tankCoag","cCl","rhoCl","tankCl","cPoly","rhoPoly","tankPoly"]
+ .forEach(function(id){$(id).addEventListener("input",render)});
+["dCoag","dPoly","dCl"].forEach(function(id){$(id).addEventListener("input",function(){manual=true;render()})});
+$("autoBtn").onclick=function(){manual=false;render()};
+/* historial */
+var HKEY="dosecalc-historial";
+function hist(){try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}}
+function renderHist(){
+  var h=hist();
+  $("histTable").innerHTML="<tr><th>Fecha</th><th>Caudal m³/h</th><th>NTU</th><th>Coag mg/L</th><th>Cloro mg/L</th><th>Lodos kg/día</th></tr>"+
+   (h.length?h.map(function(e){return "<tr><td>"+e.f+"</td><td>"+e.q+"</td><td>"+e.turb+"</td><td>"+e.coag+"</td><td>"+e.cl+"</td><td>"+e.lodos+"</td></tr>"}).join("")
+            :"<tr><td colspan='6'>Sin cálculos guardados todavía.</td></tr>");
+}
+$("saveBtn").onclick=function(){
+  var h=hist();h.unshift({f:new Date().toLocaleString("es-AR"),q:last.i.q,turb:last.i.turb,
+    coag:+last.r.coag.dose.toFixed(1),cl:+last.r.cl.dose.toFixed(1),lodos:Math.round(last.r.dryKgD)});
+  localStorage.setItem(HKEY,JSON.stringify(h.slice(0,50)));renderHist();
+};
+$("clearBtn").onclick=function(){localStorage.removeItem(HKEY);renderHist()};
+$("csvBtn").onclick=function(){
+  var i=last.i,r=last.r;
+  var csv="DoseCalc;valor\nCaudal m3/h;"+i.q+"\nTurbidez NTU;"+i.turb+"\npH;"+i.ph+"\nAlcalinidad mg/L;"+i.alk+
+   "\nCoagulante mg/L;"+r.coag.dose.toFixed(2)+"\nBomba coagulante L/h;"+r.coag.lh.toFixed(2)+
+   "\nCloro mg/L;"+r.cl.dose.toFixed(2)+"\nBomba hipoclorito L/h;"+r.cl.lh.toFixed(2)+
+   "\nPolimero mg/L;"+r.poly.dose.toFixed(3)+"\nBomba polimero L/h;"+r.poly.lh.toFixed(2)+
+   "\nAlcalinidad residual mg/L;"+r.alkRes.toFixed(0)+"\nLodos secos kg/dia;"+r.dryKgD.toFixed(0)+"\n";
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="dosecalc.csv";a.click();URL.revokeObjectURL(a.href);
+};
+$("printBtn").onclick=function(){window.print()};
+/* tema */
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);localStorage.setItem("dosecalc-tema",t);
+  $("themeBtn").textContent=t==="dark"?"☀ Claro":"🌙 Oscuro";if(last)render()}
+$("themeBtn").onclick=function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark")};
+setTheme(localStorage.getItem("dosecalc-tema")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+renderHist();
+}
+</script>
+</body>
+</html>
