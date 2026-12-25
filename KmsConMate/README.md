@@ -2,15 +2,17 @@
 
 Me cansé de las apps de mapa animado que te dejan la marca de agua si no pagás, así que me hice la mía.
 
-Armás tu viaje con paradas, le ponés una foto a cada una y, si querés, tu música. La animación sigue la ruta con la cámara, marca los kilómetros y frena en cada parada para mostrar la foto. Al final exportás el video sin marca de agua, listo para YouTube o Shorts.
+Elegís la ciudad de origen y la de destino, y si querés metés paradas en el medio: una, varias o ninguna. A cada punto le podés poner una foto y, si querés, tu música. La animación sigue la ruta con la cámara, marca los kilómetros y frena en cada punto para mostrar la foto. Al final exportás el video sin marca de agua.
 
-- Formatos vertical 9:16, horizontal 16:9 y cuadrado 1:1.
+- Formatos para cada red: vertical 9:16 para Shorts, TikTok e historias de Instagram; horizontal 16:9 para YouTube; 4:5 y 1:1 para el feed de Instagram.
+- Calidad 1080p, 2K o 4K. Para YouTube conviene subir en 2K o 4K aunque grabes con el teléfono, porque le da mejor códec.
+- Cuatro mapas a elegir, como en las apps de siempre: normal de calles, relieve con montañas, satélite, o un esquemático dibujado por mí.
 - Más de 90 ciudades cargadas, paradas a mano con coordenadas e importación de rutas GPX de GPS o reloj.
 - Tres temas y a elegir quién viaja: auto, mate, moto, bici, avión o a pie.
 - El proyecto se guarda en tu navegador o se descarga como archivo.
 - Todo pasa en tu equipo: las fotos y la música no suben a ningún servidor, no hay registro ni rastreadores.
 
-El mapa es un dibujo esquemático propio a partir de las coordenadas de las paradas. No usa mapas de terceros, por eso no lleva marca de agua ni créditos ajenos. La ruta entre paradas es una curva ilustrativa; para el camino exacto, importá tu GPX.
+El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap) y el satélite imágenes de Esri, así que por licencia va el crédito chiquito en una esquina del video. Eso no es marca de agua: es el crédito de quien hizo el mapa. Si querés cero créditos, elegí el esquemático. La ruta entre puntos es una curva ilustrativa; para el camino exacto, importá tu GPX.
 
 Probala acá: https://famatias.github.io/KmsConMate/
 
