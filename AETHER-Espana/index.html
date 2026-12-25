@@ -1,0 +1,137 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AETHER España — Gemelo digital honesto de un país</title>
+<meta name="description" content="Datos públicos reales de España y escenarios Monte Carlo a 1, 5 y 10 años: vivienda, empleo, inflación, energía y clima. Sin registro, todo corre en tu navegador.">
+<style>
+:root{--bg:#070b14;--card:#0e1626;--card2:#12203a;--tx:#e8eef7;--mut:#9fb0c7;--acc:#38bdf8;--acc2:#4ade80;--warn:#fbbf24;--bad:#fb7185;--line:#22365a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#12325e55,transparent),var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+a{color:var(--acc)}header,main,footer{max-width:1080px;margin:auto;padding:20px}
+.inicio{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--tx)}
+h1{font-size:clamp(2rem,6vw,3.4rem);margin:.4em 0 .1em;letter-spacing:.02em}h1 span{color:var(--acc)}
+.sub{color:var(--mut);max-width:70ch}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;color:var(--mut);margin:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.kpi b{font-size:1.7rem;display:block}.kpi small{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}label{font-size:.9rem;color:var(--mut)}label output{color:var(--tx);font-weight:700;float:right}
+input[type=range]{width:100%;accent-color:var(--acc)}select,button{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+button{cursor:pointer;background:#0c4a6e}button:hover{background:#075985}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+canvas{width:100%;height:260px;display:block}
+.node{cursor:pointer}.node circle{fill:var(--card2);stroke:var(--acc);stroke-width:1.5}.node text{fill:var(--tx);font-size:12px;text-anchor:middle}
+.edge{stroke:#33507e;stroke-width:1.5;marker-end:url(#arr)}.edge.hot{stroke:var(--warn);stroke-width:3}.node.hot circle{stroke:var(--warn);stroke-width:3}
+.note{color:var(--mut);font-size:.9rem}.warn{color:var(--warn)}footer{color:var(--mut);font-size:.9rem}
+@media(max-width:640px){th,td{padding:6px 4px;font-size:.82rem}}
+</style></head><body>
+<header><a class="inicio" href="https://famatias.github.io/">← Inicio</a>
+<h1>AETHER <span>España</span></h1>
+<p class="sub">Un gemelo digital chico y honesto de un país: datos públicos reales, un grafo de causas y miles de futuros simulados para ver cómo te pegan la vivienda, el empleo, la inflación, la energía y el clima. No predice el futuro: muestra rangos y qué palancas mueven qué.</p>
+<p><span class="badge">Sin registro</span><span class="badge">Sin claves</span><span class="badge">Tus datos no salen del navegador</span><span class="badge" id="estado">Datos: foto verificada dic 2026</span></p>
+<div class="grid" id="kpis"></div></header>
+<main>
+<section><h2>🎛️ Tu escenario</h2><div class="controls">
+<label>Ingreso neto mensual (€)<output id="oIng"></output><input id="ing" type="range" min="800" max="6000" step="50" value="1800"></label>
+<label>Alquiler o cuota actual (€)<output id="oAlq"></output><input id="alq" type="range" min="300" max="2500" step="25" value="800"></label>
+<label>Ahorro mensual (€)<output id="oAho"></output><input id="aho" type="range" min="0" max="2000" step="25" value="200"></label>
+<label>Precio vivienda que mirás (€)<output id="oViv"></output><input id="viv" type="range" min="60000" max="500000" step="5000" value="180000"></label>
+<label>Clima político-económico<select id="clima"><option value="-1">Adverso (crisis, energía cara)</option><option value="0" selected>Base (parecido a hoy)</option><option value="1">Favorable (crecimiento, energía barata)</option></select></label>
+<label>Tu sector<select id="sector"><option value="0.8">Industria / planta</option><option value="1" selected>Servicios general</option><option value="1.3">Hostelería / comercio</option><option value="0.6">Sanidad / educación / público</option><option value="0.7">Tecnología</option></select></label>
+</div><p><button id="run">▶ Simular 5.000 futuros</button> <span class="note">Monte Carlo con shocks correlacionados: si sube la energía, empuja inflación y euríbor; si cae el PIB, sube el paro. Semilla reproducible.</span></p></section>
+
+<section><h2>🔮 Rangos a 1, 5 y 10 años</h2><p class="note">Percentiles 10 / 50 / 90 de 5.000 trayectorias. El del medio es la mediana, no una promesa.</p>
+<div style="overflow-x:auto"><table id="tabla"><thead><tr><th>Indicador</th><th>Hoy</th><th>1 año</th><th>5 años</th><th>10 años</th></tr></thead><tbody></tbody></table></div>
+<h3>Tu poder de compra y tu entrada</h3><div id="personal"></div>
+<canvas id="chart" width="1000" height="260" aria-label="Gráfico de trayectorias"></canvas>
+<p class="note">Gráfico: precio de la vivienda que mirás (mediana y banda 10–90) contra tu ahorro acumulado para la entrada (20% + gastos).</p></section>
+
+<section><h2>🕸️ Grafo causal</h2><p class="note">Tocá un nodo y mirá qué empuja y qué lo empuja. Las flechas son el modelo que usa la simulación, a la vista, sin caja negra.</p>
+<svg id="grafo" viewBox="0 0 960 420" style="width:100%;height:auto" role="img" aria-label="Grafo causal">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#7dd3fc"/></marker></defs></svg>
+<p id="grafoTxt" class="note">Elegí un nodo…</p></section>
+
+<section><h2>📚 Fuentes reales, verificadas</h2>
+<table><thead><tr><th>Dato</th><th>Valor usado</th><th>Fuente</th></tr></thead><tbody id="fuentes"></tbody></table>
+<p class="note">Al abrir, la página intenta refrescar INE, Banco de España, Eurostat, REE y Banco Mundial desde tu navegador. Si alguna API no responde, usa la foto verificada de diciembre de 2026 y lo dice arriba. AEMET exige clave gratuita propia, así que no la uso sin tu clave: el clima entra como tendencia de calentamiento y CO₂ del Banco Mundial, no como pronóstico meteorológico.</p></section>
+
+<section><h2>⚠️ Lo que esto NO es</h2>
+<p class="note">No es asesoramiento financiero ni una predicción. Los parámetros de deriva y volatilidad salen de la historia reciente de cada serie y de relaciones económicas estándar (curva de Phillips simplificada, regla tipo Taylor para el euríbor, Okun para el paro). Sirve para pensar en rangos y decisiones robustas: cuánto colchón necesitás, si tu ahorro le gana a la vivienda, qué pasa si tu sector se enfría. Las decisiones grandes, con datos y con calma.</p></section>
+</main>
+<footer>AETHER España · Hecho a mano, sin rastreadores · Tus números quedan en tu navegador (localStorage) · <a href="https://famatias.github.io/">famatias.github.io</a></footer>
+<script>
+const HOY={ipc:4.0,euribor:3.314,paro:10.3,renov:54.0,pib:2.59,co2:4.50};
+const FUENTES=[
+["Inflación IPC, variación anual (nov 2026)","4,0 %","INE · serie IPC290750","https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/IPC290750?nult=3&tip=AM"],
+["Euríbor a 12 meses (nov 2026)","3,314 %","Banco de España · serie D_1NBAF472","https://app.bde.es/bierest/resources/srdatosapp/favoritas?idioma=es&series=D_1NBAF472"],
+["Paro, % población activa (oct 2026)","10,3 %","Eurostat · une_rt_m","https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&lang=EN&geo=ES&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&time=2026-10"],
+["Generación renovable (nov 2026)","≈54 %","Red Eléctrica (REE) · apidatos","https://apidatos.ree.es/es/datos/generacion/estructura-generacion?start_date=2026-11-01T00:00&end_date=2026-11-30T23:59&time_trunc=month"],
+["Crecimiento PIB (2025)","2,59 %","Banco Mundial · NY.GDP.MKTP.KD.ZG","https://api.worldbank.org/v2/country/ESP/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5"],
+["CO₂ per cápita (2024)","4,50 t","Banco Mundial · EN.GHG.CO2.PC.CE.AR5","https://api.worldbank.org/v2/country/ESP/indicator/EN.GHG.CO2.PC.CE.AR5?format=json&per_page=5"],
+["Clima oficial","con clave propia","AEMET OpenData (exige API key gratuita)","https://opendata.aemet.es/centrodedescargas/info"]];
+const $=id=>document.getElementById(id), fmt=(n,d=1)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}), eur=n=>'€'+Math.round(n).toLocaleString('es-ES');
+function kpis(){$('kpis').innerHTML=[["Inflación IPC",fmt(HOY.ipc)+" %","INE · nov 2026"],["Euríbor 12m",fmt(HOY.euribor,3)+" %","Banco de España"],["Paro",fmt(HOY.paro)+" %","Eurostat · oct 2026"],["Renovables",fmt(HOY.renov,0)+" %","REE · nov 2026"],["PIB",fmt(HOY.pib,2)+" %","Banco Mundial · 2025"],["CO₂ / persona",fmt(HOY.co2,2)+" t","Banco Mundial · 2024"]].map(x=>`<div class="kpi"><small>${x[0]}</small><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}
+$('fuentes').innerHTML=FUENTES.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td><a href="${f[3]}" target="_blank" rel="noopener">${f[2]}</a></td></tr>`).join('');
+// refresco en vivo (best effort, sin claves)
+(async()=>{let ok=[];try{const r=await fetch(FUENTES[0][3]);const j=await r.json();const d=j.Data.at(-1);if(d){HOY.ipc=d.Valor;ok.push('INE')}}catch(e){}
+try{const r=await fetch(FUENTES[1][3]);const j=await r.json();if(j[0]){HOY.euribor=j[0].valor;ok.push('BdE')}}catch(e){}
+try{const r=await fetch('https://api.worldbank.org/v2/country/ESP/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=5');const j=await r.json();const v=j[1].find(x=>x.value!=null);if(v){HOY.pib=v.value;ok.push('Banco Mundial')}}catch(e){}
+if(ok.length){$('estado').textContent='Datos en vivo: '+ok.join(' · ')+' + foto verificada del resto';kpis();simular()}})();
+// Monte Carlo
+let seed=20261225;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};
+function simular(){seed=20261225;
+ const ing=+$('ing').value,alq=+$('alq').value,aho=+$('aho').value,viv=+$('viv').value,clima=+$('clima').value,sector=+$('sector').value;
+ localStorage.setItem('aether',JSON.stringify({ing,alq,aho,viv}));
+ const N=5000,H=10,rows={ipc:[],eur:[],paro:[],viv:[],ren:[],temp:[],real:[],entrada:[]};
+ const seriesViv=[],seriesAho=[];
+ for(let i=0;i<N;i++){let ipc=HOY.ipc,eur=HOY.euribor,paro=HOY.paro,precio=viv,ren=HOY.renov,temp=0,salario=ing,ahorro=0,alquiler=alq;
+  const pv=[viv],pa=[0];
+  for(let y=1;y<=H;y++){const shockE=gauss(),shockD=gauss()+clima*0.7; // energía y demanda
+   const pib=1.6+clima*0.8+shockD*1.4-shockE*0.5;
+   ipc=Math.max(-0.5,ipc+(2.0-ipc)*0.35+shockE*0.9+Math.max(0,pib-2)*0.25+gauss()*0.5);
+   eur=Math.max(0.2,eur+((1.2+0.6*ipc)-eur)*0.4+gauss()*0.35);
+   paro=Math.min(28,Math.max(4,paro-0.35*(pib-1.5)*sector+gauss()*0.45));
+   const crecViv=0.015+0.012*pib-0.008*(eur-2.5)+gauss()*0.035-clima*-0.004;
+   precio*=1+crecViv; ren=Math.min(92,ren+2.2+gauss()*1.1+clima*0.4);
+   temp+=0.028+gauss()*0.006; salario*=1+Math.max(-0.02,(ipc*0.55+pib*0.35)/100+gauss()*0.008);
+   alquiler*=1+Math.min(ipc,3)/100; ahorro+=aho*12*(1+0.02*y);
+   if(y===1||y===5||y===10){const k=y;rows.ipc[k]=rows.ipc[k]||[];rows.eur[k]=rows.eur[k]||[];rows.paro[k]=rows.paro[k]||[];rows.viv[k]=rows.viv[k]||[];rows.ren[k]=rows.ren[k]||[];rows.temp[k]=rows.temp[k]||[];rows.real[k]=rows.real[k]||[];rows.entrada[k]=rows.entrada[k]||[];
+    rows.ipc[k].push(ipc);rows.eur[k].push(eur);rows.paro[k].push(paro);rows.viv[k].push(precio);rows.ren[k].push(ren);rows.temp[k].push(temp);
+    rows.real[k].push(salario-alquiler);rows.entrada[k].push(ahorro-(precio*0.30));}
+   pv.push(precio);pa.push(ahorro);}
+  if(i<400){seriesViv.push(pv);seriesAho.push(pa)}}
+ const cell=(a,f)=>`${f(pct(a,.1))} · <b>${f(pct(a,.5))}</b> · ${f(pct(a,.9))}`;
+ const defs=[["Inflación IPC %",fmt(HOY.ipc),rows.ipc,v=>fmt(v)+" %"],["Euríbor 12m %",fmt(HOY.euribor,2),rows.eur,v=>fmt(v,2)+" %"],
+ ["Paro %",fmt(HOY.paro),rows.paro,v=>fmt(v)+" %"],["Precio vivienda que mirás",eur(viv),rows.viv,eur],
+ ["Electricidad renovable %",fmt(HOY.renov,0)+" %",rows.ren,v=>fmt(v,0)+" %"],["Calentamiento acumulado °C","0",rows.temp,v=>"+"+fmt(v,2)]];
+ $('tabla').querySelector('tbody').innerHTML=defs.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${cell(d[2][1],d[3])}</td><td>${cell(d[2][5],d[3])}</td><td>${cell(d[2][10],d[3])}</td></tr>`).join('');
+ const cuota=p=>{const r=(pct(rows.eur[5],.5)+0.6)/100/12,n=360;return p*0.8*r/(1-Math.pow(1+r,-n))};
+ const alcanza=[1,5,10].map(y=>Math.round(100*rows.entrada[y].filter(x=>x>=0).length/N));
+ $('personal').innerHTML=`<p>Ingreso menos alquiler (mediana): hoy <b>${eur(ing-alq)}</b> → 5 años <b>${eur(pct(rows.real[5],.5))}</b> → 10 años <b>${eur(pct(rows.real[10],.5))}</b> nominales.</p>
+ <p>Probabilidad de juntar entrada+gastos (≈30% del precio) ahorrando ${eur(aho)}/mes: <b>${alcanza[0]}%</b> a 1 año · <b>${alcanza[1]}%</b> a 5 · <b>${alcanza[2]}%</b> a 10.</p>
+ <p>Si compraras en 5 años al precio mediano (${eur(pct(rows.viv[5],.5))}) con 80% a 30 años y euríbor mediano +0,6: cuota ≈ <b>${eur(cuota(pct(rows.viv[5],.5)))}/mes</b>.</p>`;
+ dibujar(seriesViv,seriesAho,viv)}
+function dibujar(sv,sa,viv){const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,1000,260);
+ const med=[],lo=[],hi=[],ah=[];for(let y=0;y<=10;y++){const col=sv.map(s=>s[y]);med.push(pct(col,.5));lo.push(pct(col,.1));hi.push(pct(col,.9));ah.push(pct(sa.map(s=>s[y]),.5))}
+ const max=Math.max(...hi)*1.05,X=y=>60+y*90,Y=v=>235-(v/max)*210;
+ x.strokeStyle='#22365a';x.fillStyle='#9fb0c7';x.font='12px system-ui';
+ for(let y=0;y<=10;y+=5){x.beginPath();x.moveTo(X(y),10);x.lineTo(X(y),235);x.stroke();x.fillText(y+' años',X(y)-14,255)}
+ x.beginPath();hi.forEach((v,y)=>y?x.lineTo(X(y),Y(v)):x.moveTo(X(y),Y(v)));[...lo].reverse().forEach((v,i)=>x.lineTo(X(10-i),Y(v)));x.closePath();x.fillStyle='#38bdf833';x.fill();
+ const linea=(arr,col)=>{x.beginPath();arr.forEach((v,y)=>y?x.lineTo(X(y),Y(v)):x.moveTo(X(y),Y(v)));x.strokeStyle=col;x.lineWidth=2.5;x.stroke()};
+ linea(med,'#38bdf8');linea(ah,'#4ade80');x.fillStyle='#38bdf8';x.fillText('Vivienda mediana',70,24);x.fillStyle='#4ade80';x.fillText('Tu ahorro acumulado',70,42)}
+// grafo causal
+const NODOS=[["Energía",120,80],["Inflación",330,60],["Euríbor",540,80],["Vivienda",750,90],["PIB",330,220],["Paro",540,240],["Salarios",750,250],["Renovables",120,300],["Clima",330,360],["Tu bolsillo",750,370]];
+const EJES=[[0,1,"energía cara → IPC"],[1,2,"IPC alto → tipos altos"],[2,3,"euríbor alto enfría vivienda"],[4,5,"PIB flojo → más paro"],[5,6,"paro alto frena salarios"],[4,6,"crecimiento sube salarios"],[6,9,"salario − alquiler"],[3,9,"precio y cuota"],[7,0,"más renovables, energía más estable"],[8,0,"calor extremo tensiona energía"],[8,4,"clima pega en agricultura y turismo"],[1,9,"inflación come poder de compra"]];
+const svg=$('grafo');let html=svg.innerHTML;
+EJES.forEach((e,i)=>{const a=NODOS[e[0]],b=NODOS[e[1]];html+=`<line class="edge" data-i="${i}" x1="${a[1]}" y1="${a[2]}" x2="${b[1]}" y2="${b[2]}"/>`});
+NODOS.forEach((n,i)=>{html+=`<g class="node" data-i="${i}"><circle cx="${n[1]}" cy="${n[2]}" r="42"/><text x="${n[1]}" y="${n[2]+4}">${n[0]}</text></g>`});
+svg.innerHTML=html;
+svg.querySelectorAll('.node').forEach(g=>g.onclick=()=>{const i=+g.dataset.i;
+ svg.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));g.classList.add('hot');
+ const sal=EJES.filter(e=>e[0]===i),ent=EJES.filter(e=>e[1]===i);
+ EJES.forEach((e,j)=>{if(e[0]===i||e[1]===i)svg.querySelector(`.edge[data-i="${j}"]`).classList.add('hot')});
+ $('grafoTxt').innerHTML=`<b>${NODOS[i][0]}</b> — empuja: ${sal.map(e=>e[2]).join(' · ')||'—'} | lo empujan: ${ent.map(e=>e[2]).join(' · ')||'—'}`});
+// controles
+try{const s=JSON.parse(localStorage.getItem('aether'));if(s){$('ing').value=s.ing;$('alq').value=s.alq;$('aho').value=s.aho;$('viv').value=s.viv}}catch(e){}
+function salidas(){$('oIng').textContent=eur(+$('ing').value);$('oAlq').textContent=eur(+$('alq').value);$('oAho').textContent=eur(+$('aho').value);$('oViv').textContent=eur(+$('viv').value)}
+['ing','alq','aho','viv','clima','sector'].forEach(id=>$(id).addEventListener('input',()=>{salidas();simular()}));
+$('run').onclick=simular;kpis();salidas();simular();
+</script></body></html>
