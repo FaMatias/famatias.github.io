@@ -567,7 +567,7 @@ function cargarProyecto(p){
   $("titulo").value=p.titulo||"KMS CON MATE";$("subtitulo").value=p.subtitulo||"";
   $("formato").value=p.formato||"vertical";$("calidad").value=p.calidad||"1080";$("mapa").value=p.mapa||"normal";$("duracion").value=p.duracion||16;
   $("tema").value=p.tema||"celeste";$("vehiculo").value=p.vehiculo||"🚗";
-  paradas=(p.paradas||[]).map(x=>({nombre:x.nombre,lat:x.lat,lng:x.lng,foto:null,img:null}));
+  paradas=(p.paradas||[]).map(x=>{const c=buscarCiudad(x.nombre);const lejos=c&&(Math.abs(c[1]-x.lat)>0.25||Math.abs(c[2]-x.lng)>0.25);return{nombre:x.nombre,lat:lejos?c[1]:x.lat,lng:lejos?c[2]:x.lng,foto:null,img:null};});
   if(paradas.length<2)paradas=PRESETS.escapada.map(x=>({nombre:x[0],lat:x[1],lng:x[2],foto:null,img:null}));
   renderParadas();aplicarFormato();tActual=0;dibujar(0);
 }
