@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KMS CON MATE · Mapa animado de viajes sin marca de agua</title>
+<meta name="description" content="Armá el mapa animado de tu viaje, con fotos por parada y música, y exportalo en video sin marca de agua. Todo en tu navegador, sin registro.">
+<style>
+:root{--bg:#0d1526;--panel:#16213a;--panel2:#1c2a4a;--tx:#eef3fb;--mut:#9fb0cc;--cel:#74acdf;--cel2:#a8d4f0;--gold:#f6c453;--ok:#4ade80;--err:#f87171;--line:#2a3a5f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--cel2)}header{padding:18px 20px 6px;max-width:1280px;margin:auto}
+.inicio{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-weight:600}
+h1{margin:14px 0 4px;font-size:clamp(28px,5vw,44px);letter-spacing:.5px}h1 .mate{color:var(--cel)}
+.sub{color:var(--mut);max-width:760px;line-height:1.5;margin:0 0 8px}
+main{max-width:1280px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--cel);color:#081527}
+button.sec{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stop{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.stop .top{display:flex;gap:8px;align-items:center}.stop .num{background:var(--cel);color:#081527;font-weight:800;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.stop input[type=text]{flex:1}.stop .mini{padding:6px 9px;border-radius:8px}
+.stop label{margin:8px 0 2px}.stop .coords{font-size:12px;color:var(--mut)}
+.stage{position:sticky;top:14px}
+canvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);background:#0a1222;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.stage.vertical canvas{max-width:460px;margin:auto}
+.transport{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.transport input[type=range]{flex:1;min-width:140px}
+#estado{color:var(--mut);min-height:22px;margin-top:8px;line-height:1.45}
+#estado b{color:var(--ok)}#estado .mal{color:var(--err)}
+video{width:100%;max-width:460px;border-radius:14px;margin-top:10px;display:none}
+.note{font-size:13px;color:var(--mut);line-height:1.55}
+footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <a class="inicio" href="https://famatias.github.io/">← Inicio</a>
+  <h1>KMS CON <span class="mate">MATE</span> 🧉</h1>
+  <p class="sub">El mapa animado de tu viaje, sin marca de agua y sin pagar nada: paradas, fotos, música y video listo para YouTube o Shorts. Todo se hace en tu navegador; tus fotos no suben a ningún servidor.</p>
+</header>
+<main>
+  <div>
+    <section class="panel">
+      <h2>1 · Tu viaje</h2>
+      <label for="titulo">Título del video</label>
+      <input id="titulo" type="text" value="KMS CON MATE">
+      <label for="subtitulo">Subtítulo</label>
+      <input id="subtitulo" type="text" value="Escapada de fin de semana">
+      <div class="row">
+        <div><label for="formato">Formato</label>
+          <select id="formato"><option value="vertical">Vertical 9:16 · Shorts/Reels</option><option value="horizontal">Horizontal 16:9 · YouTube</option><option value="cuadrado">Cuadrado 1:1</option></select></div>
+        <div><label for="duracion">Duración (segundos)</label>
+          <input id="duracion" type="number" min="8" max="45" step="1" value="16"></div>
+      </div>
+      <div class="row">
+        <div><label for="tema">Tema</label>
+          <select id="tema"><option value="celeste">Celeste y blanco</option><option value="noche">Noche de ruta</option><option value="atardecer">Atardecer</option></select></div>
+        <div><label for="vehiculo">Quién viaja</label>
+          <select id="vehiculo"><option value="🚗">🚗 Auto</option><option value="🧉">🧉 Mate</option><option value="🏍️">🏍️ Moto</option><option value="🚲">🚲 Bici</option><option value="✈️">✈️ Avión</option><option value="🚶">🚶 A pie</option></select></div>
+      </div>
+      <label for="musica">Música de fondo (opcional, un MP3 tuyo)</label>
+      <input id="musica" type="file" accept="audio/*">
+      <p class="note">Ojo con YouTube: si la música tiene derechos, te puede reclamar el video. Mejor música libre o tuya.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2 · Paradas</h2>
+      <div id="paradas"></div>
+      <label for="ciudad">Agregar una ciudad</label>
+      <input id="ciudad" list="ciudades" placeholder="Escribí y elegí: Montblanc, Tarragona, Córdoba…">
+      <datalist id="ciudades"></datalist>
+      <div class="btns"><button type="button" id="agregar">+ Agregar parada</button></div>
+      <label>¿No está tu lugar? Cargalo a mano</label>
+      <div class="row"><input id="customNombre" type="text" placeholder="Nombre"><input id="customCoords" type="text" placeholder="Lat, Lng  ej: 41.37, 1.16"></div>
+      <div class="btns"><button type="button" class="sec" id="agregarCustom">+ Agregar a mano</button></div>
+      <label for="gpx">O importá la ruta de tu GPS / reloj (archivo GPX)</label>
+      <input id="gpx" type="file" accept=".gpx,application/gpx+xml,text/xml">
+      <div class="btns">
+        <button type="button" class="sec" data-preset="escapada">Ejemplo: escapada</button>
+        <button type="button" class="sec" data-preset="norte">Ejemplo: norte</button>
+        <button type="button" class="sec" data-preset="andalucia">Ejemplo: Andalucía</button>
+      </div>
+      <p class="note">A cada parada le podés poner una foto: aparece en el video cuando llegás. Renombrá las paradas como quieras, por ejemplo «Casa».</p>
+    </section>
+
+    <section class="panel">
+      <h2>3 · Guardar el proyecto</h2>
+      <div class="btns">
+        <button type="button" class="sec" id="guardar">Guardar en este navegador</button>
+        <button type="button" class="sec" id="descargarJson">Descargar proyecto</button>
+        <label class="sec" style="display:inline-block;padding:11px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);color:var(--tx);font-weight:700;cursor:pointer;margin:0">Abrir proyecto<input id="abrirJson" type="file" accept="application/json" hidden></label>
+      </div>
+      <p class="note">Las fotos no se guardan en el proyecto: se eligen de nuevo cada vez. Así nada tuyo queda dando vueltas.</p>
+    </section>
+  </div>
+
+  <div class="stage vertical" id="stage">
+    <canvas id="lienzo" width="720" height="1280"></canvas>
+    <div class="transport">
+      <button type="button" id="play">▶ Ver animación</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posición del video">
+      <span id="reloj">0,0 s</span>
+    </div>
+    <div class="btns">
+      <button type="button" id="exportar">⬇ Exportar video sin marca de agua</button>
+    </div>
+    <p id="estado"></p>
+    <video id="previa" controls playsinline></video>
+    <p class="note">El video se graba en tiempo real mientras se reproduce la animación, así que tarda lo mismo que dura. Sale en WebM (o MP4 si tu navegador lo soporta): YouTube y Shorts lo aceptan tal cual.</p>
+  </div>
+</main>
+<footer>
+  Hecho a mano, sin rastreadores ni registro. El mapa es un dibujo esquemático propio a partir de las coordenadas de tus paradas: no usa mapas de terceros, por eso no lleva marca de agua ni créditos ajenos. La ruta entre paradas es una curva ilustrativa, no el camino exacto por carretera; para la ruta real, importá tu GPX.
+</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CIUDADES=[
+["Montblanc",41.376,1.161],["Tarragona",41.119,1.245],["Lleida",41.617,0.620],["Barcelona",41.387,2.170],["Girona",41.979,2.821],["Reus",41.156,1.107],["Salou",41.077,1.144],["Sitges",41.237,1.806],["Valencia",39.470,-0.376],["Alicante",38.346,-0.491],["Castellón",39.986,-0.051],["Murcia",37.992,-1.130],["Almería",36.838,-2.459],["Granada",37.177,-3.598],["Málaga",36.721,-4.421],["Córdoba (España)",37.884,-4.779],["Sevilla",37.389,-5.984],["Cádiz",36.527,-6.288],["Huelva",37.261,-6.945],["Jaén",37.779,-3.784],["Madrid",40.417,-3.704],["Toledo",39.862,-4.027],["Segovia",40.948,-4.118],["Ávila",40.657,-4.701],["Salamanca",40.970,-5.664],["Valladolid",41.652,-4.724],["Burgos",42.341,-3.702],["León",42.599,-5.571],["Palencia",42.009,-4.529],["Soria",41.764,-2.468],["Logroño",42.466,-2.445],["Pamplona",42.812,-1.646],["Vitoria-Gasteiz",42.846,-2.673],["Bilbao",43.263,-2.935],["San Sebastián",43.318,-1.981],["Santander",43.462,-3.810],["Oviedo",43.362,-5.849],["Gijón",43.532,-5.661],["A Coruña",43.362,-8.396],["Santiago de Compostela",42.878,-8.545],["Vigo",42.240,-8.720],["Pontevedra",42.431,-8.644],["Ourense",42.336,-7.864],["Lugo",43.012,-7.556],["Huesca",42.136,-0.408],["Teruel",40.345,-1.107],["Albarracín",40.407,-1.444],["Sos del Rey Católico",42.497,-1.215],["Jaca",42.571,-0.549],["Cuenca",40.071,-2.134],["Guadalajara",40.633,-3.167],["Ciudad Real",38.986,-3.929],["Albacete",38.994,-1.858],["Badajoz",38.879,-6.970],["Cáceres",39.476,-6.372],["Mérida",38.916,-6.344],["Palma",39.570,2.650],["Ibiza",38.908,1.433],["Menorca (Mahón)",39.889,4.265],["Las Palmas",28.124,-15.431],["Santa Cruz de Tenerife",28.469,-16.251],["Andorra la Vella",42.507,1.522],["Lisboa",38.722,-9.139],["Oporto",41.158,-8.629],["Córdoba (Argentina)",-31.420,-64.189],["Buenos Aires",-34.604,-58.382],["Rosario",-32.944,-60.650],["Mendoza",-32.890,-68.827],["Salta",-24.782,-65.423],["San Miguel de Tucumán",-26.824,-65.222],["Mar del Plata",-38.005,-57.542],["Bariloche",-41.134,-71.309],["Ushuaia",-54.801,-68.303],["Iguazú",-25.695,-54.436],["La Plata",-34.921,-57.954],["Santa Fe (Argentina)",-31.633,-60.700],["Paraná",-31.733,-60.529],["San Juan (Argentina)",-31.537,-68.536],["Neuquén",-38.952,-68.059],["Santiago de Chile",-33.449,-70.669],["Montevideo",-34.901,-56.164],["Asunción",-25.263,-57.575],["La Paz",-16.490,-68.119],["Lima",-12.046,-77.043],["Bogotá",4.711,-74.072],["Ciudad de México",19.433,-99.133],["París",48.857,2.352],["Roma",41.903,12.496],["Londres",51.507,-0.128],["Berlín",52.520,13.405],["Ámsterdam",52.368,4.904],["Bruselas",50.851,4.352],["Viena",48.208,16.374],["Praga",50.076,14.438],["Varsovia",52.230,21.011],["Atenas",37.984,23.728],["Estambul",41.008,28.978]
+];
+const PRESETS={
+ escapada:[["Lleida",41.617,0.620],["Montblanc",41.376,1.161],["Tarragona",41.119,1.245]],
+ norte:[["Bilbao",43.263,-2.935],["San Sebastián",43.318,-1.981],["Pamplona",42.812,-1.646]],
+ andalucia:[["Sevilla",37.389,-5.984],["Córdoba (España)",37.884,-4.779],["Granada",37.177,-3.598],["Málaga",36.721,-4.421]]
+};
+const TEMAS={
+ celeste:{mar1:"#bfe0f5",mar2:"#8fc7ec",tierra:"#fdfdf8",borde:"#74acdf",ruta:"#1d6fb8",ruta2:"#f6c453",pin:"#1d6fb8",txt:"#12314f",pill:"rgba(255,255,255,.92)",card:"#ffffff",cardTx:"#12314f"},
+ noche:{mar1:"#0a1730",mar2:"#12264d",tierra:"#1b2c4e",borde:"#33507e",ruta:"#74acdf",ruta2:"#f6c453",pin:"#f6c453",txt:"#eef3fb",pill:"rgba(10,20,40,.88)",card:"#16213a",cardTx:"#eef3fb"},
+ atardecer:{mar1:"#f7c59f",mar2:"#e88ca0",tierra:"#fff3e2",borde:"#d97757",ruta:"#b83a5e",ruta2:"#f6c453",pin:"#b83a5e",txt:"#4a1f2b",pill:"rgba(255,248,240,.92)",card:"#fff8f0",cardTx:"#4a1f2b"}
+};
+// Península ibérica simplificada [lng,lat], dibujo propio
+const IBERIA=[[-9.3,43.7],[-8.9,43.8],[-7.9,43.8],[-6.2,43.7],[-4.4,43.8],[-1.8,43.4],[-1.7,43.2],[3.2,42.4],[3.0,41.9],[2.2,41.4],[1.2,41.1],[0.2,39.9],[-0.3,39.5],[-0.7,38.0],[-2.2,36.7],[-4.4,36.7],[-5.4,36.0],[-6.3,36.5],[-7.0,37.2],[-8.9,37.0],[-8.9,38.9],[-9.4,38.9],[-8.9,41.1],[-8.9,42.0],[-9.3,43.0]];
+let paradas=PRESETS.escapada.map(p=>({nombre:p[0],lat:p[1],lng:p[2],foto:null,img:null}));
+let musicaURL=null, audioCtx=null, audioSrc=null, audioDest=null;
+const lienzo=$("lienzo"), ctx=lienzo.getContext("2d");
+let tActual=0, reproduciendo=false, ultimoTs=null, grabando=false;
+
+function haversine(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const s=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+function distTotal(){let d=0;for(let i=1;i<paradas.length;i++)d+=haversine(paradas[i-1],paradas[i]);return d;}
+function fmtKm(d){return d<10?d.toFixed(1).replace(".",","):Math.round(d).toLocaleString("es-ES");}
+function estado(html){$("estado").innerHTML=html;}
+
+// ---------- editor de paradas ----------
+function renderParadas(){
+  const cont=$("paradas");cont.innerHTML="";
+  paradas.forEach((p,i)=>{
+    const d=document.createElement("div");d.className="stop";
+    d.innerHTML=`<div class="top"><span class="num">${i+1}</span><input type="text" value="${p.nombre.replace(/"/g,"&quot;")}" aria-label="Nombre de la parada">
+      <button type="button" class="mini sec" data-a="up" title="Subir">↑</button>
+      <button type="button" class="mini sec" data-a="down" title="Bajar">↓</button>
+      <button type="button" class="mini sec" data-a="del" title="Quitar">✕</button></div>
+      <div class="coords">${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}${i?` · ${fmtKm(haversine(paradas[i-1],p))} km desde la anterior`:""}</div>
+      <label>Foto de esta parada (opcional)</label><input type="file" accept="image/*">`;
+    d.querySelector("input[type=text]").addEventListener("input",e=>{p.nombre=e.target.value;dibujar(tActual);});
+    d.querySelector("input[type=file]").addEventListener("change",e=>{
+      const f=e.target.files[0];if(!f)return;
+      const img=new Image();img.onload=()=>{p.img=img;dibujar(tActual);estado(`Foto puesta en <b>${p.nombre}</b>.`);};
+      img.src=URL.createObjectURL(f);
+    });
+    d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      const a=b.dataset.a;
+      if(a==="del"&&paradas.length>2)paradas.splice(i,1);
+      if(a==="up"&&i>0)[paradas[i-1],paradas[i]]=[paradas[i],paradas[i-1]];
+      if(a==="down"&&i<paradas.length-1)[paradas[i+1],paradas[i]]=[paradas[i],paradas[i+1]];
+      renderParadas();dibujar(tActual);
+    }));
+    cont.appendChild(d);
+  });
+}
+$("ciudades").innerHTML=CIUDADES.map(c=>`<option value="${c[0]}">`).join("");
+$("agregar").addEventListener("click",()=>{
+  const v=$("ciudad").value.trim().toLowerCase();
+  const c=CIUDADES.find(x=>x[0].toLowerCase()===v)||CIUDADES.find(x=>x[0].toLowerCase().includes(v)&&v.length>2);
+  if(!c){estado(`<span class="mal">No encontré esa ciudad en mi lista.</span> Cargala a mano con sus coordenadas (en Google Maps, clic derecho sobre el lugar y te las muestra).`);return;}
+  paradas.push({nombre:c[0],lat:c[1],lng:c[2],foto:null,img:null});$("ciudad").value="";
+  renderParadas();dibujar(tActual);estado(`Parada agregada: <b>${c[0]}</b>.`);
+});
+$("agregarCustom").addEventListener("click",()=>{
+  const nombre=$("customNombre").value.trim(), m=$("customCoords").value.match(/(-?\d+[.,]?\d*)\s*[, ]\s*(-?\d+[.,]?\d*)/);
+  if(!nombre||!m){estado(`<span class="mal">Falta el nombre o las coordenadas.</span> Ejemplo: 41.376, 1.161`);return;}
+  paradas.push({nombre,lat:parseFloat(m[1].replace(",",".")),lng:parseFloat(m[2].replace(",",".")),foto:null,img:null});
+  $("customNombre").value="";$("customCoords").value="";renderParadas();dibujar(tActual);
+});
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{
+  paradas=PRESETS[b.dataset.preset].map(p=>({nombre:p[0],lat:p[1],lng:p[2],foto:null,img:null}));
+  renderParadas();tActual=0;dibujar(0);
+}));
+$("gpx").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const txt=await f.text();
+  const pts=[...txt.matchAll(/<trkpt[^>]*lat="([\d.-]+)"[^>]*lon="([\d.-]+)"/g)].map(m=>({lat:+m[1],lng:+m[2]}));
+  if(pts.length<2){estado(`<span class="mal">Ese GPX no trae puntos de ruta.</span>`);return;}
+  const n=Math.min(8,pts.length),sel=[];
+  for(let i=0;i<n;i++)sel.push(pts[Math.round(i*(pts.length-1)/(n-1))]);
+  paradas=sel.map((p,i)=>({nombre:i===0?"Salida":i===n-1?"Llegada":`Punto ${i+1}`,lat:p.lat,lng:p.lng,foto:null,img:null}));
+  renderParadas();tActual=0;dibujar(0);
+  estado(`Ruta importada: <b>${pts.length} puntos GPS</b>, resumida en ${n} paradas. Renombralas como quieras.`);
+});
+$("musica").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(musicaURL)URL.revokeObjectURL(musicaURL);
+  musicaURL=URL.createObjectURL(f);estado(`Música puesta: <b>${f.name}</b>. Suena al ver y al exportar.`);
+});
+
+// ---------- línea de tiempo ----------
+function fases(){
+  const total=Math.max(8,Math.min(45,+$("duracion").value||16));
+  const crudas=[{tipo:"intro",w:1.7}];
+  paradas.forEach((p,i)=>{
+    crudas.push({tipo:"parada",i,w:p.img?2.0:1.3});
+    if(i<paradas.length-1)crudas.push({tipo:"viaje",i,w:Math.max(1.6,Math.sqrt(haversine(p,paradas[i+1]))/4)});
+  });
+  crudas.push({tipo:"outro",w:2.0});
+  const suma=crudas.reduce((s,f)=>s+f.w,0);let acc=0;
+  return crudas.map(f=>{const dur=f.w/suma*total;const r={...f,inicio:acc,dur};acc+=dur;return r;});
+}
+function duracionTotal(){return Math.max(8,Math.min(45,+$("duracion").value||16));}
+const suave=x=>x<0?0:x>1?1:x*x*(3-2*x);
+
+// ---------- dibujo ----------
+function proyeccion(){
+  const lat0=paradas.reduce((s,p)=>s+p.lat,0)/paradas.length;
+  const k=Math.cos(lat0*Math.PI/180);
+  return p=>({x:p.lng*k,y:-p.lat});
+}
+function curva(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return{x:mx-dy*0.18,y:my+dx*0.18};}
+function puntoCurva(a,c,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};}
+
+function dibujar(t){
+  const W=lienzo.width,H=lienzo.height,tema=TEMAS[$("tema").value];
+  const fs=fases(),fase=fs.find(f=>t<f.inicio+f.dur)||fs[fs.length-1];
+  const ft=fase.dur?Math.min(1,(t-fase.inicio)/fase.dur):1;
+  const proj=proyeccion(),pts=paradas.map(proj);
+  // cámara
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const spanX=Math.max(0.6,Math.max(...xs)-Math.min(...xs)),spanY=Math.max(0.6,Math.max(...ys)-Math.min(...ys));
+  const escalaBase=Math.min(W/(spanX*1.7),H/(spanY*1.7));
+  let vehiculo=pts[0],kmHechos=0,visitadas=1,paradaActual=null;
+  if(fase.tipo==="parada"){vehiculo=pts[fase.i];visitadas=fase.i+1;paradaActual=fase.i;
+    for(let i=1;i<=fase.i;i++)kmHechos+=haversine(paradas[i-1],paradas[i]);}
+  if(fase.tipo==="viaje"){const a=pts[fase.i],b=pts[fase.i+1];vehiculo=puntoCurva(a,curva(a,b),b,suave(ft));visitadas=fase.i+1;
+    for(let i=1;i<=fase.i;i++)kmHechos+=haversine(paradas[i-1],paradas[i]);
+    kmHechos+=haversine(paradas[fase.i],paradas[fase.i+1])*suave(ft);}
+  if(fase.tipo==="outro"){vehiculo=pts[pts.length-1];visitadas=paradas.length;kmHechos=distTotal();}
+  const zoom=fase.tipo==="intro"?0.75+0.25*suave(ft):fase.tipo==="viaje"?1.45:1.25;
+  const escala=escalaBase*zoom;
+  const foco=fase.tipo==="intro"||fase.tipo==="outro"?{x:cx,y:cy}:{x:cx+(vehiculo.x-cx)*0.55,y:cy+(vehiculo.y-cy)*0.55};
+  const X=p=>W/2+(p.x-foco.x)*escala, Y=p=>H/2+(p.y-foco.y)*escala;
+
+  // mar
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,tema.mar1);g.addColorStop(1,tema.mar2);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // retícula
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;
+  for(let lng=-12;lng<=6;lng+=2){const x=X(proj({lat:40,lng}));ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let lat=34;lat<=46;lat+=2){const y=Y(proj({lat,lng:0}));ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // tierra: península si la ruta está en España; si no, manchas suaves
+  const enEspana=paradas.every(p=>p.lat>35&&p.lat<45&&p.lng>-10.5&&p.lng<4.5);
+  ctx.fillStyle=tema.tierra;ctx.strokeStyle=tema.borde;ctx.lineWidth=3;
+  if(enEspana){
+    ctx.beginPath();
+    IBERIA.forEach((c,i)=>{const p=proj({lat:c[1],lng:c[0]});i?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p));});
+    ctx.closePath();ctx.fill();ctx.stroke();
+  }else{
+    for(let i=0;i<14;i++){const px=((i*197)%100)/100*W,py=((i*311)%100)/100*H,r=60+((i*53)%120);
+      ctx.beginPath();ctx.ellipse(px,py,r,r*0.62,i,0,7);ctx.globalAlpha=.5;ctx.fill();ctx.globalAlpha=1;}
+  }
+  // ruta completa tenue + recorrida
+  const trazo=(hasta,color,ancho,guiones)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=ancho;ctx.setLineDash(guiones||[]);ctx.lineCap="round";
+    for(let i=0;i<paradas.length-1;i++){
+      const a=pts[i],b=pts[i+1],c=curva(a,b);
+      let fin=1;
+      if(hasta!==null){if(i>hasta)continue;if(i===hasta)fin=fase.tipo==="viaje"?suave(ft):1;}
+      ctx.beginPath();
+      for(let s=0;s<=40;s++){const p=puntoCurva(a,c,b,fin*s/40);s?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p));}
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  };
+  trazo(null,"rgba(120,130,150,.55)",5,[2,12]);
+  const segActual=fase.tipo==="viaje"?fase.i:fase.tipo==="intro"?-1:visitadas-2;
+  if(segActual>=0)trazo(segActual,tema.ruta,9);
+  if(segActual>=0)trazo(segActual,tema.ruta2,3);
+  // paradas
+  paradas.forEach((p,i)=>{
+    const x=X(pts[i]),y=Y(pts[i]),activa=i<visitadas||i===paradaActual;
+    ctx.beginPath();ctx.arc(x,y,activa?15:11,0,7);
+    ctx.fillStyle=activa?tema.pin:"#ffffff";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=tema.pin;ctx.stroke();
+    ctx.fillStyle=activa?"#fff":tema.pin;ctx.font="800 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(String(i+1),x,y+1);
+    ctx.font="700 21px system-ui";
+    const ancho=ctx.measureText(p.nombre).width+22;
+    ctx.fillStyle=tema.pill;
+    ctx.beginPath();ctx.roundRect(x-ancho/2,y-52,ancho,32,16);ctx.fill();
+    ctx.fillStyle=tema.txt;ctx.fillText(p.nombre,x,y-35);
+  });
+  // vehículo
+  if(fase.tipo!=="intro"){
+    const x=X(vehiculo),y=Y(vehiculo);
+    ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();
+    ctx.lineWidth=4;ctx.strokeStyle=tema.ruta2;ctx.stroke();
+    ctx.font="38px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText($("vehiculo").value,x,y+2);
+  }
+  // contador de km
+  if(fase.tipo!=="intro"){
+    ctx.fillStyle=tema.pill;ctx.beginPath();ctx.roundRect(24,H-92,250,64,18);ctx.fill();
+    ctx.fillStyle=tema.txt;ctx.textAlign="left";ctx.font="800 34px system-ui";
+    ctx.fillText(`${fmtKm(kmHechos)} km`,44,H-72);
+    ctx.font="600 17px system-ui";ctx.fillText(`de ${fmtKm(distTotal())} km en total`,44,H-44);
+  }
+  // brújula
+  ctx.fillStyle=tema.pill;ctx.beginPath();ctx.arc(W-52,52,34,0,7);ctx.fill();
+  ctx.fillStyle=tema.txt;ctx.font="800 20px system-ui";ctx.textAlign="center";
+  ctx.fillText("N",W-52,44);
+  ctx.beginPath();ctx.moveTo(W-52,54);ctx.lineTo(W-60,72);ctx.lineTo(W-44,72);ctx.closePath();ctx.fillStyle=tema.pin;ctx.fill();
+  // foto de la parada
+  if(fase.tipo==="parada"&&paradas[fase.i].img){
+    const img=paradas[fase.i].img,entra=suave(Math.min(1,ft*3)),sale=suave(Math.min(1,(1-ft)*4));
+    const a=Math.min(entra,sale),cw=Math.min(W*0.82,560),ch=cw*0.72;
+    const x=(W-cw)/2,y=H*0.16+(1-a)*40;
+    ctx.save();ctx.globalAlpha=a;
+    ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=30;
+    ctx.fillStyle=tema.card;ctx.beginPath();ctx.roundRect(x-10,y-10,cw+20,ch+74,22);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.save();ctx.beginPath();ctx.roundRect(x,y,cw,ch,14);ctx.clip();
+    const esc=Math.max(cw/img.width,ch/img.height);
+    ctx.drawImage(img,x+(cw-img.width*esc)/2,y+(ch-img.height*esc)/2,img.width*esc,img.height*esc);
+    ctx.restore();
+    ctx.fillStyle=tema.cardTx;ctx.font="800 30px system-ui";ctx.textAlign="center";
+    ctx.fillText(paradas[fase.i].nombre,W/2,y+ch+42);
+    ctx.restore();
+  }
+  // intro / outro
+  if(fase.tipo==="intro"||fase.tipo==="outro"){
+    const a=fase.tipo==="intro"?suave(Math.min(1,ft*2.5)):suave(Math.min(1,ft*2.5));
+    ctx.save();ctx.globalAlpha=a;
+    ctx.fillStyle="rgba(8,18,36,.55)";ctx.fillRect(0,H*0.34,W,H*0.32);
+    ctx.fillStyle="#fff";ctx.textAlign="center";
+    ctx.font=`900 ${Math.min(72,W/9)}px system-ui`;
+    ctx.fillText(fase.tipo==="intro"?$("titulo").value||"KMS CON MATE":"🧉 "+($("titulo").value||"KMS CON MATE"),W/2,H*0.47);
+    ctx.font="600 30px system-ui";ctx.fillStyle=tema.ruta2;
+    ctx.fillText(fase.tipo==="intro"?$("subtitulo").value:`${fmtKm(distTotal())} km · ${paradas.length} paradas`,W/2,H*0.47+52);
+    if(fase.tipo==="outro"){ctx.font="600 24px system-ui";ctx.fillStyle="#fff";
+      ctx.fillText(paradas.map(p=>p.nombre).join("  →  "),W/2,H*0.47+98);}
+    ctx.restore();
+  }
+  $("reloj").textContent=t.toFixed(1).replace(".",",")+" s";
+  if(!grabando)$("scrub").value=Math.round(t/duracionTotal()*1000);
+}
+
+// ---------- reproducción y export ----------
+let audioEl=null;
+function prepararAudio(stream){
+  if(!musicaURL)return null;
+  if(!audioEl){audioEl=new Audio();audioEl.loop=true;}
+  audioEl.src=musicaURL;
+  if(stream){
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(!audioSrc){audioSrc=audioCtx.createMediaElementSource(audioEl);audioSrc.connect(audioCtx.destination);}
+      audioDest=audioCtx.createMediaStreamDestination();audioSrc.connect(audioDest);
+      audioDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+      audioCtx.resume();
+    }catch(e){/* sin audio en el export, el video sale igual */}
+  }
+  audioEl.currentTime=0;audioEl.play().catch(()=>{});
+  return audioEl;
+}
+function pararAudio(){if(audioEl)audioEl.pause();}
+function paso(ts){
+  if(!reproduciendo)return;
+  if(ultimoTs===null)ultimoTs=ts;
+  tActual+=(ts-ultimoTs)/1000;ultimoTs=ts;
+  if(tActual>=duracionTotal()){tActual=duracionTotal();dibujar(tActual);detener();return;}
+  dibujar(tActual);requestAnimationFrame(paso);
+}
+function detener(){reproduciendo=false;ultimoTs=null;$("play").textContent="▶ Ver animación";pararAudio();}
+$("play").addEventListener("click",()=>{
+  if(reproduciendo){detener();return;}
+  if(tActual>=duracionTotal()-0.05)tActual=0;
+  reproduciendo=true;$("play").textContent="⏸ Pausar";prepararAudio(null);requestAnimationFrame(paso);
+});
+$("scrub").addEventListener("input",e=>{detener();tActual=e.target.value/1000*duracionTotal();dibujar(tActual);});
+$("exportar").addEventListener("click",()=>{
+  if(grabando)return;
+  if(!window.MediaRecorder||!lienzo.captureStream){estado(`<span class="mal">Este navegador no puede grabar video.</span> Probá con Chrome.`);return;}
+  const mimes=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
+  const stream=lienzo.captureStream(30);
+  prepararAudio(stream);
+  const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:9000000});
+  const trozos=[];rec.ondataavailable=e=>e.data.size&&trozos.push(e.data);
+  rec.onstop=()=>{
+    grabando=false;$("exportar").disabled=false;pararAudio();
+    const ext=mime.includes("mp4")?"mp4":"webm";
+    const blob=new Blob(trozos,{type:mime||"video/webm"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=`kms-con-mate.${ext}`;a.click();
+    const v=$("previa");v.src=url;v.style.display="block";
+    estado(`<b>Video listo, sin marca de agua</b> (${(blob.size/1048576).toFixed(1).replace(".",",")} MB, ${ext.toUpperCase()}). Subilo a YouTube o Shorts tal cual.`);
+  };
+  grabando=true;$("exportar").disabled=true;
+  estado(`Grabando el video en tiempo real… no cambies de pestaña.`);
+  tActual=0;reproduciendo=true;ultimoTs=null;rec.start(250);requestAnimationFrame(paso);
+  const vigila=setInterval(()=>{if(!reproduciendo){clearInterval(vigila);if(rec.state!=="inactive")rec.stop();}},200);
+});
+
+// ---------- formato y proyecto ----------
+function aplicarFormato(){
+  const f=$("formato").value;
+  const dims={vertical:[720,1280],horizontal:[1280,720],cuadrado:[960,960]}[f];
+  lienzo.width=dims[0];lienzo.height=dims[1];
+  $("stage").className="stage"+(f==="vertical"?" vertical":"");
+  dibujar(tActual);
+}
+["titulo","subtitulo","tema","vehiculo","duracion"].forEach(id=>$(id).addEventListener("input",()=>dibujar(tActual)));
+$("formato").addEventListener("change",aplicarFormato);
+function proyecto(){return{titulo:$("titulo").value,subtitulo:$("subtitulo").value,formato:$("formato").value,duracion:$("duracion").value,tema:$("tema").value,vehiculo:$("vehiculo").value,paradas:paradas.map(p=>({nombre:p.nombre,lat:p.lat,lng:p.lng}))};}
+function cargarProyecto(p){
+  $("titulo").value=p.titulo||"KMS CON MATE";$("subtitulo").value=p.subtitulo||"";
+  $("formato").value=p.formato||"vertical";$("duracion").value=p.duracion||16;
+  $("tema").value=p.tema||"celeste";$("vehiculo").value=p.vehiculo||"🚗";
+  paradas=(p.paradas||[]).map(x=>({nombre:x.nombre,lat:x.lat,lng:x.lng,foto:null,img:null}));
+  if(paradas.length<2)paradas=PRESETS.escapada.map(x=>({nombre:x[0],lat:x[1],lng:x[2],foto:null,img:null}));
+  renderParadas();aplicarFormato();tActual=0;dibujar(0);
+}
+$("guardar").addEventListener("click",()=>{localStorage.setItem("kmsconmate",JSON.stringify(proyecto()));estado(`Proyecto guardado en este navegador.`);});
+$("descargarJson").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(proyecto(),null,2)],{type:"application/json"}));
+  a.download="kms-con-mate-proyecto.json";a.click();
+});
+$("abrirJson").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{cargarProyecto(JSON.parse(await f.text()));estado(`Proyecto abierto.`);}
+  catch(_){estado(`<span class="mal">Ese archivo no es un proyecto válido.</span>`);}
+});
+try{const g=localStorage.getItem("kmsconmate");if(g)cargarProyecto(JSON.parse(g));}catch(_){}
+renderParadas();aplicarFormato();dibujar(0);
+estado(`Ejemplo cargado: <b>${paradas.map(p=>p.nombre).join(" → ")}</b>, ${fmtKm(distTotal())} km. Cambiá las paradas, poné tus fotos y exportá.`);
+</script>
+</body>
+</html>
