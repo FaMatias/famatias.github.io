@@ -77,6 +77,9 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
           <select id="calidad"><option value="1080">1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></div>
       </div>
       <p class="note">Para YouTube, 2K o 4K se ve mejor y YouTube le da mejor códec, aunque grabes en el teléfono. Si el equipo se traba al grabar en 4K, bajá a 2K o 1080p.</p>
+      <label for="portada">Foto de portada (opcional: sale al principio y al final)</label>
+      <input id="portada" type="file" accept="image/*">
+      <p class="note">Como en tu video de referencia: portada → mapa animado → la misma portada de cierre.</p>
       <label for="musica">Música de fondo (opcional, un MP3 tuyo)</label>
       <input id="musica" type="file" accept="audio/*">
       <p class="note">Ojo con YouTube: si la música tiene derechos, te puede reclamar el video. Mejor música libre o tuya.</p>
@@ -118,6 +121,32 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
       </div>
       <p class="note">Las fotos no se guardan en el proyecto: se eligen de nuevo cada vez. Así nada tuyo queda dando vueltas.</p>
     </section>
+    <section class="panel" id="corrector">
+      <h2>4 · Corregir un MP4 automáticamente</h2>
+      <p class="note">Subí un MP4 (o WebM/MOV) y lo arreglo acá mismo, sin subirlo a ningún servidor: detecta barras negras, mejora color y contraste, adapta el formato con fondo borroso si hace falta, empareja el volumen y lo reexporta listo para YouTube, Shorts, TikTok o Instagram.</p>
+      <label for="videoIn">Tu video</label>
+      <input id="videoIn" type="file" accept="video/*,.mp4,.mov,.webm">
+      <div class="resumen" id="videoInfo">Todavía no elegiste ningún video.</div>
+      <div class="row">
+        <div><label for="videoFormato">Formato de salida</label>
+          <select id="videoFormato"><option value="auto">Automático (el del video)</option><option value="horizontal">16:9 · YouTube</option><option value="vertical">9:16 · Shorts/TikTok</option><option value="retrato">4:5 · Instagram</option><option value="cuadrado">1:1 · Instagram</option></select></div>
+        <div><label for="videoCalidad">Calidad</label>
+          <select id="videoCalidad"><option value="1080">1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></div>
+      </div>
+      <label><input type="checkbox" id="videoColor" checked style="width:auto"> Mejorar color, contraste y nitidez</label>
+      <label><input type="checkbox" id="videoBarras" checked style="width:auto"> Quitar barras negras detectadas</label>
+      <label><input type="checkbox" id="videoAudio" checked style="width:auto"> Emparejar volumen (compresor + ganancia)</label>
+      <label for="videoRecorte">Recortar franja inferior (si ahí va una marca o texto ajeno): <span id="videoRecorteVal">0%</span></label>
+      <input id="videoRecorte" type="range" min="0" max="25" value="0">
+      <div class="row">
+        <div><label for="videoDesde">Empezar en (s)</label><input id="videoDesde" type="number" min="0" step="0.1" value="0"></div>
+        <div><label for="videoHasta">Terminar en (s, 0 = final)</label><input id="videoHasta" type="number" min="0" step="0.1" value="0"></div>
+      </div>
+      <div class="btns"><button type="button" id="corregirVideo" disabled>✨ Corregir y descargar</button></div>
+      <p class="note">Se procesa en tiempo real en tu navegador. Una marca de agua metida en el medio de la imagen no se puede borrar sin que se note: si está en un borde, el recorte la saca; si no, lo limpio es regenerar el mapa acá arriba, que ya sale sin marca.</p>
+      <video id="videoPrevia" controls playsinline style="display:none"></video>
+      <canvas id="videoLienzo" width="1080" height="1920" style="display:none"></canvas>
+    </section>
   </div>
 
   <div class="stage vertical" id="stage">
@@ -158,6 +187,7 @@ const TEMAS={
 // Península ibérica simplificada [lng,lat], dibujo propio
 const IBERIA=[[-9.3,43.7],[-8.9,43.8],[-7.9,43.8],[-6.2,43.7],[-4.4,43.8],[-1.8,43.4],[-1.7,43.2],[3.2,42.4],[3.0,41.9],[2.2,41.4],[1.2,41.1],[0.2,39.9],[-0.3,39.5],[-0.7,38.0],[-2.2,36.7],[-4.4,36.7],[-5.4,36.0],[-6.3,36.5],[-7.0,37.2],[-8.9,37.0],[-8.9,38.9],[-9.4,38.9],[-8.9,41.1],[-8.9,42.0],[-9.3,43.0]];
 let paradas=PRESETS.escapada.map(p=>({nombre:p[0],lat:p[1],lng:p[2],foto:null,img:null}));
+let portadaImg=null;
 let musicaURL=null, audioCtx=null, audioSrc=null, audioDest=null;
 const lienzo=$("lienzo"), ctx=lienzo.getContext("2d");
 let tActual=0, reproduciendo=false, ultimoTs=null, grabando=false;
@@ -259,6 +289,11 @@ $("gpx").addEventListener("change",async e=>{
   paradas=sel.map((p,i)=>({nombre:i===0?"Salida":i===n-1?"Llegada":`Punto ${i+1}`,lat:p.lat,lng:p.lng,foto:null,img:null}));
   renderParadas();tActual=0;dibujar(0);
   estado(`Ruta importada: <b>${pts.length} puntos GPS</b>, resumida en ${n} paradas. Renombralas como quieras.`);
+});
+$("portada").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{portadaImg=img;tActual=0;dibujar(0);estado(`Portada puesta: sale al principio y al final del video.`);};
+  img.src=URL.createObjectURL(f);
 });
 $("musica").addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;
@@ -471,7 +506,9 @@ function dibujar(t){
   if(fase.tipo==="intro"||fase.tipo==="outro"){
     const a=fase.tipo==="intro"?suave(Math.min(1,ft*2.5)):suave(Math.min(1,ft*2.5));
     ctx.save();ctx.globalAlpha=a;
-    ctx.fillStyle="rgba(8,18,36,.55)";ctx.fillRect(0,H*0.34,W,H*0.32);
+    if(portadaImg){const esc=Math.max(W/portadaImg.width,H/portadaImg.height)*(1+0.05*ft);
+      ctx.drawImage(portadaImg,(W-portadaImg.width*esc)/2,(H-portadaImg.height*esc)/2,portadaImg.width*esc,portadaImg.height*esc);}
+    ctx.fillStyle="rgba(8,18,36,.45)";ctx.fillRect(0,H*0.34,W,H*0.32);
     ctx.fillStyle="#fff";ctx.textAlign="center";
     ctx.font=`900 ${Math.min(72,W/9)}px system-ui`;
     ctx.fillText(fase.tipo==="intro"?$("titulo").value||"KMS CON MATE":"🧉 "+($("titulo").value||"KMS CON MATE"),W/2,H*0.47);
@@ -581,6 +618,112 @@ $("abrirJson").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
   try{cargarProyecto(JSON.parse(await f.text()));estado(`Proyecto abierto.`);}
   catch(_){estado(`<span class="mal">Ese archivo no es un proyecto válido.</span>`);}
+});
+
+// ---------- corrector automático de video ----------
+let videoURL=null,videoMeta=null,videoCrop={x:0,y:0,w:1,h:1};
+const vIn=document.createElement("video");vIn.muted=true;vIn.playsInline=true;vIn.preload="auto";
+function dimsSalida(formato,q,meta){
+  if(formato==="auto"){const r=meta.w/meta.h;formato=r>1.2?"horizontal":r<0.8?"vertical":r<0.95?"retrato":"cuadrado";}
+  return {horizontal:[Math.round(q*16/9),q],vertical:[q,Math.round(q*16/9)],retrato:[q,Math.round(q*5/4)],cuadrado:[q,q]}[formato];
+}
+async function detectarBarras(){
+  videoCrop={x:0,y:0,w:1,h:1};
+  const c=document.createElement("canvas");c.width=160;c.height=Math.max(2,Math.round(160*vIn.videoHeight/vIn.videoWidth));
+  const x=c.getContext("2d",{willReadFrequently:true});
+  const tiempos=[0.15,0.5,0.85].map(f=>vIn.duration*f);
+  let top=1,bottom=0,left=1,right=0;
+  for(const t of tiempos){
+    await new Promise(r=>{const ok=()=>{vIn.removeEventListener("seeked",ok);r();};vIn.addEventListener("seeked",ok);vIn.currentTime=t;setTimeout(r,2500);});
+    x.drawImage(vIn,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height).data;
+    const filaClara=y=>{let s=0;for(let i=0;i<c.width;i+=4){const o=(y*c.width+i)*4;s+=d[o]+d[o+1]+d[o+2];}return s/(c.width/4)>36;};
+    const colClara=xx=>{let s=0;for(let y=0;y<c.height;y+=4){const o=(y*c.width+xx)*4;s+=d[o]+d[o+1]+d[o+2];}return s/(c.height/4)>36;};
+    let a=0;while(a<c.height&&!filaClara(a))a++;
+    let b=c.height-1;while(b>0&&!filaClara(b))b--;
+    let l=0;while(l<c.width&&!colClara(l))l++;
+    let r=c.width-1;while(r>0&&!colClara(r))r--;
+    top=Math.min(top,a/c.height);bottom=Math.max(bottom,(b+1)/c.height);
+    left=Math.min(left,l/c.width);right=Math.max(right,(r+1)/c.width);
+  }
+  if(bottom-top>0.5&&right-left>0.5&&(top>0.01||bottom<0.99||left>0.01||right<0.99))
+    videoCrop={x:left,y:top,w:right-left,h:bottom-top};
+}
+$("videoIn").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(videoURL)URL.revokeObjectURL(videoURL);
+  videoURL=URL.createObjectURL(f);vIn.src=videoURL;
+  $("videoInfo").textContent="Analizando tu video…";
+  await new Promise((res,rej)=>{vIn.onloadedmetadata=res;vIn.onerror=rej;});
+  videoMeta={w:vIn.videoWidth,h:vIn.videoHeight,dur:vIn.duration,nombre:f.name};
+  await detectarBarras();vIn.currentTime=0;
+  const barras=(videoCrop.w<0.99||videoCrop.h<0.99)?` Barras negras detectadas: se recorta al ${Math.round(videoCrop.w*100)}% × ${Math.round(videoCrop.h*100)}% central.`:" Sin barras negras.";
+  $("videoInfo").innerHTML=`<b>${f.name}</b><br>${videoMeta.w}×${videoMeta.h} · ${videoMeta.dur.toFixed(1).replace(".",",")} s.${barras}`;
+  $("corregirVideo").disabled=false;
+  estado(`Video analizado. Tocá <b>Corregir y descargar</b> y sale arreglado.`);
+});
+$("videoRecorte").addEventListener("input",e=>$("videoRecorteVal").textContent=e.target.value+"%");
+$("corregirVideo").addEventListener("click",async()=>{
+  if(!videoMeta||!videoURL)return;
+  const btn=$("corregirVideo");btn.disabled=true;
+  const q=+$("videoCalidad").value,[W,H]=dimsSalida($("videoFormato").value,q,videoMeta);
+  const cv=$("videoLienzo");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");
+  const desde=Math.max(0,+$("videoDesde").value||0);
+  const hastaRaw=+$("videoHasta").value||0;
+  const hasta=hastaRaw>desde?Math.min(hastaRaw,videoMeta.dur):videoMeta.dur;
+  const crop=$("videoBarras").checked?videoCrop:{x:0,y:0,w:1,h:1};
+  const recorteInf=(+$("videoRecorte").value||0)/100;
+  const sx=crop.x*videoMeta.w,sy=crop.y*videoMeta.h,sw=crop.w*videoMeta.w,sh=crop.h*videoMeta.h*(1-recorteInf);
+  const v=document.createElement("video");v.src=videoURL;v.playsInline=true;v.crossOrigin="anonymous";
+  await new Promise(r=>{v.onloadedmetadata=r;});
+  v.currentTime=desde;
+  await new Promise(r=>{v.onseeked=r;setTimeout(r,3000);});
+  if(!cv.captureStream||!window.MediaRecorder){btn.disabled=false;estado(`<span class="mal">Este navegador no puede grabar video.</span> Probá con Chrome.`);return;}
+  const stream=cv.captureStream(30);
+  if($("videoAudio").checked){
+    try{
+      const ac=new (window.AudioContext||window.webkitAudioContext)();
+      const src=ac.createMediaElementSource(v);
+      const comp=ac.createDynamicsCompressor();
+      comp.threshold.value=-24;comp.ratio.value=6;comp.attack.value=0.01;comp.release.value=0.25;
+      const gain=ac.createGain();gain.gain.value=1.35;
+      const dest=ac.createMediaStreamDestination();
+      src.connect(comp);comp.connect(gain);gain.connect(dest);gain.connect(ac.destination);
+      dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+      await ac.resume();
+    }catch(err){/* si el audio falla, el video sale igual */}
+  }
+  const mimes=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
+  const bitrate={1080:14000000,1440:26000000,2160:50000000}[q]||14000000;
+  const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate});
+  const trozos=[];rec.ondataavailable=e=>e.data.size&&trozos.push(e.data);
+  const filtro=$("videoColor").checked?"contrast(1.07) saturate(1.14) brightness(1.02)":"none";
+  let raf;
+  const dibujarFrame=()=>{
+    x.filter="blur(38px) brightness(.72) saturate(1.1)";
+    const eb=Math.max(W/sw,H/sh)*1.12;
+    x.drawImage(v,sx,sy,sw,sh,(W-sw*eb)/2,(H-sh*eb)/2,sw*eb,sh*eb);
+    x.filter=filtro;
+    const e=Math.min(W/sw,H/sh);
+    x.drawImage(v,sx,sy,sw,sh,(W-sw*e)/2,(H-sh*e)/2,sw*e,sh*e);
+    x.filter="none";
+    if(!v.ended&&v.currentTime<hasta)raf=requestAnimationFrame(dibujarFrame);
+  };
+  rec.onstop=()=>{
+    cancelAnimationFrame(raf);btn.disabled=false;
+    const ext=mime.includes("mp4")?"mp4":"webm";
+    const blob=new Blob(trozos,{type:mime||"video/webm"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=`kms-con-mate-corregido.${ext}`;a.click();
+    const pv=$("videoPrevia");pv.src=url;pv.style.display="block";
+    estado(`<b>Video corregido y descargado</b> (${W}×${H}, ${(blob.size/1048576).toFixed(1).replace(".",",")} MB, ${ext.toUpperCase()}).`);
+  };
+  estado(`Corrigiendo en ${W}×${H} en tiempo real… tarda lo que dura el video.`);
+  rec.start(250);dibujarFrame();
+  await v.play().catch(()=>{});
+  const vigila=setInterval(()=>{if(v.ended||v.currentTime>=hasta){clearInterval(vigila);v.pause();if(rec.state!=="inactive")rec.stop();}},200);
 });
 try{const g=localStorage.getItem("kmsconmate");if(g)cargarProyecto(JSON.parse(g));}catch(_){}
 renderParadas();aplicarFormato();dibujar(0);

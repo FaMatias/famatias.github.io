@@ -17,3 +17,7 @@ El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap
 Probala acá: https://famatias.github.io/KmsConMate/
 
 Hecha en un solo archivo HTML con Canvas y las APIs de video del navegador, sin librerías.
+
+También podés poner una foto de portada: sale al principio y al final, con el mapa animado en el medio.
+
+Y si ya tenés un video hecho en otra app, en la sección «Corregir un MP4 automáticamente» lo subís y lo arreglo en tu navegador: detecta barras negras, mejora color y contraste, adapta el formato con fondo borroso, empareja el volumen, recorta una franja inferior si ahí va una marca y lo reexporta listo para subir. Una marca metida en el medio de la imagen no se borra sin que se note; para eso, regenerar el mapa acá sale limpio desde el principio.
