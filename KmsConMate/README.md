@@ -6,13 +6,14 @@ Elegís la ciudad de origen y la de destino, y si querés metés paradas en el m
 
 - Formatos para cada red: vertical 9:16 para Shorts, TikTok e historias de Instagram; horizontal 16:9 para YouTube; 4:5 y 1:1 para el feed de Instagram.
 - Calidad 1080p, 2K o 4K. Para YouTube conviene subir en 2K o 4K aunque grabes con el teléfono, porque le da mejor códec.
-- Cuatro mapas a elegir, como en las apps de siempre: normal de calles, relieve con montañas, satélite, o un esquemático dibujado por mí.
+- Seis mapas a elegir: normal de calles, relieve con montañas, satélite, atlas tipo papel, noche, o un esquemático dibujado por mí.
 - Más de 90 ciudades cargadas, paradas a mano con coordenadas e importación de rutas GPX de GPS o reloj.
-- Tres temas y a elegir quién viaja: auto, mate, moto, bici, avión o a pie.
+- Tres temas y a elegir quién viaja: auto, mate, moto, bici, avión, a pie, tren o barco.
+- Cámara cinematográfica que sigue el viaje con zoom suave, o ruta completa siempre a la vista. Export a 30 o 60 fps.
 - El proyecto se guarda en tu navegador o se descarga como archivo.
 - Todo pasa en tu equipo: las fotos y la música no suben a ningún servidor, no hay registro ni rastreadores.
 
-El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap) y el satélite imágenes de Esri, así que por licencia va el crédito chiquito en una esquina del video. Eso no es marca de agua: es el crédito de quien hizo el mapa. Si querés cero créditos, elegí el esquemático. La ruta entre puntos es una curva ilustrativa; para el camino exacto, importá tu GPX.
+El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap) y el satélite imágenes de Esri, así que por licencia va el crédito chiquito en una esquina del video. Eso no es marca de agua: es el crédito de quien hizo el mapa. Si querés cero créditos, elegí el esquemático. En auto, moto, bici o a pie la ruta se calcula por la carretera real con datos de OpenStreetMap (OSRM), con los kilómetros y el tiempo de manejo de verdad; solo viajan las coordenadas de las paradas. En avión o barco se dibuja el arco del viaje, y sin conexión queda una curva ilustrativa con km en línea recta. También podés importar tu GPX.
 
 Probala acá: https://famatias.github.io/KmsConMate/
 

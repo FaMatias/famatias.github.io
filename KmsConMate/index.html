@@ -68,13 +68,19 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
         <div><label for="tema">Tema</label>
           <select id="tema"><option value="celeste">Celeste y blanco</option><option value="noche">Noche de ruta</option><option value="atardecer">Atardecer</option></select></div>
         <div><label for="vehiculo">Quién viaja</label>
-          <select id="vehiculo"><option value="🚗">🚗 Auto</option><option value="🧉">🧉 Mate</option><option value="🏍️">🏍️ Moto</option><option value="🚲">🚲 Bici</option><option value="✈️">✈️ Avión</option><option value="🚶">🚶 A pie</option></select></div>
+          <select id="vehiculo"><option value="🚗">🚗 Auto</option><option value="🧉">🧉 Mate</option><option value="🏍️">🏍️ Moto</option><option value="🚲">🚲 Bici</option><option value="✈️">✈️ Avión</option><option value="🚶">🚶 A pie</option><option value="🚆">🚆 Tren</option><option value="⛵">⛵ Barco</option></select></div>
       </div>
       <div class="row">
         <div><label for="mapa">Tipo de mapa</label>
-          <select id="mapa"><option value="normal">Normal</option><option value="relieve">Relieve</option><option value="satelite">Satélite</option><option value="esquematico">Esquemático propio</option></select></div>
+          <select id="mapa"><option value="normal">Normal · calles</option><option value="relieve">Relieve</option><option value="satelite">Satélite</option><option value="atlas">Atlas · papel</option><option value="nochemapa">Noche</option><option value="esquematico">Esquemático propio</option></select></div>
         <div><label for="calidad">Calidad del video</label>
           <select id="calidad"><option value="1080">1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="camara">Cámara</label>
+          <select id="camara"><option value="seguir">Cinematográfica · sigue el viaje</option><option value="completa">Ruta completa siempre</option></select></div>
+        <div><label for="fps">Fluidez del video</label>
+          <select id="fps"><option value="30">30 fps</option><option value="60">60 fps · más suave</option></select></div>
       </div>
       <p class="note">Para YouTube, 2K o 4K se ve mejor y YouTube le da mejor códec, aunque grabes en el teléfono. Si el equipo se traba al grabar en 4K, bajá a 2K o 1080p.</p>
       <label for="portada">Foto de portada (opcional: sale al principio y al final)</label>
@@ -93,7 +99,7 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
         <div><label for="destinoSel">Ciudad de destino</label>
           <input id="destinoSel" list="ciudades" placeholder="Elegí el destino"></div>
       </div>
-      <div class="resumen" id="resumenRuta" aria-live="polite"></div><p class="note">Escribí y tocá la ciudad de la lista: el pin se mueve en el acto. Si solo cambiás el nombre de una tarjeta, las coordenadas no cambian; para eso usá estos dos campos.</p><div class="btns"><button type="button" class="sec" id="invertir">⇄ Invertir origen y destino</button></div>
+      <div class="resumen" id="resumenRuta" aria-live="polite"></div><div class="resumen" id="estadoRuta" aria-live="polite">Calculando la ruta…</div><p class="note">Escribí y tocá la ciudad de la lista: el pin se mueve en el acto. Si solo cambiás el nombre de una tarjeta, las coordenadas no cambian; para eso usá estos dos campos.</p><div class="btns"><button type="button" class="sec" id="invertir">⇄ Invertir origen y destino</button></div>
       <div id="paradas"></div>
       <label for="ciudad">Agregar una parada en el medio (opcional)</label>
       <input id="ciudad" list="ciudades" placeholder="Escribí y elegí: Montblanc, Tarragona, Córdoba…">
@@ -165,7 +171,7 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
   </div>
 </main>
 <footer>
-  Hecho a mano, sin rastreadores ni registro y sin marca de agua. El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap) y el satélite imágenes de Esri; por licencia va el crédito chiquito en una esquina del video, que no es marca de agua. Si preferís cero créditos, elegí el mapa esquemático propio. La ruta entre paradas es una curva ilustrativa, no el camino exacto por carretera; para la ruta real, importá tu GPX.
+  Hecho a mano, sin rastreadores ni registro y sin marca de agua. El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap) y el satélite imágenes de Esri; por licencia va el crédito chiquito en una esquina del video, que no es marca de agua. Si preferís cero créditos, elegí el mapa esquemático propio. En auto, moto, bici o a pie la ruta se calcula por la carretera real con datos de OpenStreetMap (servicio OSRM): solo viajan las coordenadas de tus paradas, nada más. En avión o barco se dibuja el arco del viaje. Si no hay conexión, se usa una curva ilustrativa y los km salen en línea recta.
 </footer>
 
 <script>
@@ -191,9 +197,59 @@ let portadaImg=null;
 let musicaURL=null, audioCtx=null, audioSrc=null, audioDest=null;
 const lienzo=$("lienzo"), ctx=lienzo.getContext("2d");
 let tActual=0, reproduciendo=false, ultimoTs=null, grabando=false;
+let rutaReal=null, rutaTimer=null, rutaSeq=0; // {clave,pts:[{lat,lng}],acum:[km],legs:[{dist,dur,kmDesde,kmHasta}],totalDist,totalDur}
 
 function haversine(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const s=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
-function distTotal(){let d=0;for(let i=1;i<paradas.length;i++)d+=haversine(paradas[i-1],paradas[i]);return d;}
+function distRecta(){let d=0;for(let i=1;i<paradas.length;i++)d+=haversine(paradas[i-1],paradas[i]);return d;}
+function perfilRuta(){const v=$("vehiculo").value;
+  if(v==="✈️"||v==="⛵"||v==="🚆")return null;
+  if(v==="🚲")return"https://routing.openstreetmap.de/routed-bike/route/v1/driving/";
+  if(v==="🚶")return"https://routing.openstreetmap.de/routed-foot/route/v1/driving/";
+  return"https://router.project-osrm.org/route/v1/driving/";}
+function claveRuta(){return perfilRuta()+"|"+paradas.map(p=>p.lat.toFixed(4)+","+p.lng.toFixed(4)).join(";");}
+function rutaVigente(){return rutaReal&&rutaReal.clave===claveRuta()?rutaReal:null;}
+function distTotal(){const r=rutaVigente();return r?r.totalDist:distRecta();}
+function distTramo(i){const r=rutaVigente();return r&&r.legs[i]?r.legs[i].dist:haversine(paradas[i],paradas[i+1]);}
+function fmtDur(seg){if(!seg)return"";const h=Math.floor(seg/3600),m=Math.round(seg%3600/60);return h?`${h} h ${String(m).padStart(2,"0")} min`:`${m} min`;}
+function actualizarResumen(){
+  const r=rutaVigente(),v=$("vehiculo").value;
+  $("resumenRuta").innerHTML=`Ruta: <b>${paradas.map(p=>p.nombre).join(" → ")}</b><br>${fmtKm(distTotal())} km ${r?"por carretera real":v==="✈️"?"de vuelo aprox.":"aprox. en línea recta"} · ${paradas.length} puntos${r&&r.totalDur?` · ${fmtDur(r.totalDur)} de manejo aprox.`:""}`;
+  $("estadoRuta").innerHTML=r?`🛣️ <b>Ruta real por carretera</b> calculada con OpenStreetMap: ${r.legs.map((l,i)=>`${paradas[i].nombre} → ${paradas[i+1].nombre}: ${fmtKm(l.dist)} km`).join(" · ")}`
+    :perfilRuta()?`Buscando la ruta real por carretera… si no aparece, revisá la conexión y se dibuja una curva ilustrativa.`
+    :v==="✈️"?`✈️ Arco de vuelo entre paradas, como en los mapas de viaje clásicos.`
+    :v==="🚆"?`🚆 Trazo ilustrativo entre estaciones.`:`⛵ Arco de navegación entre puertos.`;
+}
+function programarRuta(){clearTimeout(rutaTimer);rutaTimer=setTimeout(buscarRutaReal,350);actualizarResumen();}
+async function buscarRutaReal(){
+  const base=perfilRuta(),clave=claveRuta(),seq=++rutaSeq;
+  if(!base){rutaReal=null;actualizarResumen();dibujar(tActual);return;}
+  if(rutaVigente()){actualizarResumen();return;}
+  try{
+    const coords=paradas.map(p=>`${p.lng},${p.lat}`).join(";");
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
+    const res=await fetch(`${base}${coords}?overview=full&geometries=geojson`,{signal:ctl.signal});
+    const j=await res.json();
+    if(seq!==rutaSeq||clave!==claveRuta())return;
+    if(j.code!=="Ok"||!j.routes||!j.routes[0])throw new Error(j.code||"sin ruta");
+    const ruta=j.routes[0];
+    let pts=ruta.geometry.coordinates.map(c=>({lat:c[1],lng:c[0]}));
+    if(pts.length>1400){const paso=Math.ceil(pts.length/1400),sel=[];for(let i=0;i<pts.length;i+=paso)sel.push(pts[i]);sel.push(pts[pts.length-1]);pts=sel;}
+    const acum=[0];for(let i=1;i<pts.length;i++)acum.push(acum[i-1]+haversine(pts[i-1],pts[i]));
+    const totalGeom=acum[acum.length-1]||1,totalDist=ruta.distance/1000;
+    let desde=0;
+    const legs=ruta.legs.map(l=>{const dist=l.distance/1000;const leg={dist,dur:l.duration,kmDesde:desde/totalDist*totalGeom,kmHasta:(desde+dist)/totalDist*totalGeom};desde+=dist;return leg;});
+    rutaReal={clave,pts,acum,legs,totalDist,totalDur:ruta.duration};
+  }catch(e){ if(seq===rutaSeq){rutaReal=null;
+    $("estadoRuta").innerHTML=`<span class="mal">No pude calcular la ruta real</span> (sin conexión o sin camino): se dibuja una curva ilustrativa y los km van en línea recta.`; return; } }
+  actualizarResumen();dibujar(tActual);
+}
+function puntoEnRuta(r,kmGeom){
+  const a=r.acum;let lo=0,hi=a.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(a[mid]<kmGeom)lo=mid+1;else hi=mid;}
+  const i=Math.max(1,lo),seg=a[i]-a[i-1]||1,f=Math.min(1,Math.max(0,(kmGeom-a[i-1])/seg));
+  const A=r.pts[i-1],B=r.pts[i];
+  return{lat:A.lat+(B.lat-A.lat)*f,lng:A.lng+(B.lng-A.lng)*f,rumbo:Math.atan2(B.lng-A.lng,B.lat-A.lat)};
+}
 function fmtKm(d){return d<10?d.toFixed(1).replace(".",","):Math.round(d).toLocaleString("es-ES");}
 function estado(html){$("estado").innerHTML=html;}
 
@@ -208,7 +264,7 @@ function renderParadas(){
       ${esExtremo?"":`<button type="button" class="mini sec" data-a="up" title="Subir">↑</button>
       <button type="button" class="mini sec" data-a="down" title="Bajar">↓</button>
       <button type="button" class="mini sec" data-a="del" title="Quitar parada">✕</button>`}</div>
-      <div class="coords"><b>${rolDe(i)}</b> · ${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}${i?` · ${fmtKm(haversine(paradas[i-1],p))} km desde el punto anterior`:""}</div>
+      <div class="coords"><b>${rolDe(i)}</b> · ${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}${i?` · ${fmtKm(distTramo(i-1))} km desde el punto anterior`:""}</div>
       <label>Foto de este punto (opcional)</label><input type="file" accept="image/*">${p.img?`<img class="thumb" alt="Foto de ${p.nombre}"><button type="button" class="mini sec" data-a="sinfoto">Quitar foto</button>`:""}`;
     if(p.img)d.querySelector(".thumb").src=p.img.src;
     const nombreInput=d.querySelector("input[type=text]");
@@ -235,7 +291,7 @@ function renderParadas(){
     }));
     cont.appendChild(d);
   });
-  $("resumenRuta").innerHTML=`Ruta: <b>${paradas.map(p=>p.nombre).join(" → ")}</b><br>${fmtKm(distTotal())} km aprox. en línea recta · ${paradas.length} puntos`;
+  programarRuta();
   $("origenSel").value=paradas[0].nombre;
   $("destinoSel").value=paradas[paradas.length-1].nombre;
 }
@@ -307,7 +363,7 @@ function fases(){
   const crudas=[{tipo:"intro",w:1.7}];
   paradas.forEach((p,i)=>{
     crudas.push({tipo:"parada",i,w:p.img?2.0:1.3});
-    if(i<paradas.length-1)crudas.push({tipo:"viaje",i,w:Math.max(1.6,Math.sqrt(haversine(p,paradas[i+1]))/4)});
+    if(i<paradas.length-1)crudas.push({tipo:"viaje",i,w:Math.max(1.6,Math.sqrt(distTramo(i))/4)});
   });
   crudas.push({tipo:"outro",w:2.0});
   const suma=crudas.reduce((s,f)=>s+f.w,0);let acc=0;
@@ -317,16 +373,16 @@ function duracionTotal(){return Math.max(8,Math.min(45,+$("duracion").value||16)
 const suave=x=>x<0?0:x>1?1:x*x*(3-2*x);
 
 // ---------- dibujo ----------
-function proyeccion(){
-  const lat0=paradas.reduce((s,p)=>s+p.lat,0)/paradas.length;
-  const k=Math.cos(lat0*Math.PI/180);
-  return p=>({x:p.lng*k,y:-p.lat});
-}
+const mercLat=lat=>{const r=Math.max(-85,Math.min(85,lat))*Math.PI/180;return Math.log(Math.tan(r)+1/Math.cos(r))*180/Math.PI;};
+const latDeMerc=deg=>Math.atan(Math.sinh(deg*Math.PI/180))*180/Math.PI;
+function proyeccion(){return p=>({x:p.lng,y:-mercLat(p.lat)});}
 function curva(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return{x:mx-dy*0.07,y:my+dx*0.07};}
 function puntoCurva(a,c,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};}
 
 const MAPAS={
  normal:{url:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,credito:"© OpenStreetMap",maxZ:19},
+ atlas:{url:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,credito:"© OpenStreetMap",maxZ:19,filtro:"sepia(.55) saturate(.7) contrast(1.06) brightness(1.04)"},
+ nochemapa:{url:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,credito:"© OpenStreetMap",maxZ:19,filtro:"invert(.92) hue-rotate(185deg) saturate(.5) brightness(.92)"},
  relieve:{url:(z,x,y)=>`https://a.tile.opentopomap.org/${z}/${x}/${y}.png`,credito:"© OpenStreetMap · OpenTopoMap",maxZ:17},
  satelite:{url:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,credito:"Imágenes © Esri, Maxar, Earthstar Geographics",maxZ:18}
 };
@@ -342,8 +398,8 @@ function pedirTile(tipo,z,x,y){
 }
 const mercY=lat=>{const r=Math.max(-85,Math.min(85,lat))*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2;};
 const latDeMercY=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
-function zoomTiles(escala,k,tipo){
-  let z=Math.round(Math.log2(360*k*escala/340));
+function zoomTiles(escala,tipo){
+  let z=Math.round(Math.log2(escala*360/384));
   return Math.max(3,Math.min(MAPAS[tipo].maxZ,z));
 }
 function tilesVisibles(tipo,z,lngMin,lngMax,latMin,latMax){
@@ -356,15 +412,15 @@ function tilesVisibles(tipo,z,lngMin,lngMax,latMin,latMax){
 async function precargarMapa(){
   const tipo=$("mapa").value;if(tipo==="esquematico")return;
   const proj=proyeccion(),pts=paradas.map(proj);
-  const lat0=paradas.reduce((a,p)=>a+p.lat,0)/paradas.length,k=Math.cos(lat0*Math.PI/180);
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
   const spanX=Math.max(0.6,Math.max(...xs)-Math.min(...xs)),spanY=Math.max(0.6,Math.max(...ys)-Math.min(...ys));
   const Wv=lienzo.width/Math.min(lienzo.width,lienzo.height)*720,Hv=lienzo.height/Math.min(lienzo.width,lienzo.height)*720;
   const escalaBase=Math.min(Wv/(spanX*1.7),Hv/(spanY*1.7));
-  const lngs=paradas.map(p=>p.lng),lats=paradas.map(p=>p.lat);
+  const r=rutaVigente(),fuente=r?r.pts:paradas;
+  const lngs=fuente.map(p=>p.lng),lats=fuente.map(p=>p.lat);
   const mgX=Math.max(0.4,(Math.max(...lngs)-Math.min(...lngs))*0.45),mgY=Math.max(0.4,(Math.max(...lats)-Math.min(...lats))*0.45);
   const promesas=[];
-  [zoomTiles(escalaBase,k,tipo),zoomTiles(escalaBase*1.45,k,tipo)].forEach(z=>{
+  [zoomTiles(escalaBase,tipo),zoomTiles(escalaBase*1.9,tipo)].forEach(z=>{
     tilesVisibles(tipo,z,Math.min(...lngs)-mgX,Math.max(...lngs)+mgX,Math.min(...lats)-mgY,Math.max(...lats)+mgY)
       .slice(0,140).forEach(([x,y])=>{
         const img=pedirTile(tipo,z,x,y);
@@ -386,16 +442,27 @@ function dibujar(t){
   const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
   const spanX=Math.max(0.6,Math.max(...xs)-Math.min(...xs)),spanY=Math.max(0.6,Math.max(...ys)-Math.min(...ys));
   const escalaBase=Math.min(W/(spanX*1.7),H/(spanY*1.7));
-  let vehiculo=pts[0],kmHechos=0,visitadas=1,paradaActual=null;
-  if(fase.tipo==="parada"){vehiculo=pts[fase.i];visitadas=fase.i+1;paradaActual=fase.i;
-    for(let i=1;i<=fase.i;i++)kmHechos+=haversine(paradas[i-1],paradas[i]);}
-  if(fase.tipo==="viaje"){const a=pts[fase.i],b=pts[fase.i+1];vehiculo=puntoCurva(a,curva(a,b),b,suave(ft));visitadas=fase.i+1;
-    for(let i=1;i<=fase.i;i++)kmHechos+=haversine(paradas[i-1],paradas[i]);
-    kmHechos+=haversine(paradas[fase.i],paradas[fase.i+1])*suave(ft);}
+  const ruta=rutaVigente();
+  let vehiculo=pts[0],kmHechos=0,visitadas=1,paradaActual=null,rumbo=0;
+  const kmHasta=i=>{let d=0;for(let j=0;j<i;j++)d+=distTramo(j);return d;};
+  if(fase.tipo==="parada"){vehiculo=pts[fase.i];visitadas=fase.i+1;paradaActual=fase.i;kmHechos=kmHasta(fase.i);}
+  if(fase.tipo==="viaje"){visitadas=fase.i+1;const f=suave(ft);
+    if(ruta&&ruta.legs[fase.i]){const leg=ruta.legs[fase.i];
+      const pos=puntoEnRuta(ruta,leg.kmDesde+(leg.kmHasta-leg.kmDesde)*f);
+      vehiculo=proj(pos);rumbo=pos.rumbo;
+    }else{const a=pts[fase.i],b=pts[fase.i+1];vehiculo=puntoCurva(a,curva(a,b),b,f);
+      const q=puntoCurva(a,curva(a,b),b,Math.min(1,f+0.02));rumbo=Math.atan2(q.x-vehiculo.x,-(q.y-vehiculo.y));}
+    kmHechos=kmHasta(fase.i)+distTramo(fase.i)*f;}
   if(fase.tipo==="outro"){vehiculo=pts[pts.length-1];visitadas=paradas.length;kmHechos=distTotal();}
-  const zoom=fase.tipo==="intro"?0.8+0.2*suave(ft):fase.tipo==="viaje"?1.12:1.05;
+  const sigue=$("camara").value==="seguir";
+  const campana=fase.tipo==="viaje"?Math.sin(Math.PI*ft):0;
+  const zoom=fase.tipo==="intro"?0.78+0.22*suave(ft)
+    :fase.tipo==="outro"?1.18-0.18*suave(ft)
+    :!sigue?1.05
+    :fase.tipo==="viaje"?1.12+0.75*campana:1.22;
   const escala=escalaBase*zoom;
-  const foco=fase.tipo==="intro"||fase.tipo==="outro"?{x:cx,y:cy}:{x:cx+(vehiculo.x-cx)*0.3,y:cy+(vehiculo.y-cy)*0.3};
+  const peso=fase.tipo==="intro"||fase.tipo==="outro"||!sigue?0:fase.tipo==="viaje"?0.22+0.5*campana:0.38;
+  const foco={x:cx+(vehiculo.x-cx)*peso,y:cy+(vehiculo.y-cy)*peso};
   const X=p=>W/2+(p.x-foco.x)*escala, Y=p=>H/2+(p.y-foco.y)*escala;
 
   // fondo: mapa de teselas o esquemático propio
@@ -403,10 +470,9 @@ function dibujar(t){
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,tema.mar1);g.addColorStop(1,tema.mar2);
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(tipoMapa!=="esquematico"){
-    const lat0=paradas.reduce((a,p)=>a+p.lat,0)/paradas.length,k=Math.cos(lat0*Math.PI/180);
-    let z=zoomTiles(escala,k,tipoMapa);
-    let lngMin=(foco.x-(W/2)/escala)/k,lngMax=(foco.x+(W/2)/escala)/k;
-    let latMax=-(foco.y-(H/2)/escala),latMin=-(foco.y+(H/2)/escala);
+    let z=zoomTiles(escala,tipoMapa);
+    let lngMin=foco.x-(W/2)/escala,lngMax=foco.x+(W/2)/escala;
+    let latMax=latDeMerc(-(foco.y-(H/2)/escala)),latMin=latDeMerc(-(foco.y+(H/2)/escala));
     let tiles=tilesVisibles(tipoMapa,z,lngMin,lngMax,latMin,latMax);
     while(tiles.length>90&&z>3){z--;tiles=tilesVisibles(tipoMapa,z,lngMin,lngMax,latMin,latMax);}
     const n=2**z;
@@ -415,8 +481,11 @@ function dibujar(t){
       const nLat=latDeMercY(ty/n),sLat=latDeMercY((ty+1)/n);
       const a=proj({lat:nLat,lng:oLng}),b=proj({lat:sLat,lng:eLng});
       const img=pedirTile(tipoMapa,z,tx,ty);
-      if(img.complete&&img.naturalWidth)ctx.drawImage(img,X(a),Y(a),X(b)-X(a)+1,Y(b)-Y(a)+1);
+      if(img.complete&&img.naturalWidth){ctx.filter=MAPAS[tipoMapa].filtro||"none";
+        ctx.drawImage(img,X(a),Y(a),X(b)-X(a)+1,Y(b)-Y(a)+1);ctx.filter="none";}
     });
+    // velo suave para que la ruta y los rótulos se lean sobre cualquier mapa
+    ctx.fillStyle=tipoMapa==="nochemapa"?"rgba(6,12,28,.18)":"rgba(255,255,255,.10)";ctx.fillRect(0,0,W,H);
   }
   // retícula (solo esquemático)
   if(tipoMapa==="esquematico"){
@@ -436,22 +505,37 @@ function dibujar(t){
   }
   }
   // ruta completa tenue + recorrida
-  const trazo=(hasta,color,ancho,guiones)=>{
-    ctx.strokeStyle=color;ctx.lineWidth=ancho;ctx.setLineDash(guiones||[]);ctx.lineCap="round";
+  const caminoTramo=(i,fin)=>{
+    // puntos proyectados del tramo i hasta la fracción fin: carretera real o curva
+    if(ruta&&ruta.legs[i]){const leg=ruta.legs[i],kmFin=leg.kmDesde+(leg.kmHasta-leg.kmDesde)*fin,out=[];
+      for(let j=0;j<ruta.pts.length;j++){if(ruta.acum[j]<leg.kmDesde)continue;
+        if(ruta.acum[j]>kmFin)break;out.push(proj(ruta.pts[j]));}
+      out.push(proj(puntoEnRuta(ruta,kmFin)));return out;}
+    const a=pts[i],b=pts[i+1],c=curva(a,b),out=[];
+    for(let s2=0;s2<=48;s2++)out.push(puntoCurva(a,c,b,fin*s2/48));
+    return out;};
+  const trazo=(hasta,color,ancho,guiones,desfase)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=ancho;ctx.setLineDash(guiones||[]);
+    ctx.lineDashOffset=desfase||0;ctx.lineCap="round";ctx.lineJoin="round";
     for(let i=0;i<paradas.length-1;i++){
-      const a=pts[i],b=pts[i+1],c=curva(a,b);
       let fin=1;
       if(hasta!==null){if(i>hasta)continue;if(i===hasta)fin=fase.tipo==="viaje"?suave(ft):1;}
+      const camino=caminoTramo(i,fin);if(camino.length<2)continue;
       ctx.beginPath();
-      for(let s=0;s<=40;s++){const p=puntoCurva(a,c,b,fin*s/40);s?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p));}
+      camino.forEach((p,j)=>j?ctx.lineTo(X(p),Y(p)):ctx.moveTo(X(p),Y(p)));
       ctx.stroke();
     }
-    ctx.setLineDash([]);
+    ctx.setLineDash([]);ctx.lineDashOffset=0;
   };
-  trazo(null,"rgba(120,130,150,.55)",5,[2,12]);
   const segActual=fase.tipo==="viaje"?fase.i:fase.tipo==="intro"?-1:visitadas-2;
-  if(segActual>=0)trazo(segActual,tema.ruta,9);
-  if(segActual>=0)trazo(segActual,tema.ruta2,3);
+  trazo(null,"rgba(90,105,135,.65)",6,[2,13]);               // lo que falta, punteado
+  if(segActual>=0){
+    trazo(segActual,"rgba(255,255,255,.85)",15);              // halo blanco
+    const grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,tema.ruta);grad.addColorStop(1,tema.ruta2);
+    trazo(segActual,grad,10);                                  // recorrido con degradé
+    trazo(segActual,"rgba(255,255,255,.9)",3,[14,18],-t*55);  // flujo animado
+  }
   // paradas
   paradas.forEach((p,i)=>{
     const x=X(pts[i]),y=Y(pts[i]),activa=i<visitadas||i===paradaActual;
@@ -465,20 +549,41 @@ function dibujar(t){
     ctx.beginPath();ctx.roundRect(x-ancho/2,y-52,ancho,32,16);ctx.fill();
     ctx.fillStyle=tema.txt;ctx.fillText(p.nombre,x,y-35);
   });
+  // pulso al llegar a una parada
+  if(fase.tipo==="parada"){const x=X(vehiculo),y=Y(vehiculo);
+    for(let a2=0;a2<2;a2++){const f2=(ft*1.4+a2*0.5)%1;
+      ctx.beginPath();ctx.arc(x,y,20+f2*54,0,7);
+      ctx.strokeStyle=tema.ruta2;ctx.globalAlpha=(1-f2)*0.75;ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1;}}
   // vehículo
   if(fase.tipo!=="intro"){
-    const x=X(vehiculo),y=Y(vehiculo);
-    ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();
+    const x=X(vehiculo),y=Y(vehiculo)+Math.sin(t*5)*2.5;
+    ctx.beginPath();ctx.ellipse(x,y+30,26,8,0,0,7);ctx.fillStyle="rgba(0,0,0,.28)";ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,34,0,7);ctx.fillStyle="rgba(255,255,255,.96)";ctx.fill();
     ctx.lineWidth=4;ctx.strokeStyle=tema.ruta2;ctx.stroke();
+    ctx.save();ctx.translate(x,y+2);
+    if($("vehiculo").value==="✈️")ctx.rotate(rumbo+Math.PI/4);
     ctx.font="38px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillText($("vehiculo").value,x,y+2);
+    ctx.fillText($("vehiculo").value,0,0);ctx.restore();
   }
+  // rótulo del tramo en curso
+  if(fase.tipo==="viaje"){
+    const leg=ruta&&ruta.legs[fase.i];
+    const texto=`${paradas[fase.i].nombre} → ${paradas[fase.i+1].nombre} · ${fmtKm(distTramo(fase.i))} km${leg&&leg.dur?` · ${fmtDur(leg.dur)}`:""}`;
+    ctx.font="700 22px system-ui";const anchoT=ctx.measureText(texto).width+36;
+    ctx.fillStyle=tema.pill;ctx.beginPath();ctx.roundRect((W-anchoT)/2,26,anchoT,44,22);ctx.fill();
+    ctx.fillStyle=tema.txt;ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(texto,W/2,49);ctx.textBaseline="alphabetic";
+  }
+  // barra de progreso del viaje
+  if(fase.tipo!=="intro"){const f3=distTotal()?kmHechos/distTotal():0;
+    ctx.fillStyle="rgba(120,135,165,.45)";ctx.beginPath();ctx.roundRect(24,H-24,W-48,8,4);ctx.fill();
+    ctx.fillStyle=tema.ruta2;ctx.beginPath();ctx.roundRect(24,H-24,(W-48)*Math.min(1,f3),8,4);ctx.fill();}
   // contador de km
   if(fase.tipo!=="intro"){
     ctx.fillStyle=tema.pill;ctx.beginPath();ctx.roundRect(24,H-92,250,64,18);ctx.fill();
     ctx.fillStyle=tema.txt;ctx.textAlign="left";ctx.font="800 34px system-ui";
     ctx.fillText(`${fmtKm(kmHechos)} km`,44,H-72);
-    ctx.font="600 17px system-ui";ctx.fillText(`de ${fmtKm(distTotal())} km aprox.`,44,H-44);
+    ctx.font="600 17px system-ui";ctx.fillText(`de ${fmtKm(distTotal())} km${ruta?" por carretera":" aprox."}`,44,H-44);
   }
   // brújula
   ctx.fillStyle=tema.pill;ctx.beginPath();ctx.arc(W-52,52,34,0,7);ctx.fill();
@@ -513,7 +618,7 @@ function dibujar(t){
     ctx.font=`900 ${Math.min(72,W/9)}px system-ui`;
     ctx.fillText(fase.tipo==="intro"?$("titulo").value||"KMS CON MATE":"🧉 "+($("titulo").value||"KMS CON MATE"),W/2,H*0.47);
     ctx.font="600 30px system-ui";ctx.fillStyle=tema.ruta2;
-    ctx.fillText(fase.tipo==="intro"?$("subtitulo").value:`${fmtKm(distTotal())} km · ${paradas.length} paradas`,W/2,H*0.47+52);
+    ctx.fillText(fase.tipo==="intro"?$("subtitulo").value:`${fmtKm(distTotal())} km · ${paradas.length} paradas${ruta&&ruta.totalDur?` · ${fmtDur(ruta.totalDur)}`:""}`,W/2,H*0.47+52);
     if(fase.tipo==="outro"){ctx.font="600 24px system-ui";ctx.fillStyle="#fff";
       ctx.fillText(paradas.map(p=>p.nombre).join("  →  "),W/2,H*0.47+98);}
     ctx.restore();
@@ -564,11 +669,11 @@ $("scrub").addEventListener("input",e=>{detener();tActual=e.target.value/1000*du
 $("exportar").addEventListener("click",async()=>{
   if(grabando)return;
   grabando=true;$("exportar").disabled=true;aplicarFormato();
-  await precargarMapa();
+  await buscarRutaReal();await precargarMapa();
   if(!window.MediaRecorder||!lienzo.captureStream){grabando=false;$("exportar").disabled=false;estado(`<span class="mal">Este navegador no puede grabar video.</span> Probá con Chrome.`);return;}
   const mimes=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
   const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
-  const stream=lienzo.captureStream(30);
+  const stream=lienzo.captureStream(+$("fps").value||30);
   prepararAudio(stream);
   const bitrate={1080:12000000,1440:24000000,2160:45000000}[$("calidad").value]||12000000;
   const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate});
@@ -595,15 +700,17 @@ function aplicarFormato(){
   $("stage").className="stage"+(f==="vertical"||f==="retrato"?" vertical":"");
   dibujar(tActual);
 }
-["titulo","subtitulo","tema","vehiculo","duracion"].forEach(id=>$(id).addEventListener("input",()=>dibujar(tActual)));
+["titulo","subtitulo","tema","duracion"].forEach(id=>$(id).addEventListener("input",()=>dibujar(tActual)));
+$("vehiculo").addEventListener("change",()=>{programarRuta();dibujar(tActual);});
+$("camara").addEventListener("change",()=>dibujar(tActual));
 $("formato").addEventListener("change",aplicarFormato);
 $("calidad").addEventListener("change",()=>{aplicarFormato();estado(`Calidad: <b>${lienzo.width}×${lienzo.height}</b>.`);});
 $("mapa").addEventListener("change",()=>{dibujar(tActual);estado(`Mapa: <b>${$("mapa").selectedOptions[0].textContent}</b>.`);});
-function proyecto(){return{titulo:$("titulo").value,subtitulo:$("subtitulo").value,formato:$("formato").value,calidad:$("calidad").value,mapa:$("mapa").value,duracion:$("duracion").value,tema:$("tema").value,vehiculo:$("vehiculo").value,paradas:paradas.map(p=>({nombre:p.nombre,lat:p.lat,lng:p.lng}))};}
+function proyecto(){return{titulo:$("titulo").value,subtitulo:$("subtitulo").value,formato:$("formato").value,calidad:$("calidad").value,mapa:$("mapa").value,camara:$("camara").value,fps:$("fps").value,duracion:$("duracion").value,tema:$("tema").value,vehiculo:$("vehiculo").value,paradas:paradas.map(p=>({nombre:p.nombre,lat:p.lat,lng:p.lng}))};}
 function cargarProyecto(p){
   $("titulo").value=p.titulo||"KMS CON MATE";$("subtitulo").value=p.subtitulo||"";
   $("formato").value=p.formato||"vertical";$("calidad").value=p.calidad||"1080";$("mapa").value=p.mapa||"normal";$("duracion").value=p.duracion||16;
-  $("tema").value=p.tema||"celeste";$("vehiculo").value=p.vehiculo||"🚗";
+  $("camara").value=p.camara||"seguir";$("fps").value=p.fps||"30";$("tema").value=p.tema||"celeste";$("vehiculo").value=p.vehiculo||"🚗";
   paradas=(p.paradas||[]).map(x=>{const c=buscarCiudad(x.nombre);const lejos=c&&(Math.abs(c[1]-x.lat)>0.25||Math.abs(c[2]-x.lng)>0.25);return{nombre:x.nombre,lat:lejos?c[1]:x.lat,lng:lejos?c[2]:x.lng,foto:null,img:null};});
   if(paradas.length<2)paradas=PRESETS.escapada.map(x=>({nombre:x[0],lat:x[1],lng:x[2],foto:null,img:null}));
   renderParadas();aplicarFormato();tActual=0;dibujar(0);
