@@ -13,7 +13,12 @@ a{color:var(--cel2)}header{padding:18px 20px 6px;max-width:1280px;margin:auto}
 h1{margin:14px 0 4px;font-size:clamp(28px,5vw,44px);letter-spacing:.5px}h1 .mate{color:var(--cel)}
 .sub{color:var(--mut);max-width:760px;line-height:1.5;margin:0 0 8px}
 main{max-width:1280px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+@media(max-width:900px){main{display:flex;flex-direction:column}.stage{order:-1;position:static;width:100%}.row{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.row{grid-template-columns:1fr}main,header,footer{padding-left:12px;padding-right:12px}}
+.resumen{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.5;margin:10px 0}
+.resumen b{color:var(--cel2)}
+input[type=file]{padding:8px}input[type=file]::file-selector-button{background:var(--cel);color:#081527;border:0;border-radius:8px;padding:8px 12px;font-weight:700;margin-right:8px}
+.thumb{width:72px;height:52px;object-fit:cover;border-radius:8px;margin-top:8px;display:block}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
 .panel h2{margin:0 0 12px;font-size:17px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
@@ -55,7 +60,7 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
       <input id="subtitulo" type="text" value="Escapada de fin de semana">
       <div class="row">
         <div><label for="formato">Formato</label>
-          <select id="formato"><option value="vertical">Vertical 9:16 · Shorts / TikTok / Historias</option><option value="horizontal">Horizontal 16:9 · YouTube</option><option value="retrato">Vertical 4:5 · Instagram</option><option value="cuadrado">Cuadrado 1:1 · Instagram</option></select></div>
+          <select id="formato"><option value="vertical">9:16 · Shorts/TikTok</option><option value="horizontal">16:9 · YouTube</option><option value="retrato">4:5 · Instagram</option><option value="cuadrado">1:1 · Instagram</option></select></div>
         <div><label for="duracion">Duración (segundos)</label>
           <input id="duracion" type="number" min="8" max="45" step="1" value="16"></div>
       </div>
@@ -67,9 +72,9 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
       </div>
       <div class="row">
         <div><label for="mapa">Tipo de mapa</label>
-          <select id="mapa"><option value="normal">Normal · calles</option><option value="relieve">Relieve · montañas</option><option value="satelite">Satélite</option><option value="esquematico">Esquemático propio</option></select></div>
+          <select id="mapa"><option value="normal">Normal</option><option value="relieve">Relieve</option><option value="satelite">Satélite</option><option value="esquematico">Esquemático propio</option></select></div>
         <div><label for="calidad">Calidad del video</label>
-          <select id="calidad"><option value="1080">1080p · Full HD</option><option value="1440">2K · QHD</option><option value="2160">4K · UHD</option></select></div>
+          <select id="calidad"><option value="1080">1080p</option><option value="1440">2K</option><option value="2160">4K</option></select></div>
       </div>
       <p class="note">Para YouTube, 2K o 4K se ve mejor y YouTube le da mejor códec, aunque grabes en el teléfono. Si el equipo se traba al grabar en 4K, bajá a 2K o 1080p.</p>
       <label for="musica">Música de fondo (opcional, un MP3 tuyo)</label>
@@ -85,7 +90,7 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
         <div><label for="destinoSel">Ciudad de destino</label>
           <input id="destinoSel" list="ciudades" placeholder="Elegí el destino"></div>
       </div>
-      <div class="btns"><button type="button" class="sec" id="invertir">⇄ Invertir origen y destino</button></div>
+      <div class="resumen" id="resumenRuta" aria-live="polite"></div><p class="note">Escribí y tocá la ciudad de la lista: el pin se mueve en el acto. Si solo cambiás el nombre de una tarjeta, las coordenadas no cambian; para eso usá estos dos campos.</p><div class="btns"><button type="button" class="sec" id="invertir">⇄ Invertir origen y destino</button></div>
       <div id="paradas"></div>
       <label for="ciudad">Agregar una parada en el medio (opcional)</label>
       <input id="ciudad" list="ciudades" placeholder="Escribí y elegí: Montblanc, Tarragona, Córdoba…">
@@ -138,7 +143,7 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
 "use strict";
 const $=id=>document.getElementById(id);
 const CIUDADES=[
-["Montblanc",41.376,1.161],["Tarragona",41.119,1.245],["Lleida",41.617,0.620],["Barcelona",41.387,2.170],["Girona",41.979,2.821],["Reus",41.156,1.107],["Salou",41.077,1.144],["Sitges",41.237,1.806],["Valencia",39.470,-0.376],["Alicante",38.346,-0.491],["Castellón",39.986,-0.051],["Murcia",37.992,-1.130],["Almería",36.838,-2.459],["Granada",37.177,-3.598],["Málaga",36.721,-4.421],["Córdoba (España)",37.884,-4.779],["Sevilla",37.389,-5.984],["Cádiz",36.527,-6.288],["Huelva",37.261,-6.945],["Jaén",37.779,-3.784],["Madrid",40.417,-3.704],["Toledo",39.862,-4.027],["Segovia",40.948,-4.118],["Ávila",40.657,-4.701],["Salamanca",40.970,-5.664],["Valladolid",41.652,-4.724],["Burgos",42.341,-3.702],["León",42.599,-5.571],["Palencia",42.009,-4.529],["Soria",41.764,-2.468],["Logroño",42.466,-2.445],["Pamplona",42.812,-1.646],["Vitoria-Gasteiz",42.846,-2.673],["Bilbao",43.263,-2.935],["San Sebastián",43.318,-1.981],["Santander",43.462,-3.810],["Oviedo",43.362,-5.849],["Gijón",43.532,-5.661],["A Coruña",43.362,-8.396],["Santiago de Compostela",42.878,-8.545],["Vigo",42.240,-8.720],["Pontevedra",42.431,-8.644],["Ourense",42.336,-7.864],["Lugo",43.012,-7.556],["Huesca",42.136,-0.408],["Teruel",40.345,-1.107],["Albarracín",40.407,-1.444],["Sos del Rey Católico",42.497,-1.215],["Jaca",42.571,-0.549],["Cuenca",40.071,-2.134],["Guadalajara",40.633,-3.167],["Ciudad Real",38.986,-3.929],["Albacete",38.994,-1.858],["Badajoz",38.879,-6.970],["Cáceres",39.476,-6.372],["Mérida",38.916,-6.344],["Palma",39.570,2.650],["Ibiza",38.908,1.433],["Menorca (Mahón)",39.889,4.265],["Las Palmas",28.124,-15.431],["Santa Cruz de Tenerife",28.469,-16.251],["Andorra la Vella",42.507,1.522],["Lisboa",38.722,-9.139],["Oporto",41.158,-8.629],["Córdoba (Argentina)",-31.420,-64.189],["Buenos Aires",-34.604,-58.382],["Rosario",-32.944,-60.650],["Mendoza",-32.890,-68.827],["Salta",-24.782,-65.423],["San Miguel de Tucumán",-26.824,-65.222],["Mar del Plata",-38.005,-57.542],["Bariloche",-41.134,-71.309],["Ushuaia",-54.801,-68.303],["Iguazú",-25.695,-54.436],["La Plata",-34.921,-57.954],["Santa Fe (Argentina)",-31.633,-60.700],["Paraná",-31.733,-60.529],["San Juan (Argentina)",-31.537,-68.536],["Neuquén",-38.952,-68.059],["Santiago de Chile",-33.449,-70.669],["Montevideo",-34.901,-56.164],["Asunción",-25.263,-57.575],["La Paz",-16.490,-68.119],["Lima",-12.046,-77.043],["Bogotá",4.711,-74.072],["Ciudad de México",19.433,-99.133],["París",48.857,2.352],["Roma",41.903,12.496],["Londres",51.507,-0.128],["Berlín",52.520,13.405],["Ámsterdam",52.368,4.904],["Bruselas",50.851,4.352],["Viena",48.208,16.374],["Praga",50.076,14.438],["Varsovia",52.230,21.011],["Atenas",37.984,23.728],["Estambul",41.008,28.978]
+["Montblanc",41.376,1.161],["Tarragona",41.119,1.245],["Lleida",41.617,0.620],["Barcelona",41.387,2.170],["Girona",41.979,2.821],["Reus",41.156,1.107],["Salou",41.077,1.144],["Sitges",41.237,1.806],["Valencia",39.470,-0.376],["Alicante",38.346,-0.491],["Castellón",39.986,-0.051],["Murcia",37.992,-1.130],["Almería",36.838,-2.459],["Granada",37.177,-3.598],["Málaga",36.721,-4.421],["Córdoba (España)",37.884,-4.779],["Sevilla",37.389,-5.984],["Cádiz",36.527,-6.288],["Huelva",37.261,-6.945],["Jaén",37.779,-3.784],["Madrid",40.417,-3.704],["Toledo",39.862,-4.027],["Segovia",40.948,-4.118],["Ávila",40.657,-4.701],["Salamanca",40.970,-5.664],["Valladolid",41.652,-4.724],["Burgos",42.341,-3.702],["León",42.599,-5.571],["Palencia",42.009,-4.529],["Soria",41.764,-2.468],["Logroño",42.466,-2.445],["Pamplona",42.812,-1.646],["Vitoria-Gasteiz",42.846,-2.673],["Bilbao",43.263,-2.935],["San Sebastián",43.318,-1.981],["Santander",43.462,-3.810],["Oviedo",43.362,-5.849],["Gijón",43.532,-5.661],["A Coruña",43.362,-8.396],["Santiago de Compostela",42.878,-8.545],["Vigo",42.240,-8.720],["Pontevedra",42.431,-8.644],["Ourense",42.336,-7.864],["Lugo",43.012,-7.556],["Zaragoza",41.649,-0.889],["Calatayud",41.353,-1.643],["Tarazona",41.904,-1.725],["Ejea de los Caballeros",42.127,-1.137],["Alcañiz",41.050,-0.131],["Caspe",41.237,-0.040],["Daroca",41.114,-1.413],["Fraga",41.522,0.351],["Monzón",41.911,0.193],["Barbastro",42.036,0.125],["Tudela",42.065,-1.606],["Huesca",42.136,-0.408],["Teruel",40.345,-1.107],["Albarracín",40.407,-1.444],["Sos del Rey Católico",42.497,-1.215],["Jaca",42.571,-0.549],["Cuenca",40.071,-2.134],["Guadalajara",40.633,-3.167],["Ciudad Real",38.986,-3.929],["Albacete",38.994,-1.858],["Badajoz",38.879,-6.970],["Cáceres",39.476,-6.372],["Mérida",38.916,-6.344],["Palma",39.570,2.650],["Ibiza",38.908,1.433],["Menorca (Mahón)",39.889,4.265],["Las Palmas",28.124,-15.431],["Santa Cruz de Tenerife",28.469,-16.251],["Andorra la Vella",42.507,1.522],["Lisboa",38.722,-9.139],["Oporto",41.158,-8.629],["Córdoba (Argentina)",-31.420,-64.189],["Buenos Aires",-34.604,-58.382],["Rosario",-32.944,-60.650],["Mendoza",-32.890,-68.827],["Salta",-24.782,-65.423],["San Miguel de Tucumán",-26.824,-65.222],["Mar del Plata",-38.005,-57.542],["Bariloche",-41.134,-71.309],["Ushuaia",-54.801,-68.303],["Iguazú",-25.695,-54.436],["La Plata",-34.921,-57.954],["Santa Fe (Argentina)",-31.633,-60.700],["Paraná",-31.733,-60.529],["San Juan (Argentina)",-31.537,-68.536],["Neuquén",-38.952,-68.059],["Santiago de Chile",-33.449,-70.669],["Montevideo",-34.901,-56.164],["Asunción",-25.263,-57.575],["La Paz",-16.490,-68.119],["Lima",-12.046,-77.043],["Bogotá",4.711,-74.072],["Ciudad de México",19.433,-99.133],["París",48.857,2.352],["Roma",41.903,12.496],["Londres",51.507,-0.128],["Berlín",52.520,13.405],["Ámsterdam",52.368,4.904],["Bruselas",50.851,4.352],["Viena",48.208,16.374],["Praga",50.076,14.438],["Varsovia",52.230,21.011],["Atenas",37.984,23.728],["Estambul",41.008,28.978]
 ];
 const PRESETS={
  escapada:[["Lleida",41.617,0.620],["Montblanc",41.376,1.161],["Tarragona",41.119,1.245]],
@@ -174,15 +179,25 @@ function renderParadas(){
       <button type="button" class="mini sec" data-a="down" title="Bajar">↓</button>
       <button type="button" class="mini sec" data-a="del" title="Quitar parada">✕</button>`}</div>
       <div class="coords"><b>${rolDe(i)}</b> · ${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}${i?` · ${fmtKm(haversine(paradas[i-1],p))} km desde el punto anterior`:""}</div>
-      <label>Foto de este punto (opcional)</label><input type="file" accept="image/*">`;
-    d.querySelector("input[type=text]").addEventListener("input",e=>{p.nombre=e.target.value;dibujar(tActual);});
+      <label>Foto de este punto (opcional)</label><input type="file" accept="image/*">${p.img?`<img class="thumb" alt="Foto de ${p.nombre}"><button type="button" class="mini sec" data-a="sinfoto">Quitar foto</button>`:""}`;
+    if(p.img)d.querySelector(".thumb").src=p.img.src;
+    const nombreInput=d.querySelector("input[type=text]");
+    nombreInput.addEventListener("input",e=>{p.nombre=e.target.value;dibujar(tActual);});
+    nombreInput.addEventListener("change",e=>{
+      const c=buscarCiudad(e.target.value);
+      if(c&&(Math.abs(c[1]-p.lat)>0.01||Math.abs(c[2]-p.lng)>0.01)){
+        p.nombre=c[0];p.lat=c[1];p.lng=c[2];renderParadas();tActual=0;dibujar(0);
+        estado(`Pin movido a <b>${c[0]}</b> (${c[1].toFixed(3)}, ${c[2].toFixed(3)}). Ruta: <b>${paradas.map(x=>x.nombre).join(" → ")}</b>.`);
+      }else renderParadas();
+    });
     d.querySelector("input[type=file]").addEventListener("change",e=>{
       const f=e.target.files[0];if(!f)return;
-      const img=new Image();img.onload=()=>{p.img=img;dibujar(tActual);estado(`Foto puesta en <b>${p.nombre}</b>.`);};
+      const img=new Image();img.onload=()=>{p.img=img;renderParadas();dibujar(tActual);estado(`Foto puesta en <b>${p.nombre}</b>.`);};
       img.src=URL.createObjectURL(f);
     });
     d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
       const a=b.dataset.a;
+      if(a==="sinfoto"){p.img=null;renderParadas();dibujar(tActual);return;}
       if(a==="del")paradas.splice(i,1);
       if(a==="up"&&i>1)[paradas[i-1],paradas[i]]=[paradas[i],paradas[i-1]];
       if(a==="down"&&i<paradas.length-2)[paradas[i+1],paradas[i]]=[paradas[i],paradas[i+1]];
@@ -190,12 +205,16 @@ function renderParadas(){
     }));
     cont.appendChild(d);
   });
+  $("resumenRuta").innerHTML=`Ruta: <b>${paradas.map(p=>p.nombre).join(" → ")}</b><br>${fmtKm(distTotal())} km aprox. en línea recta · ${paradas.length} puntos`;
   $("origenSel").value=paradas[0].nombre;
   $("destinoSel").value=paradas[paradas.length-1].nombre;
 }
+const norm=v=>(v||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function buscarCiudad(v){
-  v=(v||"").trim().toLowerCase();if(!v)return null;
-  return CIUDADES.find(x=>x[0].toLowerCase()===v)||CIUDADES.find(x=>x[0].toLowerCase().includes(v)&&v.length>2)||null;
+  v=norm(v);if(!v)return null;
+  const exacta=CIUDADES.find(x=>norm(x[0])===v);if(exacta)return exacta;
+  const parciales=CIUDADES.filter(x=>norm(x[0]).startsWith(v));
+  return parciales.length===1&&v.length>3?parciales[0]:null;
 }
 function fijarExtremo(esOrigen,valor){
   const c=buscarCiudad(valor);
@@ -205,8 +224,10 @@ function fijarExtremo(esOrigen,valor){
   renderParadas();tActual=0;dibujar(0);
   estado(`${esOrigen?"Origen":"Destino"}: <b>${c[0]}</b>. Ruta: <b>${paradas.map(p=>p.nombre).join(" → ")}</b>, ${fmtKm(distTotal())} km.`);
 }
-$("origenSel").addEventListener("change",e=>fijarExtremo(true,e.target.value));
-$("destinoSel").addEventListener("change",e=>fijarExtremo(false,e.target.value));
+[["origenSel",true],["destinoSel",false]].forEach(([id,esOrigen])=>{
+  $(id).addEventListener("input",e=>{if(buscarCiudad(e.target.value))fijarExtremo(esOrigen,e.target.value);});
+  $(id).addEventListener("change",e=>fijarExtremo(esOrigen,e.target.value));
+});
 $("invertir").addEventListener("click",()=>{
   paradas.reverse();renderParadas();tActual=0;dibujar(0);
   estado(`Ruta invertida: <b>${paradas.map(p=>p.nombre).join(" → ")}</b>.`);
@@ -266,7 +287,7 @@ function proyeccion(){
   const k=Math.cos(lat0*Math.PI/180);
   return p=>({x:p.lng*k,y:-p.lat});
 }
-function curva(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return{x:mx-dy*0.18,y:my+dx*0.18};}
+function curva(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return{x:mx-dy*0.07,y:my+dx*0.07};}
 function puntoCurva(a,c,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};}
 
 const MAPAS={
@@ -337,9 +358,9 @@ function dibujar(t){
     for(let i=1;i<=fase.i;i++)kmHechos+=haversine(paradas[i-1],paradas[i]);
     kmHechos+=haversine(paradas[fase.i],paradas[fase.i+1])*suave(ft);}
   if(fase.tipo==="outro"){vehiculo=pts[pts.length-1];visitadas=paradas.length;kmHechos=distTotal();}
-  const zoom=fase.tipo==="intro"?0.75+0.25*suave(ft):fase.tipo==="viaje"?1.45:1.25;
+  const zoom=fase.tipo==="intro"?0.8+0.2*suave(ft):fase.tipo==="viaje"?1.12:1.05;
   const escala=escalaBase*zoom;
-  const foco=fase.tipo==="intro"||fase.tipo==="outro"?{x:cx,y:cy}:{x:cx+(vehiculo.x-cx)*0.55,y:cy+(vehiculo.y-cy)*0.55};
+  const foco=fase.tipo==="intro"||fase.tipo==="outro"?{x:cx,y:cy}:{x:cx+(vehiculo.x-cx)*0.3,y:cy+(vehiculo.y-cy)*0.3};
   const X=p=>W/2+(p.x-foco.x)*escala, Y=p=>H/2+(p.y-foco.y)*escala;
 
   // fondo: mapa de teselas o esquemático propio
@@ -422,7 +443,7 @@ function dibujar(t){
     ctx.fillStyle=tema.pill;ctx.beginPath();ctx.roundRect(24,H-92,250,64,18);ctx.fill();
     ctx.fillStyle=tema.txt;ctx.textAlign="left";ctx.font="800 34px system-ui";
     ctx.fillText(`${fmtKm(kmHechos)} km`,44,H-72);
-    ctx.font="600 17px system-ui";ctx.fillText(`de ${fmtKm(distTotal())} km en total`,44,H-44);
+    ctx.font="600 17px system-ui";ctx.fillText(`de ${fmtKm(distTotal())} km aprox.`,44,H-44);
   }
   // brújula
   ctx.fillStyle=tema.pill;ctx.beginPath();ctx.arc(W-52,52,34,0,7);ctx.fill();
@@ -432,8 +453,8 @@ function dibujar(t){
   // foto de la parada
   if(fase.tipo==="parada"&&paradas[fase.i].img){
     const img=paradas[fase.i].img,entra=suave(Math.min(1,ft*3)),sale=suave(Math.min(1,(1-ft)*4));
-    const a=Math.min(entra,sale),cw=Math.min(W*0.82,560),ch=cw*0.72;
-    const x=(W-cw)/2,y=H*0.16+(1-a)*40;
+    const a=Math.min(entra,sale),cw=Math.min(W*0.72,480),ch=cw*0.66;
+    const x=(W-cw)/2,y=H*0.07+(1-a)*40;
     ctx.save();ctx.globalAlpha=a;
     ctx.shadowColor="rgba(0,0,0,.4)";ctx.shadowBlur=30;
     ctx.fillStyle=tema.card;ctx.beginPath();ctx.roundRect(x-10,y-10,cw+20,ch+74,22);ctx.fill();
@@ -505,7 +526,7 @@ $("play").addEventListener("click",()=>{
 $("scrub").addEventListener("input",e=>{detener();tActual=e.target.value/1000*duracionTotal();dibujar(tActual);});
 $("exportar").addEventListener("click",async()=>{
   if(grabando)return;
-  grabando=true;$("exportar").disabled=true;
+  grabando=true;$("exportar").disabled=true;aplicarFormato();
   await precargarMapa();
   if(!window.MediaRecorder||!lienzo.captureStream){grabando=false;$("exportar").disabled=false;estado(`<span class="mal">Este navegador no puede grabar video.</span> Probá con Chrome.`);return;}
   const mimes=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
