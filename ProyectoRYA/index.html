@@ -2,34 +2,41 @@
 <title>Remis Ya! Argentina · España · Demo completa de ProyectoRYA</title>
 <meta name="description" content="Demo completa y funcional con datos simulados de Remis Ya! Argentina y España, proyecto Angular y Spring Boot de Fabricio Matías Toso: reservas, agencias, seguimiento, marketplace y panel.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0f172a;color:#e2e8f0}
-a{color:#7dd3fc}header,main{max-width:1080px;margin:auto;padding:20px}
-h1{margin:.2em 0;font-size:clamp(28px,6vw,44px)}h2{margin:.2em 0 .6em}h3{margin:1em 0 .4em}
-.sub,.muted{color:#94a3b8;line-height:1.55}.badge{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:4px 10px;margin:3px;font-size:13px}
-.card{background:#111c33;border:1px solid #24334f;border-radius:16px;padding:18px;margin:16px 0}
-button{background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;margin:3px}
-button.sec{background:#1e293b;color:#e2e8f0;border:1px solid #334155}button.danger{background:#7f1d1d;color:#fecaca}
-button:disabled{opacity:.45;cursor:not-allowed}
-input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0b1222;color:#e2e8f0;margin:5px 0 11px;font:inherit}
-label{font-size:14px;color:#cbd5e1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.prod,.item{background:#0b1222;border:1px solid #24334f;border-radius:14px;padding:14px}
-.price{font-size:20px;font-weight:800;color:#fbbf24}.ok{color:#4ade80}.warn{color:#fbbf24}.bad{color:#f87171}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button[aria-selected=true]{background:#f59e0b;color:#111827}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #24334f;text-align:left;vertical-align:top}
-.pill{display:inline-block;border-radius:999px;padding:2px 9px;background:#1e293b;font-size:12px}
-progress{width:100%;height:18px}.stat{font-size:30px;font-weight:800;color:#fbbf24}
-#toast{position:fixed;right:16px;bottom:16px;background:#14532d;color:#dcfce7;padding:13px 16px;border-radius:12px;max-width:90vw;display:none;z-index:9;box-shadow:0 8px 30px #0008}
-.chat{max-height:220px;overflow:auto;background:#0b1222;border-radius:12px;padding:12px;line-height:1.6}
-.map{height:210px;border-radius:14px;background:linear-gradient(135deg,#13233f,#0b1222);position:relative;overflow:hidden;border:1px solid #24334f}
-.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 34px,#ffffff10 35px),repeating-linear-gradient(90deg,transparent 0 34px,#ffffff10 35px)}
-.route{position:absolute;left:8%;right:8%;top:55%;height:5px;background:#f59e0b;border-radius:9px;transform:rotate(-7deg)}
-.pin{position:absolute;font-size:28px}.car{position:absolute;font-size:30px;transition:left 1s linear;top:42%}
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&family=Space+Grotesk:wght@500;700&display=swap');
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;background:#070707;color:#fff;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-3;background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.45) 55%,rgba(0,0,0,.72)),url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=2200&q=80') center/cover;filter:saturate(.85) contrast(1.08)}
+body:after{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 82% 12%,rgba(255,204,0,.34),transparent 34%),linear-gradient(transparent 62%,#070707),repeating-linear-gradient(90deg,transparent 0 79px,rgba(255,255,255,.035) 80px);pointer-events:none}
+a{color:#ffcc00}header,main{max-width:1180px;margin:auto;padding:24px}
+header{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:28px}
+header>a{align-self:flex-start;background:#ffcc00;color:#000;font-weight:900;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:8px 8px 0 #000}
+h1{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.055em;line-height:.82;font-size:clamp(64px,13vw,168px);margin:.18em 0;text-shadow:0 10px 45px #000}
+h1:first-letter{color:#ffcc00}h2{font-family:Archivo;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;margin:.1em 0 .55em}h3{margin:1em 0 .4em}
+.sub{max-width:760px;font-size:clamp(17px,2.2vw,23px);line-height:1.45;color:#f5f5f5;text-shadow:0 2px 18px #000}.muted{color:#c9c9c9;line-height:1.55}
+.badge{display:inline-block;background:#000;color:#ffcc00;border:1px solid #ffcc00;border-radius:999px;padding:6px 12px;margin:3px;font-size:13px;font-weight:700;transform:rotate(-1deg)}
+.card{background:rgba(10,10,10,.82);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:24px;margin:18px 0;box-shadow:0 28px 80px rgba(0,0,0,.55)}
+header .card{background:rgba(255,204,0,.96);color:#000;border:0;transform:rotate(-.35deg)}header .card .muted{color:#292929}header .card label{color:#000;font-weight:700}
+button{background:#ffcc00;color:#000;border:0;border-radius:999px;padding:12px 18px;font-weight:900;cursor:pointer;margin:3px;transition:.2s}button:hover{transform:translateY(-2px) rotate(-.5deg);box-shadow:0 10px 25px rgba(255,204,0,.3)}
+button.sec{background:#171717;color:#fff;border:1px solid #444}button.danger{background:#7f1d1d;color:#fecaca}button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:13px;border-radius:14px;border:1px solid #444;background:#050505;color:#fff;margin:5px 0 11px;font:inherit}
+header input,header select{background:#fff;color:#000;border-color:#000}label{font-size:14px;color:#ddd}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.prod,.item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px}
+.price{font-size:24px;font-weight:900;color:#ffcc00}.ok{color:#4ade80}.warn{color:#fbbf24}.bad{color:#f87171}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0;position:sticky;top:12px;z-index:5;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);padding:8px;border-radius:999px;border:1px solid #333}
+.tabs button{background:transparent;color:#fff}.tabs button[aria-selected=true]{background:#ffcc00;color:#000}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #333;text-align:left;vertical-align:top}.pill{display:inline-block;border-radius:999px;padding:2px 9px;background:#222;font-size:12px}
+progress{width:100%;height:18px;accent-color:#ffcc00}.stat{font-size:32px;font-weight:900;color:#ffcc00}
+#toast{position:fixed;right:16px;bottom:16px;background:#ffcc00;color:#000;font-weight:800;padding:14px 18px;border-radius:16px;max-width:90vw;display:none;z-index:9;box-shadow:10px 10px 0 #000}
+.chat{max-height:220px;overflow:auto;background:#050505;border-radius:16px;padding:12px;line-height:1.6}
+.map{height:240px;border-radius:22px;background:linear-gradient(135deg,#1c1c1c,#050505);position:relative;overflow:hidden;border:1px solid #444}
+.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 34px,rgba(255,204,0,.12) 35px),repeating-linear-gradient(90deg,transparent 0 34px,rgba(255,255,255,.08) 35px)}
+.route{position:absolute;left:8%;right:8%;top:55%;height:7px;background:repeating-linear-gradient(90deg,#ffcc00 0 18px,#000 18px 36px);border-radius:9px;transform:rotate(-7deg);box-shadow:0 0 24px #ffcc0088}
+.pin{position:absolute;font-size:30px}.car{position:absolute;font-size:38px;transition:left 1s linear;top:40%;filter:drop-shadow(0 10px 12px #000)}
 .hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
-@media(max-width:640px){header,main{padding:14px}table{font-size:12px}}
+main:before{content:"REMIS · MARKETPLACE · AGENCIAS · ARS / EUR";display:block;font-family:Archivo;font-weight:900;letter-spacing:.18em;color:#ffcc00;border-top:14px solid #ffcc00;border-image:repeating-linear-gradient(90deg,#ffcc00 0 24px,#000 24px 48px) 14;padding-top:18px;margin:10px 0 28px}
+@media(max-width:640px){header,main{padding:16px}header{min-height:88vh}table{font-size:12px}.tabs{border-radius:24px}}
 </style></head><body>
 <header><a href="https://famatias.github.io/">← Inicio</a>
-<h1>🚕 Remis Ya! Argentina · España</h1>
+<h1>Remis<br>Ya!</h1><p class="sub"><strong>Argentina · España.</strong> La ciudad de noche, un móvil en camino y todo el sistema funcionando en tu navegador.</p>
 <p class="sub">Demo <strong>completa y funcional</strong> de mi proyecto de cursada <strong>ProyectoRYA</strong>: cuentas por rol, reserva de remis con agencias que aceptan, seguimiento del móvil, chat, calificación, historial, marketplace con carrito y pedidos, panel de agencia/admin, pago en pesos argentinos o euros y ajuste por inflación de cada país. Todo corre en tu navegador con datos simulados y se guarda localmente.</p>
 <span class="badge">Angular 14</span><span class="badge">Spring Boot</span><span class="badge">JWT</span><span class="badge">MySQL</span><span class="badge">Mercado Pago</span><span class="badge">Demo local</span><span class="badge">ARS $ · EUR €</span>
 <div class="card"><h2>País, moneda e inflación</h2><div class="grid">
