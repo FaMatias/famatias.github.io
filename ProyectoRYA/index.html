@@ -1,62 +1,270 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Remis Ya! Argentina · Demo de ProyectoRYA</title><meta name="description" content="Demo con datos simulados de Remis Ya! Argentina, proyecto Angular y Spring Boot de Fabricio Matías Toso.">
+<title>Remis Ya! Argentina · Demo completa de ProyectoRYA</title>
+<meta name="description" content="Demo completa y funcional con datos simulados de Remis Ya! Argentina, proyecto Angular y Spring Boot de Fabricio Matías Toso: reservas, agencias, seguimiento, marketplace y panel.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0f172a;color:#e2e8f0}
-a{color:#7dd3fc}header{padding:28px 20px 10px;max-width:980px;margin:auto}
-h1{margin:.2em 0;font-size:clamp(28px,6vw,44px)} .sub{color:#94a3b8;line-height:1.5}
-.badge{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:4px 10px;margin:3px;font-size:13px}
-main{max-width:980px;margin:auto;padding:16px 20px 50px;display:grid;gap:18px}
-.card{background:#111c33;border:1px solid #24334f;border-radius:16px;padding:18px}
-button{background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
-button.sec{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
-input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0b1222;color:#e2e8f0;margin:6px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.prod{background:#0b1222;border:1px solid #24334f;border-radius:14px;padding:14px}
-.price{font-size:20px;font-weight:800;color:#fbbf24}.muted{color:#94a3b8;font-size:14px;line-height:1.5}
-#estado{white-space:pre-line;background:#0b1222;border-radius:12px;padding:14px;min-height:90px;line-height:1.6}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.ok{color:#4ade80}
+a{color:#7dd3fc}header,main{max-width:1080px;margin:auto;padding:20px}
+h1{margin:.2em 0;font-size:clamp(28px,6vw,44px)}h2{margin:.2em 0 .6em}h3{margin:1em 0 .4em}
+.sub,.muted{color:#94a3b8;line-height:1.55}.badge{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:4px 10px;margin:3px;font-size:13px}
+.card{background:#111c33;border:1px solid #24334f;border-radius:16px;padding:18px;margin:16px 0}
+button{background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;margin:3px}
+button.sec{background:#1e293b;color:#e2e8f0;border:1px solid #334155}button.danger{background:#7f1d1d;color:#fecaca}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0b1222;color:#e2e8f0;margin:5px 0 11px;font:inherit}
+label{font-size:14px;color:#cbd5e1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.prod,.item{background:#0b1222;border:1px solid #24334f;border-radius:14px;padding:14px}
+.price{font-size:20px;font-weight:800;color:#fbbf24}.ok{color:#4ade80}.warn{color:#fbbf24}.bad{color:#f87171}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button[aria-selected=true]{background:#f59e0b;color:#111827}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #24334f;text-align:left;vertical-align:top}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;background:#1e293b;font-size:12px}
+progress{width:100%;height:18px}.stat{font-size:30px;font-weight:800;color:#fbbf24}
+#toast{position:fixed;right:16px;bottom:16px;background:#14532d;color:#dcfce7;padding:13px 16px;border-radius:12px;max-width:90vw;display:none;z-index:9;box-shadow:0 8px 30px #0008}
+.chat{max-height:220px;overflow:auto;background:#0b1222;border-radius:12px;padding:12px;line-height:1.6}
+.map{height:210px;border-radius:14px;background:linear-gradient(135deg,#13233f,#0b1222);position:relative;overflow:hidden;border:1px solid #24334f}
+.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 34px,#ffffff10 35px),repeating-linear-gradient(90deg,transparent 0 34px,#ffffff10 35px)}
+.route{position:absolute;left:8%;right:8%;top:55%;height:5px;background:#f59e0b;border-radius:9px;transform:rotate(-7deg)}
+.pin{position:absolute;font-size:28px}.car{position:absolute;font-size:30px;transition:left 1s linear;top:42%}
+.hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+@media(max-width:640px){header,main{padding:14px}table{font-size:12px}}
 </style></head><body>
 <header><a href="https://famatias.github.io/">← Inicio</a>
 <h1>🚕 Remis Ya! Argentina</h1>
-<p class="sub">Demo jugable de mi proyecto de cursada <strong>ProyectoRYA</strong>: pedir un remis sin llamar agencia por agencia. La solicitud llega a las agencias amigas y acepta la que tiene un móvil libre cerca.</p>
-<span class="badge">Angular 14</span><span class="badge">Spring Boot</span><span class="badge">JWT</span><span class="badge">MySQL</span><span class="badge">Mercado Pago</span><span class="badge">Datos simulados</span>
-</header>
+<p class="sub">Demo <strong>completa y funcional</strong> de mi proyecto de cursada <strong>ProyectoRYA</strong>: cuentas por rol, reserva de remis con agencias que aceptan, seguimiento del móvil, chat, calificación, historial, marketplace con carrito y pedidos, y panel de agencia/admin. Todo corre en tu navegador con datos simulados y se guarda localmente.</p>
+<span class="badge">Angular 14</span><span class="badge">Spring Boot</span><span class="badge">JWT</span><span class="badge">MySQL</span><span class="badge">Mercado Pago</span><span class="badge">Demo local</span>
+<div class="tabs" role="tablist">
+<button data-tab="viaje" aria-selected="true">🚕 Viaje</button><button data-tab="mercado" aria-selected="false">🛒 Marketplace</button>
+<button data-tab="panel" aria-selected="false">📊 Panel</button><button data-tab="cuenta" aria-selected="false">👤 Cuenta y datos</button>
+<button data-tab="caso" aria-selected="false">📄 El caso</button></div>
+<p id="sesion" class="muted"></p></header>
 <main>
-<section class="card"><h2>1 · Pedí tu remis (simulado)</h2>
-<label>Desde<input id="desde" value="Nueva Córdoba"></label>
-<label>Hasta<input id="hasta" value="Terminal de Ómnibus"></label>
-<button onclick="pedir()">Solicitar remis</button>
-<p></p><div id="estado">Completá el viaje y tocá solicitar. Ningún dato sale de tu navegador.</div></section>
+<section id="tab-viaje">
+<div class="grid2">
+<div class="card"><h2>Pedí tu remis</h2>
+<label>Desde<select id="desde"></select></label>
+<label>Hasta<select id="hasta"></select></label>
+<div class="grid"><label>Pasajeros<select id="pasajeros"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Tipo<select id="tipo"><option value="1">Común</option><option value="1.35">Premium</option><option value="1.2">Mascotas</option><option value="1.15">Equipaje grande</option></select></label></div>
+<label>Cuándo<select id="cuando"><option value="ahora">Ahora</option><option value="30">En 30 minutos</option><option value="60">En 1 hora</option><option value="manana">Mañana 8:00</option></select></label>
+<label>Pago<select id="pago"><option>Efectivo</option><option>Tarjeta simulada</option><option>Mercado Pago simulado</option><option>Saldo demo</option></select></label>
+<label>Nota para el chofer<input id="nota" placeholder="Ej.: espero en la puerta, timbre 2"></label>
+<p class="price" id="tarifa"></p><p class="muted" id="detalleTarifa"></p>
+<button id="btnPedir" onclick="pedir()">Solicitar remis</button>
+<button class="sec" onclick="invertir()">⇅ Invertir</button></div>
+<div class="card"><h2>Estado del viaje</h2>
+<div class="map" aria-label="Mapa esquemático"><div class="route"></div><span class="pin" style="left:6%;top:48%">📍</span><span class="pin" style="right:6%;top:28%">🏁</span><span class="car" id="car" style="left:8%">🚕</span></div>
+<p id="estado" class="muted">Todavía no pediste un viaje en esta sesión.</p>
+<progress id="prog" value="0" max="100"></progress>
+<div class="row"><button class="sec" id="btnCancelar" onclick="cancelar()" disabled>Cancelar viaje</button>
+<button class="sec" onclick="avanzar()">⏩ Avanzar estado</button></div>
+<h3>Chat con el chofer</h3><div class="chat" id="chat">Sin mensajes.</div>
+<div class="row"><input class="grow" id="msg" placeholder="Escribí un mensaje…" onkeydown="if(event.key==='Enter')enviar()"><button onclick="enviar()">Enviar</button></div>
+<h3>Calificar</h3><div id="estrellas"></div></div>
+</div>
+<div class="card"><h2>Agencias amigas</h2><div class="grid" id="agencias"></div></div>
+<div class="card"><h2>Historial de viajes</h2><div id="historial"></div></div>
+</section>
 
-<section class="card"><h2>2 · Marketplace de la cursada</h2>
-<p class="muted">Después adapté el proyecto a las consignas de e-commerce: catálogo, carrito, compras y pagos. Acá va esa parte con productos de ejemplo.</p>
-<div class="grid" id="prods"></div>
-<h3>Carrito</h3><div id="carrito" class="muted">Vacío.</div>
-<p><button onclick="comprar()">Comprar (simulado)</button> <button class="sec" onclick="vaciar()">Vaciar</button></p>
-<div id="compra"></div></section>
+<section id="tab-mercado" class="hidden">
+<div class="card"><h2>Marketplace de la cursada</h2>
+<p class="muted">La adaptación e-commerce del proyecto: catálogo con stock, búsqueda, filtros, carrito persistente, cupón, checkout simulado y pedidos con estados.</p>
+<div class="grid"><label>Buscar<input id="buscar" placeholder="mate, cargador…" oninput="renderProds()"></label>
+<label>Categoría<select id="cat" onchange="renderProds()"><option value="">Todas</option></select></label>
+<label>Orden<select id="orden" onchange="renderProds()"><option value="rel">Relevancia</option><option value="menor">Precio menor</option><option value="mayor">Precio mayor</option></select></label></div>
+<div class="grid" id="prods"></div></div>
+<div class="grid2"><div class="card"><h2>Carrito</h2><div id="carrito"></div>
+<label>Cupón<input id="cupon" placeholder="Probá REMIS10"></label>
+<button onclick="comprar()">Comprar (simulado)</button><button class="sec" onclick="vaciar()">Vaciar</button>
+<p id="compra" class="muted"></p></div>
+<div class="card"><h2>Mis pedidos</h2><div id="pedidos"></div></div></div>
+</section>
 
-<section class="card"><h2>El caso, sin humo</h2>
-<p class="muted">Esto es una <strong>demo con datos simulados</strong>, no el sistema vivo. El proyecto original (2021–2023) tiene front en Angular 14 con TypeScript, Angular Material, PrimeNG y Bootstrap, y back en Spring Boot 2.5 con Java 8: API REST, seguridad JWT, JPA sobre MySQL, Swagger y SDK de Mercado Pago. También incluye documentación IEEE 830 y registro de sprints.</p>
-<p class="muted">No está desplegado ni lo mantengo: levantar todo hoy pide Java, Maven, MySQL y algún ajuste de versiones. Lo conservo porque muestra el recorrido completo, de la documentación al front y el back funcionando juntos. Esta página recrea la experiencia para que se pueda probar sin instalar nada.</p>
-<p><a href="https://github.com/FaMatias/ProyectoRYA" target="_blank" rel="noopener noreferrer">Ver el código original en GitHub →</a></p></section>
-</main>
+<section id="tab-panel" class="hidden">
+<div class="card"><h2>Panel agencia / admin</h2>
+<p class="muted">Vista operativa: métricas, viajes, pedidos y control de agencias. En el original esto vivía detrás de roles JWT en Spring Boot.</p>
+<div class="grid" id="stats"></div>
+<h3>Viajes recientes</h3><div id="panelViajes"></div>
+<h3>Pedidos recientes</h3><div id="panelPedidos"></div>
+<h3>Agencias</h3><div id="panelAgencias"></div></div>
+</section>
+
+<section id="tab-cuenta" class="hidden">
+<div class="grid2"><div class="card"><h2>Cuenta demo por rol</h2>
+<p class="muted">Sin registro real ni claves: elegís un rol y la demo cambia permisos y saludo, como hacía el JWT original.</p>
+<label>Rol<select id="rol"><option>Pasajero</option><option>Agencia</option><option>Admin</option></select></label>
+<label>Nombre<input id="nombre" value="Fabricio"></label>
+<button onclick="guardarCuenta()">Guardar cuenta demo</button>
+<p class="muted">Saldo demo: <strong id="saldo"></strong> · <button class="sec" onclick="cargarSaldo()">Cargar $ 10.000</button></p></div>
+<div class="card"><h2>Tus datos locales</h2>
+<p class="muted">Viajes, carrito, pedidos, cuenta y saldo quedan solo en este navegador (localStorage). Nada se envía a un servidor.</p>
+<button class="sec" onclick="exportar()">Exportar JSON</button>
+<label>Importar JSON<input type="file" accept=".json,application/json" onchange="importar(event)"></label>
+<button class="danger" onclick="borrarTodo()">Borrar todos los datos demo</button></div></div>
+</section>
+
+<section id="tab-caso" class="hidden"><div class="card"><h2>El caso, sin humo</h2>
+<p class="muted">Esto es una <strong>demo funcional con datos simulados</strong>, no el sistema vivo. El proyecto original (2021–2023) tiene front en Angular 14 con TypeScript, Angular Material, PrimeNG y Bootstrap, y back en Spring Boot 2.5 con Java 8: API REST, seguridad JWT, JPA sobre MySQL, Swagger y SDK de Mercado Pago. También incluye documentación IEEE 830 y registro de sprints.</p>
+<p class="muted">No está desplegado ni lo mantengo: levantar todo hoy pide Java, Maven, MySQL y ajustes de versiones. Lo conservo porque muestra el recorrido completo, de la documentación al front y el back funcionando juntos. Esta página recrea la experiencia completa en el navegador para probarla sin instalar nada: lo que en el original viajaba por la API acá se simula y se guarda localmente.</p>
+<p><a href="https://github.com/FaMatias/ProyectoRYA" target="_blank" rel="noopener noreferrer">Ver el código original en GitHub →</a></p></div></section>
+</main><div id="toast" role="status"></div>
 <script>
-var agencias=[{n:"Agencia Centro",m:"Móvil 12 · a 6 min"},{n:"Remises del Sur",m:"Móvil 7 · a 9 min"},{n:"Agencia Güemes",m:"Móvil 21 · a 4 min"}];
-function pedir(){var e=document.getElementById('estado');var d=document.getElementById('desde').value||'Origen';var h=document.getElementById('hasta').value||'Destino';
-e.textContent='Enviando solicitud '+d+' → '+h+'…\nAvisando a 3 agencias amigas…';
-setTimeout(function(){e.textContent+='\nAgencia Centro: sin móvil libre cerca.';},700);
-setTimeout(function(){e.textContent+='\nRemises del Sur: consultando…';},1400);
-setTimeout(function(){var a=agencias[2];e.innerHTML='Enviando solicitud '+d+' → '+h+'…\n<span class="ok">✔ '+a.n+' aceptó el viaje.</span>\n'+a.m+' · Tarifa estimada simulada: $ 4.850\nEn el sistema original esto viajaba por la API Spring Boot con JWT.';},2200);}
-var productos=[{n:"Kit mate viajero",p:18900,c:"Viajes"},{n:"Soporte celular para auto",p:12400,c:"Auto"},{n:"Mochila urbana 20 L",p:32750,c:"Viajes"},{n:"Cargador rápido USB-C",p:9800,c:"Tecnología"}];
-var cart=[];
-function money(n){return '$ '+n.toLocaleString('es-AR');}
-function render(){document.getElementById('prods').innerHTML=productos.map(function(p,i){return '<div class="prod"><strong>'+p.n+'</strong><p class="muted">'+p.c+'</p><p class="price">'+money(p.p)+'</p><button onclick="add('+i+')">Agregar</button></div>';}).join('');
-var total=cart.reduce(function(s,i){return s+productos[i].p;},0);
-document.getElementById('carrito').innerHTML=cart.length?cart.map(function(i){return productos[i].n+' · '+money(productos[i].p);}).join('<br>')+'<br><strong>Total: '+money(total)+'</strong>':'Vacío.';}
-function add(i){cart.push(i);render();}
-function vaciar(){cart=[];document.getElementById('compra').textContent='';render();}
-function comprar(){if(!cart.length){document.getElementById('compra').textContent='El carrito está vacío.';return;}
-var total=cart.reduce(function(s,i){return s+productos[i].p;},0);
-document.getElementById('compra').innerHTML='<span class="ok">✔ Compra simulada aprobada por '+money(total)+'.</span> En el original el pago iba por Mercado Pago desde Spring Boot.';cart=[];render();}
-render();
+"use strict";
+var ZONAS=[["Nueva Córdoba",0,0],["Centro",1.2,.4],["Güemes",-1,.8],["Alta Córdoba",-.6,2.4],["Cerro de las Rosas",-4.5,3.5],["Terminal de Ómnibus",1.8,-1.2],["Aeropuerto",11,7],["Ciudad Universitaria",-1.5,-2.2],["Barrio Jardín",-2.5,-4.5],["Argüello",-7,7]];
+var AGENCIAS=[{id:1,n:"Agencia Centro",movil:"Móvil 12",chofer:"Marcos",auto:"Cronos blanco",eta:6,rating:4.8,activa:true},
+{id:2,n:"Remises del Sur",movil:"Móvil 7",chofer:"Lucía",auto:"Etios gris",eta:9,rating:4.9,activa:true},
+{id:3,n:"Agencia Güemes",movil:"Móvil 21",chofer:"Diego",auto:"Onix negro",eta:4,rating:4.7,activa:true},
+{id:4,n:"Remises Norte",movil:"Móvil 3",chofer:"Sofía",auto:"Gol rojo",eta:12,rating:4.6,activa:true}];
+var PRODUCTOS=[{id:1,n:"Kit mate viajero",p:18900,c:"Viajes",stock:8,emoji:"🧉",d:"Mate, bombilla y yerbera compacta."},
+{id:2,n:"Soporte celular para auto",p:12400,c:"Auto",stock:15,emoji:"📱",d:"Ventosa y brazo ajustable."},
+{id:3,n:"Mochila urbana 20 L",p:32750,c:"Viajes",stock:5,emoji:"🎒",d:"Bolsillo notebook 15 pulgadas."},
+{id:4,n:"Cargador rápido USB-C",p:9800,c:"Tecnología",stock:22,emoji:"🔌",d:"20 W, cable incluido."},
+{id:5,n:"Almohada de viaje",p:15600,c:"Viajes",stock:0,emoji:"💤",d:"Espuma viscoelástica."},
+{id:6,n:"Kit limpieza auto",p:21300,c:"Auto",stock:9,emoji:"🧽",d:"Shampoo, cera y microfibras."},
+{id:7,n:"Auriculares Bluetooth",p:28900,c:"Tecnología",stock:7,emoji:"🎧",d:"Estuche con carga rápida."},
+{id:8,n:"Botella térmica 750 ml",p:17400,c:"Viajes",stock:12,emoji:"🍶",d:"Frío 24 h, calor 12 h."}];
+var KEY="rya-demo-v2",db;
+function base(){return{cuenta:{rol:"Pasajero",nombre:"Fabricio"},saldo:20000,viajes:[],pedidos:[],cart:{},agencias:JSON.parse(JSON.stringify(AGENCIAS)),stock:{},seq:1000};}
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||base();}catch(e){db=base();}
+PRODUCTOS.forEach(function(p){if(db.stock[p.id]==null)db.stock[p.id]=p.stock;});}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function $(i){return document.getElementById(i);}
+function money(n){return"$ "+Math.round(n).toLocaleString("es-AR");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";setTimeout(function(){e.style.display="none";},3200);}
+var actual=null,timers=[];
+document.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){
+document.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");});
+["viaje","mercado","panel","cuenta","caso"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab);});
+renderAll();};});
+function fillZonas(){var o=ZONAS.map(function(z,i){return'<option value="'+i+'">'+z[0]+"</option>";}).join("");
+$("desde").innerHTML=o;$("hasta").innerHTML=o;$("hasta").value="5";
+["desde","hasta","tipo"].forEach(function(i){$(i).onchange=tarifa;});}
+function distancia(){var a=ZONAS[+$("desde").value],b=ZONAS[+$("hasta").value];
+return Math.max(1.5,Math.hypot(a[1]-b[1],a[2]-b[2])*1.25);}
+function tarifa(){var km=distancia(),mult=+$("tipo").value,total=(1800+km*620)*mult;
+$("tarifa").textContent="Tarifa estimada: "+money(total);
+$("detalleTarifa").textContent=km.toFixed(1)+" km aprox. · bajada de bandera "+money(1800)+" + "+money(620)+"/km"+(mult>1?" · recargo del tipo elegido":"")+". Simulada, sin tránsito real.";
+return total;}
+function invertir(){var a=$("desde").value;$("desde").value=$("hasta").value;$("hasta").value=a;tarifa();}
+function setEstado(html,prog,car){$("estado").innerHTML=html;$("prog").value=prog;$("car").style.left=car+"%";}
+function pedir(){if(actual&&["buscando","aceptado","en camino","llegó","en viaje"].includes(actual.estado)){toast("Ya tenés un viaje activo.");return;}
+var desde=ZONAS[+$("desde").value][0],hasta=ZONAS[+$("hasta").value][0];
+if(desde===hasta){toast("Elegí origen y destino distintos.");return;}
+var total=tarifa();
+if($("pago").value==="Saldo demo"&&db.saldo<total){toast("Saldo demo insuficiente. Cargalo en Cuenta.");return;}
+actual={id:++db.seq,desde:desde,hasta:hasta,km:+distancia().toFixed(1),total:Math.round(total),
+pasajeros:$("pasajeros").value,tipo:$("tipo").selectedOptions[0].text,cuando:$("cuando").selectedOptions[0].text,
+pago:$("pago").value,nota:$("nota").value,estado:"buscando",agencia:null,rating:0,
+fecha:new Date().toLocaleString("es-AR"),chat:[]};
+db.viajes.unshift(actual);save();renderAll();
+$("btnCancelar").disabled=false;$("chat").textContent="Esperando chofer…";
+setEstado("📡 Solicitud #"+actual.id+": "+esc(desde)+" → "+esc(hasta)+"<br>Avisando a "+db.agencias.filter(function(a){return a.activa;}).length+" agencias amigas…",12,10);
+var activas=db.agencias.filter(function(a){return a.activa;}).slice().sort(function(a,b){return a.eta-b.eta;});
+if(!activas.length){actual.estado="sin agencia";setEstado('<span class="bad">Ninguna agencia activa aceptó.</span> Activalas en el Panel.',0,8);save();renderAll();return;}
+timers.forEach(clearTimeout);timers=[];
+activas.slice(0,2).forEach(function(a,i){timers.push(setTimeout(function(){
+if(!actual||actual.estado!=="buscando")return;
+setEstado("📡 "+esc(a.n)+": consultando móviles cercanos…",22+i*10,14+i*6);},800+i*900));});
+timers.push(setTimeout(function(){if(!actual||actual.estado!=="buscando")return;
+var a=activas[0];actual.agencia=a.n;actual.chofer=a.chofer;actual.movil=a.movil;actual.auto=a.auto;actual.estado="aceptado";
+if(actual.pago==="Saldo demo"){db.saldo-=actual.total;}
+setEstado('<span class="ok">✔ '+esc(a.n)+" aceptó el viaje.</span><br>"+esc(a.movil)+" · "+esc(a.auto)+" · chofer "+esc(a.chofer)+"<br>Llega en ~"+a.eta+" min · Tarifa "+money(actual.total)+" · "+esc(actual.pago),38,28);
+actual.chat.push({de:a.chofer,t:"Hola, soy "+a.chofer+", voy en camino."});renderChat();save();renderAll();toast("Viaje aceptado por "+a.n);
+timers.push(setTimeout(function(){avanzar();},3500));},2800));}
+var FLUJO=["aceptado","en camino","llegó","en viaje","finalizado"];
+function avanzar(){if(!actual){toast("Pedí un viaje primero.");return;}
+var i=FLUJO.indexOf(actual.estado);if(i<0||i===FLUJO.length-1){toast("No hay estado siguiente.");return;}
+actual.estado=FLUJO[i+1];
+var mapa={"en camino":[55,45,"🚕 El móvil está en camino a buscarte."],"llegó":[70,18,"📍 El móvil llegó. Te espera en la puerta."],
+"en viaje":[86,62,"🛣️ Viaje en curso hacia "+esc(actual.hasta)+"."],
+"finalizado":[100,86,'<span class="ok">✔ Viaje finalizado.</span> Total '+money(actual.total)+" · "+esc(actual.pago)+". Calificá al chofer abajo."]};
+var m=mapa[actual.estado];setEstado(m[2]+"<br><span class='muted'>"+esc(actual.agencia||"")+" · "+esc(actual.movil||"")+" · "+esc(actual.chofer||"")+"</span>",m[0],m[1]);
+if(actual.estado==="finalizado"){$("btnCancelar").disabled=true;actual.chat.push({de:actual.chofer,t:"Llegamos. ¡Gracias por viajar!"});renderChat();}
+save();renderAll();}
+function cancelar(){if(!actual)return;timers.forEach(clearTimeout);
+if(actual.pago==="Saldo demo"&&actual.agencia)db.saldo+=actual.total;
+actual.estado="cancelado";setEstado('<span class="warn">Viaje cancelado.</span>'+(actual.pago==="Saldo demo"&&actual.agencia?" Saldo devuelto.":""),0,8);
+$("btnCancelar").disabled=true;save();renderAll();toast("Viaje cancelado.");}
+function renderChat(){if(!actual||!actual.chat.length){$("chat").textContent="Sin mensajes.";return;}
+$("chat").innerHTML=actual.chat.map(function(m){return"<div><strong>"+esc(m.de)+":</strong> "+esc(m.t)+"</div>";}).join("");
+$("chat").scrollTop=9999;}
+function enviar(){var t=$("msg").value.trim();if(!t)return;if(!actual||!actual.chofer){toast("Primero pedí un viaje y esperá al chofer.");return;}
+actual.chat.push({de:db.cuenta.nombre,t:t});$("msg").value="";renderChat();save();
+setTimeout(function(){actual.chat.push({de:actual.chofer,t:"Perfecto, gracias por avisar."});renderChat();save();},900);}
+function estrellas(){var r=actual?actual.rating:0;$("estrellas").innerHTML=[1,2,3,4,5].map(function(n){
+return'<button class="sec" onclick="calificar('+n+')" aria-label="'+n+' estrellas">'+(n<=r?"★":"☆")+"</button>";}).join("")+(r?' <span class="ok">'+r+"/5</span>":"");}
+function calificar(n){if(!actual||actual.estado!=="finalizado"){toast("Calificás al finalizar el viaje.");return;}
+actual.rating=n;save();renderAll();toast("Gracias por calificar "+n+"/5.");}
+function tablaViajes(el,lim){var v=db.viajes.slice(0,lim||20);
+el.innerHTML=v.length?"<table><tr><th>#</th><th>Ruta</th><th>Agencia</th><th>Total</th><th>Estado</th><th>★</th></tr>"+
+v.map(function(x){return"<tr><td>"+x.id+"</td><td>"+esc(x.desde)+" → "+esc(x.hasta)+"<br><span class='muted'>"+esc(x.fecha)+"</span></td><td>"+esc(x.agencia||"—")+"</td><td>"+money(x.total)+"</td><td><span class='pill'>"+esc(x.estado)+"</span></td><td>"+(x.rating||"—")+"</td></tr>";}).join("")+"</table>"
+:'<p class="muted">Sin viajes todavía.</p>';}
+function renderAgencias(){$("agencias").innerHTML=db.agencias.map(function(a){
+return'<div class="item"><strong>'+esc(a.n)+'</strong> <span class="pill">'+(a.activa?"activa":"pausada")+'</span><p class="muted">'+esc(a.movil)+" · "+esc(a.auto)+"<br>Chofer "+esc(a.chofer)+" · ETA "+a.eta+" min · ★ "+a.rating+"</p></div>";}).join("");
+$("panelAgencias").innerHTML=db.agencias.map(function(a){
+return'<div class="row"><span class="grow"><strong>'+esc(a.n)+"</strong> · ETA "+a.eta+' min</span><button class="sec" onclick="toggleAgencia('+a.id+')">'+(a.activa?"Pausar":"Activar")+"</button></div>";}).join("");}
+function toggleAgencia(id){var a=db.agencias.find(function(x){return x.id===id;});a.activa=!a.activa;save();renderAll();}
+function renderProds(){var q=($("buscar").value||"").toLowerCase(),c=$("cat").value,o=$("orden").value;
+var list=PRODUCTOS.filter(function(p){return(!c||p.c===c)&&p.n.toLowerCase().includes(q);});
+if(o==="menor")list.sort(function(a,b){return a.p-b.p;});if(o==="mayor")list.sort(function(a,b){return b.p-a.p;});
+$("prods").innerHTML=list.length?list.map(function(p){var st=db.stock[p.id];
+return'<div class="prod"><div style="font-size:34px">'+p.emoji+"</div><strong>"+esc(p.n)+'</strong><p class="muted">'+esc(p.c)+" · "+esc(p.d)+"</p><p class='price'>"+money(p.p)+'</p><p class="muted">Stock: '+st+'</p><button '+(st<1?"disabled":"")+' onclick="add('+p.id+')">'+(st<1?"Sin stock":"Agregar")+"</button></div>";}).join("")
+:'<p class="muted">Nada coincide con la búsqueda.</p>';renderCart();}
+function cartItems(){return Object.keys(db.cart).map(function(id){var p=PRODUCTOS.find(function(x){return x.id==id;});
+return{p:p,q:db.cart[id]};}).filter(function(x){return x.p&&x.q>0;});}
+function cartTotal(){var t=cartItems().reduce(function(s,x){return s+x.p.p*x.q;},0);
+var desc=$("cupon")&&$("cupon").value.trim().toUpperCase()==="REMIS10"?t*.1:0;return{sub:t,desc:desc,total:t-desc};}
+function renderCart(){var items=cartItems(),t=cartTotal();
+$("carrito").innerHTML=items.length?items.map(function(x){
+return'<div class="row"><span class="grow">'+x.p.emoji+" "+esc(x.p.n)+"<br><span class='muted'>"+money(x.p.p)+" c/u</span></span>"+
+'<button class="sec" onclick="qty('+x.p.id+',-1)">−</button><strong>'+x.q+'</strong><button class="sec" onclick="qty('+x.p.id+',1)">+</button>'+
+"<strong>"+money(x.p.p*x.q)+"</strong></div>";}).join("")+
+"<p>Subtotal: "+money(t.sub)+(t.desc?"<br>Descuento REMIS10: −"+money(t.desc):"")+"<br><strong>Total: "+money(t.total)+"</strong></p>"
+:'<p class="muted">Vacío.</p>';}
+function add(id){if((db.cart[id]||0)>=db.stock[id]){toast("No hay más stock.");return;}
+db.cart[id]=(db.cart[id]||0)+1;save();renderCart();toast("Agregado al carrito.");}
+function qty(id,d){db.cart[id]=(db.cart[id]||0)+d;if(db.cart[id]<=0)delete db.cart[id];
+if(db.cart[id]>db.stock[id])db.cart[id]=db.stock[id];save();renderCart();}
+function vaciar(){db.cart={};save();renderCart();}
+function comprar(){var items=cartItems();if(!items.length){toast("El carrito está vacío.");return;}
+var t=cartTotal(),ped={id:++db.seq,fecha:new Date().toLocaleString("es-AR"),estado:"pagado (simulado)",
+items:items.map(function(x){return x.q+" × "+x.p.n;}).join(", "),total:Math.round(t.total)};
+items.forEach(function(x){db.stock[x.p.id]-=x.q;});db.pedidos.unshift(ped);db.cart={};save();renderAll();
+$("compra").innerHTML='<span class="ok">✔ Pedido #'+ped.id+" aprobado por "+money(ped.total)+'.</span> En el original el pago iba por Mercado Pago desde Spring Boot.';
+toast("Pedido #"+ped.id+" confirmado.");}
+function tablaPedidos(el,lim,admin){var p=db.pedidos.slice(0,lim||20);
+el.innerHTML=p.length?"<table><tr><th>#</th><th>Detalle</th><th>Total</th><th>Estado</th>"+(admin?"<th></th>":"")+"</tr>"+
+p.map(function(x){return"<tr><td>"+x.id+"</td><td>"+esc(x.items)+"<br><span class='muted'>"+esc(x.fecha)+"</span></td><td>"+money(x.total)+"</td><td><span class='pill'>"+esc(x.estado)+"</span></td>"+
+(admin?'<td><button class="sec" onclick="avanzarPedido('+x.id+')">Avanzar</button></td>':"")+"</tr>";}).join("")+"</table>"
+:'<p class="muted">Sin pedidos todavía.</p>';}
+function avanzarPedido(id){var p=db.pedidos.find(function(x){return x.id===id;});
+var f=["pagado (simulado)","preparando","enviado","entregado"],i=f.indexOf(p.estado);
+if(i<f.length-1)p.estado=f[i+1];save();renderAll();}
+function renderStats(){var fin=db.viajes.filter(function(v){return v.estado==="finalizado";});
+var ingreso=fin.reduce(function(s,v){return s+v.total;},0)+db.pedidos.reduce(function(s,p){return s+p.total;},0);
+var ratings=db.viajes.filter(function(v){return v.rating;});
+var prom=ratings.length?(ratings.reduce(function(s,v){return s+v.rating;},0)/ratings.length).toFixed(1):"—";
+$("stats").innerHTML=[["Viajes",db.viajes.length],["Finalizados",fin.length],["Pedidos",db.pedidos.length],
+["Ingreso simulado",money(ingreso)],["Calificación media",prom],["Agencias activas",db.agencias.filter(function(a){return a.activa;}).length]]
+.map(function(s){return'<div class="item"><div class="stat">'+s[1]+'</div><div class="muted">'+s[0]+"</div></div>";}).join("");}
+function guardarCuenta(){db.cuenta={rol:$("rol").value,nombre:$("nombre").value.trim()||"Fabricio"};save();renderAll();toast("Cuenta demo guardada.");}
+function cargarSaldo(){db.saldo+=10000;save();renderAll();toast("Saldo demo cargado.");}
+function exportar(){var a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
+a.download="remis-ya-demo.json";a.click();URL.revokeObjectURL(a.href);}
+function importar(ev){var f=ev.target.files[0];if(!f)return;f.text().then(function(t){
+try{var d=JSON.parse(t);if(!d.cuenta||!Array.isArray(d.viajes))throw 0;db=d;save();actual=null;renderAll();toast("Datos importados.");}
+catch(e){toast("Ese JSON no es válido para esta demo.");}});}
+function borrarTodo(){if(!confirm("¿Borrar viajes, pedidos, carrito y cuenta demo de este navegador?"))return;
+localStorage.removeItem(KEY);load();actual=null;setEstado("Datos borrados. Podés empezar de cero.",0,8);renderAll();}
+function renderAll(){$("sesion").textContent="Sesión demo: "+db.cuenta.nombre+" · rol "+db.cuenta.rol+" · saldo "+money(db.saldo);
+$("rol").value=db.cuenta.rol;$("nombre").value=db.cuenta.nombre;$("saldo").textContent=money(db.saldo);
+renderAgencias();tablaViajes($("historial"));tablaViajes($("panelViajes"),8);
+tablaPedidos($("pedidos"));tablaPedidos($("panelPedidos"),8,true);
+renderProds();renderStats();estrellas();}
+load();fillZonas();
+$("cat").innerHTML='<option value="">Todas</option>'+[...new Set(PRODUCTOS.map(function(p){return p.c;}))]
+.map(function(c){return"<option>"+c+"</option>";}).join("");
+$("cupon").addEventListener("input",renderCart);
+tarifa();renderAll();
 </script></body></html>
