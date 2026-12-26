@@ -1,6 +1,6 @@
 # La Cava Torcida
 
-Mi Stock de Vinos Exóticos nació como app Android con Firebase. Esta es la misma idea rehecha para la web: una bodega personal que se recorre de costado, como botellas acostadas en un estante.
+Mi Stock de Vinos Exóticos nació como app Android con Firebase. Esta es la misma idea rehecha para la web: una bodega de vinos de España con estante especial de Aragón (Somontano, Campo de Borja, Calatayud y Cariñena) que se recorre de costado, como botellas acostadas en un estante.
 
 - Stock por etiqueta, con suma y resta de botellas
 - Nota de cata, uva, región, año, precio y temperatura de servicio

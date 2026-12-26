@@ -34,15 +34,15 @@ footer{padding:40px 6vw;color:#b9a37f;font-size:14px}
 </style></head><body>
 <nav class="top"><a href="https://famatias.github.io/" title="Inicio">⌂</a><b>LA CAVA TORCIDA</b><a href="#cava">🍾</a><a href="#sumar">＋</a></nav>
 <main>
-<header class="hero"><p class="kicker">STOCK DE VINOS EXÓTICOS · REHECHO EN LA WEB</p>
+<header class="hero"><p class="kicker">VINOS DE ESPAÑA · ESPECIAL ARAGÓN</p>
 <h1>La cava<br><span>torcida</span></h1>
-<p class="sub">Mi bodega personal, acostada como las botellas: recorré los estantes de costado, sumá o sacá stock, anotá la cata y que el maridaje lo decida la cava. Todo queda en tu navegador, sin registro.</p>
+<p class="sub">Vinos de España con estante especial de Aragón: Somontano, Campo de Borja, Calatayud y Cariñena acostados como botellas. Recorré de costado, llevá tu stock y que la cava elija qué abrir. Todo en tu navegador, sin registro.</p>
 <div class="stats"><div class="stat"><div><b id="sBot">0</b><small>BOTELLAS</small></div></div>
 <div class="stat"><div><b id="sEti">0</b><small>ETIQUETAS</small></div></div>
 <div class="stat"><div><b id="sVal">0</b><small>VALOR €</small></div></div></div></header>
 
 <div class="bar"><input id="q" placeholder="Buscar etiqueta, uva, región…" size="26">
-<select id="fTipo"><option value="">Todos</option><option>tinto</option><option>blanco</option><option>rosado</option><option>espumoso</option></select>
+<select id="fTipo"><option value="">Todos</option><option value="aragon">★ Solo Aragón</option><option>tinto</option><option>blanco</option><option>rosado</option><option>espumoso</option></select>
 <select id="fOrden"><option value="nombre">Orden: nombre</option><option value="stock">más stock</option><option value="precio">precio</option><option value="nota">nota de cata</option></select>
 <button class="ghost" id="btnExport">Exportar</button><button class="ghost" id="btnReset">Vaciar cava</button></div>
 
@@ -51,8 +51,8 @@ footer{padding:40px 6vw;color:#b9a37f;font-size:14px}
 <section class="panel" id="sumar"><div><p class="kicker" style="color:#c0394f">NUEVA BOTELLA</p><h2>Acostá una más en el estante</h2>
 <p class="pair">¿Qué abrimos hoy? <b id="pairTxt">Tocá el botón y la cava elige según lo que haya en stock.</b></p>
 <button id="btnPair">🍷 Elegime una para hoy</button></div>
-<form id="form"><input name="nombre" required placeholder="Nombre / etiqueta"><input name="uva" placeholder="Uva (Malbec, Torrontés…)">
-<input name="region" placeholder="Región"><select name="tipo"><option>tinto</option><option>blanco</option><option>rosado</option><option>espumoso</option></select>
+<form id="form"><input name="nombre" required placeholder="Nombre / etiqueta"><input name="uva" placeholder="Uva (Garnacha, Tempranillo…)">
+<input name="region" placeholder="Región / D.O."><select name="tipo"><option>tinto</option><option>blanco</option><option>rosado</option><option>espumoso</option></select>
 <input name="anio" type="number" placeholder="Año"><input name="precio" type="number" step="0.01" placeholder="Precio €">
 <input name="stock" type="number" value="1" min="0"><input name="nota" type="number" min="0" max="5" step="0.5" placeholder="Nota de cata 0-5">
 <textarea name="cata" placeholder="Nota de cata: a qué huele, con qué va…"></textarea><button>Guardar en la cava</button></form></section>
@@ -62,18 +62,24 @@ footer{padding:40px 6vw;color:#b9a37f;font-size:14px}
 <script>
 const KEY='cava-torcida-v1';
 const seed=[
-{nombre:'Malbec de altura',uva:'Malbec',region:'Valle de Uco',tipo:'tinto',anio:2021,precio:14,stock:4,nota:4.5,cata:'Ciruela, cacao y final largo. Asado o nada.'},
-{nombre:'Torrontés salteño',uva:'Torrontés',region:'Cafayate',tipo:'blanco',anio:2023,precio:9,stock:3,nota:4,cata:'Flores y durazno. Empanadas y picante suave.'},
-{nombre:'Bonarda olvidada',uva:'Bonarda',region:'San Martín',tipo:'tinto',anio:2020,precio:8,stock:2,nota:3.5,cata:'Fruta roja, fácil de tomar. Pizza del viernes.'},
-{nombre:'Rosado de Malbec',uva:'Malbec',region:'Luján de Cuyo',tipo:'rosado',anio:2023,precio:10,stock:5,nota:4,cata:'Frutilla fresca. Tarde de terraza.'},
-{nombre:'Espumoso método clásico',uva:'Chardonnay · Pinot',region:'Mendoza',tipo:'espumoso',anio:2019,precio:18,stock:2,nota:5,cata:'Burbuja fina, pan tostado. Para brindar en serio.'},
-{nombre:'Cabernet Franc',uva:'Cabernet Franc',region:'Gualtallary',tipo:'tinto',anio:2022,precio:16,stock:1,nota:4.5,cata:'Pimiento, hierbas, elegancia. Cordero.'}];
+{nombre:'Garnacha de Campo de Borja',uva:'Garnacha',region:'D.O. Campo de Borja · Aragón',tipo:'tinto',anio:2022,precio:9,stock:4,nota:4.5,cata:'Fruta roja madura y especias, el imperio de la garnacha. Ternasco o chuletillas.'},
+{nombre:'Somontano blanco',uva:'Gewürztraminer',region:'D.O. Somontano · Aragón',tipo:'blanco',anio:2023,precio:11,stock:3,nota:4.5,cata:'Rosas y lichi al pie de los Pirineos. Comida asiática o quesos suaves.'},
+{nombre:'Somontano tinto crianza',uva:'Cabernet · Merlot',region:'D.O. Somontano · Aragón',tipo:'tinto',anio:2020,precio:13,stock:2,nota:4,cata:'Estructurado y elegante. Carnes a la brasa.'},
+{nombre:'Garnacha de Calatayud',uva:'Garnacha',region:'D.O. Calatayud · Aragón',tipo:'tinto',anio:2021,precio:10,stock:3,nota:4.5,cata:'Altura y pizarra: mineral, fresca, golosa. Embutidos y migas.'},
+{nombre:'Cariñena viejo viñedo',uva:'Cariñena · Garnacha',region:'D.O.P. Cariñena · Aragón',tipo:'tinto',anio:2019,precio:12,stock:2,nota:4,cata:'La D.O. más antigua de Aragón. Guisos y caza menor.'},
+{nombre:'Rosado aragonés',uva:'Garnacha',region:'D.O. Campo de Borja · Aragón',tipo:'rosado',anio:2023,precio:8,stock:5,nota:4,cata:'Fresa y frescura. Tarde de terraza y tapas.'},
+{nombre:'Rioja reserva',uva:'Tempranillo',region:'D.O.Ca. Rioja',tipo:'tinto',anio:2018,precio:18,stock:2,nota:5,cata:'Vainilla, cuero y final largo. Cordero asado.'},
+{nombre:'Ribera del Duero crianza',uva:'Tempranillo',region:'D.O. Ribera del Duero',tipo:'tinto',anio:2020,precio:17,stock:2,nota:4.5,cata:'Potente y oscuro. Lechazo.'},
+{nombre:'Albariño',uva:'Albariño',region:'D.O. Rías Baixas',tipo:'blanco',anio:2023,precio:14,stock:3,nota:4.5,cata:'Salino y cítrico. Marisco y pulpo.'},
+{nombre:'Verdejo de Rueda',uva:'Verdejo',region:'D.O. Rueda',tipo:'blanco',anio:2023,precio:8,stock:4,nota:4,cata:'Hierba fresca y pomelo. Aperitivo.'},
+{nombre:'Cava brut nature',uva:'Macabeo · Xarel·lo',region:'D.O. Cava',tipo:'espumoso',anio:2021,precio:12,stock:3,nota:4.5,cata:'Burbuja fina y seca. Para brindar en serio.'},
+{nombre:'Txakoli',uva:'Hondarrabi Zuri',region:'D.O. Getariako Txakolina',tipo:'blanco',anio:2023,precio:13,stock:1,nota:4,cata:'Aguja y acidez eléctrica. Pintxos.'}];
 let vinos;try{vinos=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){vinos=seed}
 const $=s=>document.querySelector(s), save=()=>localStorage.setItem(KEY,JSON.stringify(vinos));
 const temp=t=>({tinto:'16-18°C',blanco:'8-10°C',rosado:'9-11°C',espumoso:'6-8°C'}[t]||'12°C');
 function render(){
  const q=$('#q').value.toLowerCase(),ft=$('#fTipo').value,ord=$('#fOrden').value;
- let list=vinos.map((v,i)=>({...v,i})).filter(v=>(!ft||v.tipo===ft)&&(!q||(v.nombre+v.uva+v.region).toLowerCase().includes(q)));
+ let list=vinos.map((v,i)=>({...v,i})).filter(v=>(!ft||(ft==='aragon'?v.region.includes('Aragón'):v.tipo===ft))&&(!q||(v.nombre+v.uva+v.region).toLowerCase().includes(q)));
  list.sort((a,b)=>ord==='stock'?b.stock-a.stock:ord==='precio'?b.precio-a.precio:ord==='nota'?b.nota-a.nota:a.nombre.localeCompare(b.nombre));
  const grupos={};list.forEach(v=>{(grupos[v.tipo]=grupos[v.tipo]||[]).push(v)});
  $('#cava').innerHTML=Object.entries(grupos).map(([tipo,arr])=>`<div class="rack"><h2>${tipo}s <small>· servilos a ${temp(tipo)} · deslizá →</small></h2><div class="shelf">`+
