@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remis Ya! Argentina · Demo de ProyectoRYA</title><meta name="description" content="Demo con datos simulados de Remis Ya! Argentina, proyecto Angular y Spring Boot de Fabricio Matías Toso.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0f172a;color:#e2e8f0}
+a{color:#7dd3fc}header{padding:28px 20px 10px;max-width:980px;margin:auto}
+h1{margin:.2em 0;font-size:clamp(28px,6vw,44px)} .sub{color:#94a3b8;line-height:1.5}
+.badge{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:4px 10px;margin:3px;font-size:13px}
+main{max-width:980px;margin:auto;padding:16px 20px 50px;display:grid;gap:18px}
+.card{background:#111c33;border:1px solid #24334f;border-radius:16px;padding:18px}
+button{background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.sec{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0b1222;color:#e2e8f0;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.prod{background:#0b1222;border:1px solid #24334f;border-radius:14px;padding:14px}
+.price{font-size:20px;font-weight:800;color:#fbbf24}.muted{color:#94a3b8;font-size:14px;line-height:1.5}
+#estado{white-space:pre-line;background:#0b1222;border-radius:12px;padding:14px;min-height:90px;line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.ok{color:#4ade80}
+</style></head><body>
+<header><a href="https://famatias.github.io/">← Inicio</a>
+<h1>🚕 Remis Ya! Argentina</h1>
+<p class="sub">Demo jugable de mi proyecto de cursada <strong>ProyectoRYA</strong>: pedir un remis sin llamar agencia por agencia. La solicitud llega a las agencias amigas y acepta la que tiene un móvil libre cerca.</p>
+<span class="badge">Angular 14</span><span class="badge">Spring Boot</span><span class="badge">JWT</span><span class="badge">MySQL</span><span class="badge">Mercado Pago</span><span class="badge">Datos simulados</span>
+</header>
+<main>
+<section class="card"><h2>1 · Pedí tu remis (simulado)</h2>
+<label>Desde<input id="desde" value="Nueva Córdoba"></label>
+<label>Hasta<input id="hasta" value="Terminal de Ómnibus"></label>
+<button onclick="pedir()">Solicitar remis</button>
+<p></p><div id="estado">Completá el viaje y tocá solicitar. Ningún dato sale de tu navegador.</div></section>
+
+<section class="card"><h2>2 · Marketplace de la cursada</h2>
+<p class="muted">Después adapté el proyecto a las consignas de e-commerce: catálogo, carrito, compras y pagos. Acá va esa parte con productos de ejemplo.</p>
+<div class="grid" id="prods"></div>
+<h3>Carrito</h3><div id="carrito" class="muted">Vacío.</div>
+<p><button onclick="comprar()">Comprar (simulado)</button> <button class="sec" onclick="vaciar()">Vaciar</button></p>
+<div id="compra"></div></section>
+
+<section class="card"><h2>El caso, sin humo</h2>
+<p class="muted">Esto es una <strong>demo con datos simulados</strong>, no el sistema vivo. El proyecto original (2021–2023) tiene front en Angular 14 con TypeScript, Angular Material, PrimeNG y Bootstrap, y back en Spring Boot 2.5 con Java 8: API REST, seguridad JWT, JPA sobre MySQL, Swagger y SDK de Mercado Pago. También incluye documentación IEEE 830 y registro de sprints.</p>
+<p class="muted">No está desplegado ni lo mantengo: levantar todo hoy pide Java, Maven, MySQL y algún ajuste de versiones. Lo conservo porque muestra el recorrido completo, de la documentación al front y el back funcionando juntos. Esta página recrea la experiencia para que se pueda probar sin instalar nada.</p>
+<p><a href="https://github.com/FaMatias/ProyectoRYA" target="_blank" rel="noopener noreferrer">Ver el código original en GitHub →</a></p></section>
+</main>
+<script>
+var agencias=[{n:"Agencia Centro",m:"Móvil 12 · a 6 min"},{n:"Remises del Sur",m:"Móvil 7 · a 9 min"},{n:"Agencia Güemes",m:"Móvil 21 · a 4 min"}];
+function pedir(){var e=document.getElementById('estado');var d=document.getElementById('desde').value||'Origen';var h=document.getElementById('hasta').value||'Destino';
+e.textContent='Enviando solicitud '+d+' → '+h+'…\nAvisando a 3 agencias amigas…';
+setTimeout(function(){e.textContent+='\nAgencia Centro: sin móvil libre cerca.';},700);
+setTimeout(function(){e.textContent+='\nRemises del Sur: consultando…';},1400);
+setTimeout(function(){var a=agencias[2];e.innerHTML='Enviando solicitud '+d+' → '+h+'…\n<span class="ok">✔ '+a.n+' aceptó el viaje.</span>\n'+a.m+' · Tarifa estimada simulada: $ 4.850\nEn el sistema original esto viajaba por la API Spring Boot con JWT.';},2200);}
+var productos=[{n:"Kit mate viajero",p:18900,c:"Viajes"},{n:"Soporte celular para auto",p:12400,c:"Auto"},{n:"Mochila urbana 20 L",p:32750,c:"Viajes"},{n:"Cargador rápido USB-C",p:9800,c:"Tecnología"}];
+var cart=[];
+function money(n){return '$ '+n.toLocaleString('es-AR');}
+function render(){document.getElementById('prods').innerHTML=productos.map(function(p,i){return '<div class="prod"><strong>'+p.n+'</strong><p class="muted">'+p.c+'</p><p class="price">'+money(p.p)+'</p><button onclick="add('+i+')">Agregar</button></div>';}).join('');
+var total=cart.reduce(function(s,i){return s+productos[i].p;},0);
+document.getElementById('carrito').innerHTML=cart.length?cart.map(function(i){return productos[i].n+' · '+money(productos[i].p);}).join('<br>')+'<br><strong>Total: '+money(total)+'</strong>':'Vacío.';}
+function add(i){cart.push(i);render();}
+function vaciar(){cart=[];document.getElementById('compra').textContent='';render();}
+function comprar(){if(!cart.length){document.getElementById('compra').textContent='El carrito está vacío.';return;}
+var total=cart.reduce(function(s,i){return s+productos[i].p;},0);
+document.getElementById('compra').innerHTML='<span class="ok">✔ Compra simulada aprobada por '+money(total)+'.</span> En el original el pago iba por Mercado Pago desde Spring Boot.';cart=[];render();}
+render();
+</script></body></html>
