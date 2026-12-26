@@ -1,0 +1,114 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos C++ jugables · Pac-Man y Buscaminas · Fabricio Matías Toso</title>
+<meta name="description" content="Pac-Man y Buscaminas jugables en el navegador, recreación web de mis proyectos prácticos en C++. Sin registro.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1020;color:#eef2ff}
+a{color:#7dd3fc}header,main{max-width:980px;margin:auto;padding:20px}h1{margin:.2em 0}.sub{color:#b8c2e0;line-height:1.5}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}button,select{font:inherit;border:1px solid #334155;background:#17203a;color:#fff;border-radius:12px;padding:10px 14px;cursor:pointer}
+button[aria-selected=true]{background:#f5c542;color:#111;border-color:#f5c542}.card{background:#121a30;border:1px solid #26345a;border-radius:18px;padding:16px}
+.hud{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;margin:10px 0}canvas{display:block;width:min(100%,560px);height:auto;margin:auto;background:#050816;border:2px solid #263bff;border-radius:10px;touch-action:none}
+.pad{display:grid;grid-template-columns:64px 64px 64px;gap:8px;justify-content:center;margin:14px}.pad button{height:54px;font-size:22px}.pad .up{grid-column:2}.pad .left{grid-column:1}.pad .down{grid-column:2}.pad .right{grid-column:3}
+#mine{display:grid;gap:3px;justify-content:center;margin:14px auto;max-width:100%;overflow:auto}.cell{width:34px;height:34px;padding:0;border-radius:7px;background:#24365f;font-weight:800}.cell.open{background:#dbe7ff;color:#17203a}.cell.flag{background:#7c2d12}.cell.boom{background:#dc2626}
+.hidden{display:none}.note{color:#b8c2e0;font-size:.95rem;line-height:1.5}footer{max-width:980px;margin:auto;padding:20px;color:#94a3b8}
+@media(max-width:560px){.cell{width:29px;height:29px}header,main{padding:14px}}
+</style></head><body>
+<header><a href="https://famatias.github.io/">← Inicio</a><h1>🎮 Juegos C++ jugables</h1>
+<p class="sub">Mis prácticas en C++ traídas al navegador: comé puntos, escapá de los fantasmas y después desactivá el campo minado. Sin registro y sin instalar nada.</p>
+<div class="tabs" role="tablist"><button id="tabPac" aria-selected="true">🟡 Pac-Man</button><button id="tabMine" aria-selected="false">💣 Buscaminas</button></div></header>
+<main>
+<section id="pacCard" class="card"><div class="hud"><span>Puntos: <b id="score">0</b></span><span>Vidas: <b id="lives">3</b></span><span>Nivel: <b id="level">1</b></span><span id="pacMsg">Flechas o WASD</span></div>
+<canvas id="pac" width="560" height="620" aria-label="Laberinto de Pac-Man"></canvas>
+<div class="pad"><button class="up" data-dir="0,-1" aria-label="Arriba">↑</button><button class="left" data-dir="-1,0" aria-label="Izquierda">←</button><button class="down" data-dir="0,1" aria-label="Abajo">↓</button><button class="right" data-dir="1,0" aria-label="Derecha">→</button></div>
+<button id="pacRestart">Reiniciar Pac-Man</button> <button id="pacPause">Pausar</button>
+<p class="note">Las bolitas grandes ponen a los fantasmas azules unos segundos: ahí los podés comer. Al limpiar el laberinto subís de nivel y todo va un poco más rápido.</p></section>
+
+<section id="mineCard" class="card hidden"><div class="hud"><span>Minas: <b id="minesLeft">10</b></span><span>Tiempo: <b id="time">0</b>s</span><span id="mineMsg">Primer clic seguro</span></div>
+<label>Dificultad <select id="diff"><option value="9,9,10">Fácil 9×9 · 10 minas</option><option value="12,12,24">Media 12×12 · 24 minas</option><option value="16,16,40">Difícil 16×16 · 40 minas</option></select></label>
+<button id="mineRestart">Nueva partida</button> <button id="flagMode" aria-pressed="false">🚩 Modo bandera: no</button>
+<div id="mine" aria-label="Tablero de Buscaminas"></div>
+<p class="note">Clic para descubrir. Clic derecho o modo bandera para marcar. El número cuenta las minas vecinas; si descubrís un cero, se abre la zona limpia.</p></section>
+<p class="note">Código original: <a href="https://github.com/FaMatias/Proyectos_Practicos-Cpp">Proyectos_Practicos-Cpp en GitHub</a> — <a href="https://github.com/FaMatias/Proyectos_Practicos-Cpp/blob/main/Pacman.cpp">Pacman.cpp</a> y <a href="https://github.com/FaMatias/Proyectos_Practicos-Cpp/blob/main/Buscaminas.cpp">Buscaminas.cpp</a>. Esta página es la versión web jugable de esas prácticas.</p>
+</main><footer>Fabricio Matías Toso · España · Hecho a mano, sin rastreadores.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function show(pac){$('pacCard').classList.toggle('hidden',!pac);$('mineCard').classList.toggle('hidden',pac);$('tabPac').setAttribute('aria-selected',pac);$('tabMine').setAttribute('aria-selected',!pac)}
+$('tabPac').onclick=()=>show(true);$('tabMine').onclick=()=>show(false);
+/* Pac-Man */
+const map=[
+"############################",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#o####.#####.##.#####.####o#",
+"#.####.#####.##.#####.####.#",
+"#..........................#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#......##....##....##......#",
+"######.##### ## #####.######",
+"     #.##### ## #####.#     ",
+"     #.##          ##.#     ",
+"     #.## ###--### ##.#     ",
+"######.## #      # ##.######",
+"      .   #      #   .      ",
+"######.## #      # ##.######",
+"     #.## ######## ##.#     ",
+"     #.##          ##.#     ",
+"     #.## ######## ##.#     ",
+"######.## ######## ##.######",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#o..##.......  .......##..o#",
+"###.##.##.########.##.##.###",
+"###.##.##.########.##.##.###",
+"#......##....##....##......#",
+"#.##########.##.##########.#",
+"#.##########.##.##########.#",
+"#..........................#",
+"############################"];
+const cv=$('pac'),ctx=cv.getContext('2d'),T=20;let dots,score,lives,level,paused,over,fright,frame=0;
+let pac,ghosts;
+const dirs={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+function wall(x,y){if(y<0||y>=map.length)return true;if(x<0||x>=map[0].length)return false;return '#-'.includes(map[y][x])}
+function resetPositions(){pac={x:13.5,y:23,dx:-1,dy:0,ndx:-1,ndy:0};ghosts=[{x:13.5,y:11,dx:1,dy:0,c:'#ff3b30',delay:0},{x:12.5,y:14,dx:0,dy:-1,c:'#ff9ff3',delay:90},{x:14.5,y:14,dx:0,dy:-1,c:'#00e5ff',delay:180},{x:13.5,y:14,dx:0,dy:-1,c:'#ffb347',delay:270}];fright=0}
+function newLevel(){dots=new Set();map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='.'||c==='o')dots.add(x+','+y+(c==='o'?'o':''))}));resetPositions()}
+function restartPac(){score=0;lives=3;level=1;paused=false;over=false;newLevel();hud('Flechas o WASD')}
+function hud(m){$('score').textContent=score;$('lives').textContent=lives;$('level').textContent=level;if(m)$('pacMsg').textContent=m}
+function aligned(e){return Math.abs(e.x-Math.round(e.x))<.09&&Math.abs(e.y-Math.round(e.y))<.09}
+function move(e,speed,choose){if(aligned(e)){e.x=Math.round(e.x);e.y=Math.round(e.y);choose&&choose(e);if(wall(e.x+e.dx,e.y+e.dy)){e.dx=0;e.dy=0}}e.x+=e.dx*speed;e.y+=e.dy*speed;if(e.x<-1)e.x=28;if(e.x>28)e.x=-1}
+function ghostChoose(g){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>!wall(Math.round(g.x)+d[0],Math.round(g.y)+d[1])&&!(d[0]===-g.dx&&d[1]===-g.dy));if(!opts.length){g.dx*=-1;g.dy*=-1;return}
+ opts.sort((a,b)=>{const da=(g.x+a[0]-pac.x)**2+(g.y+a[1]-pac.y)**2,db=(g.x+b[0]-pac.x)**2+(g.y+b[1]-pac.y)**2;return fright>0?db-da:da-db});
+ const d=Math.random()<.78?opts[0]:opts[Math.floor(Math.random()*opts.length)];g.dx=d[0];g.dy=d[1]}
+function step(){frame++;if(!paused&&!over){const sp=.085+level*.006;move(pac,sp,e=>{if(!wall(Math.round(e.x)+e.ndx,Math.round(e.y)+e.ndy)){e.dx=e.ndx;e.dy=e.ndy}});
+ const key=Math.round(pac.x)+','+Math.round(pac.y);for(const k of[...dots])if(k.startsWith(key)){dots.delete(k);if(k.endsWith('o')){score+=50;fright=420;hud('¡Fantasmas azules!')}else score+=10}
+ if(fright>0)fright--;
+ ghosts.forEach(g=>{if(g.delay>0){g.delay--;if(g.delay===0){g.x=13.5;g.y=11}return}move(g,sp*(fright>0?.62:.82),ghostChoose);
+  if(Math.hypot(g.x-pac.x,g.y-pac.y)<.65){if(fright>0){score+=200;g.x=13.5;g.y=14;g.delay=180;hud('+200')}else{lives--;if(lives<=0){over=true;hud('Fin del juego')}else{resetPositions();hud('Te atraparon')}}}});
+ if(!dots.size){level++;score+=500;newLevel();hud('¡Nivel superado!')}hud()}
+ draw();requestAnimationFrame(step)}
+function draw(){ctx.fillStyle='#050816';ctx.fillRect(0,0,560,620);map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#'){ctx.strokeStyle='#263bff';ctx.lineWidth=2;ctx.strokeRect(x*T+2,y*T+2,T-4,T-4)}if(c==='-'){ctx.fillStyle='#ffb8de';ctx.fillRect(x*T+2,y*T+9,T-4,3)}}));
+ dots.forEach(k=>{const[x,y]=k.replace('o','').split(',').map(Number);ctx.fillStyle='#ffd9a0';ctx.beginPath();ctx.arc(x*T+10,y*T+10,k.endsWith('o')?7:3,0,7);ctx.fill()});
+ const a=Math.atan2(pac.dy,pac.dx),m=.12+.22*Math.abs(Math.sin(frame*.25));ctx.fillStyle='#ffe600';ctx.beginPath();ctx.moveTo(pac.x*T+10,pac.y*T+10);ctx.arc(pac.x*T+10,pac.y*T+10,9,a+m,7+a-m);ctx.closePath();ctx.fill();
+ ghosts.forEach(g=>{ctx.fillStyle=fright>0?'#243bff':g.c;ctx.beginPath();ctx.arc(g.x*T+10,g.y*T+10,9,Math.PI,0);ctx.lineTo(g.x*T+19,g.y*T+19);for(let i=0;i<4;i++)ctx.lineTo(g.x*T+15-i*4,g.y*T+15);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(g.x*T+6,g.y*T+8,3,0,7);ctx.arc(g.x*T+14,g.y*T+8,3,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(g.x*T+6,g.y*T+8,1.5,0,7);ctx.arc(g.x*T+14,g.y*T+8,1.5,0,7);ctx.fill()});
+ if(paused||over){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,270,560,80);ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillText(over?'FIN DEL JUEGO':'PAUSA',280,322)}}
+addEventListener('keydown',e=>{const d=dirs[e.code];if(d&&!$('pacCard').classList.contains('hidden')){pac.ndx=d[0];pac.ndy=d[1];e.preventDefault()}});
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.dir.split(',').map(Number);pac.ndx=x;pac.ndy=y});
+let tx,ty;cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>Math.abs(dy)){pac.ndx=Math.sign(dx);pac.ndy=0}else{pac.ndx=0;pac.ndy=Math.sign(dy)}});
+$('pacRestart').onclick=restartPac;$('pacPause').onclick=()=>{paused=!paused;$('pacPause').textContent=paused?'Seguir':'Pausar'};restartPac();step();
+/* Buscaminas */
+let W,H,M,cells,started,dead,won,timer,seconds,flagMode=false;
+const colors=['','#2563eb','#16a34a','#dc2626','#7c3aed','#b45309','#0891b2','#111827','#6b7280'];
+function idx(x,y){return y*W+x}function neigh(x,y){const r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<W&&ny<H)r.push(cells[idx(nx,ny)])}return r}
+function newMine(){[W,H,M]=$('diff').value.split(',').map(Number);cells=Array.from({length:W*H},(_,i)=>({x:i%W,y:Math.floor(i/W),mine:false,open:false,flag:false,n:0}));started=dead=won=false;seconds=0;clearInterval(timer);$('time').textContent=0;$('mineMsg').textContent='Primer clic seguro';renderMine()}
+function plant(safe){let placed=0;while(placed<M){const c=cells[Math.floor(Math.random()*cells.length)];if(c.mine||Math.abs(c.x-safe.x)<=1&&Math.abs(c.y-safe.y)<=1)continue;c.mine=true;placed++}cells.forEach(c=>c.n=neigh(c.x,c.y).filter(n=>n.mine).length)}
+function openCell(c){if(c.open||c.flag||dead||won)return;if(!started){plant(c);started=true;timer=setInterval(()=>$('time').textContent=++seconds,1000)}
+ if(c.mine){dead=true;c.open=true;cells.forEach(x=>{if(x.mine)x.open=true});clearInterval(timer);$('mineMsg').textContent='💥 Boom. Nueva partida.';renderMine();return}
+ const stack=[c];while(stack.length){const cur=stack.pop();if(cur.open||cur.flag)continue;cur.open=true;if(cur.n===0)neigh(cur.x,cur.y).forEach(n=>{if(!n.open&&!n.mine)stack.push(n)})}
+ if(cells.every(x=>x.mine||x.open)){won=true;clearInterval(timer);$('mineMsg').textContent='🏆 Campo limpio en '+seconds+'s'}renderMine()}
+function renderMine(){const g=$('mine');g.style.gridTemplateColumns=`repeat(${W},34px)`;g.innerHTML='';$('minesLeft').textContent=M-cells.filter(c=>c.flag).length;
+ cells.forEach(c=>{const b=document.createElement('button');b.className='cell'+(c.open?' open':'')+(c.flag&&!c.open?' flag':'')+(c.open&&c.mine?' boom':'');b.textContent=c.open?(c.mine?'💣':(c.n||'')):(c.flag?'🚩':'');b.setAttribute('aria-label',`Casilla ${c.x+1},${c.y+1}`);
+ b.onclick=()=>flagMode?toggleFlag(c):openCell(c);b.oncontextmenu=e=>{e.preventDefault();toggleFlag(c)};g.appendChild(b)})}
+function toggleFlag(c){if(c.open||dead||won)return;c.flag=!c.flag;renderMine()}
+$('diff').onchange=newMine;$('mineRestart').onclick=newMine;$('flagMode').onclick=()=>{flagMode=!flagMode;$('flagMode').textContent='🚩 Modo bandera: '+(flagMode?'sí':'no');$('flagMode').setAttribute('aria-pressed',flagMode)};newMine();
+</script></body></html>
