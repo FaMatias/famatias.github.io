@@ -1,0 +1,96 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Cava Torcida · Bodega personal</title><meta name="description" content="Mi bodega personal en el navegador: stock, cata, maridaje y temperatura, sin registro.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#160a0d;color:#f3e5cf;overflow-x:hidden}
+a{color:#e8b34b}.top{position:fixed;inset:0 auto 0 0;width:64px;background:#2a0f16;border-right:3px solid #e8b34b;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:18px;z-index:5}
+.top b{writing-mode:vertical-rl;letter-spacing:.35em;font-size:13px;color:#e8b34b}.top a{font-size:22px;text-decoration:none}
+main{margin-left:64px}
+.hero{min-height:92vh;padding:7vh 6vw;background:radial-gradient(900px 500px at 85% 10%,#7a1f2e55,transparent),linear-gradient(160deg,#160a0d 55%,#3d1220);position:relative;overflow:hidden}
+.hero:before{content:"🍷";position:absolute;font-size:52vw;right:-12vw;top:-14vh;opacity:.13;transform:rotate(18deg)}
+.kicker{letter-spacing:.4em;color:#e8b34b;font-size:12px}h1{font-size:clamp(52px,11vw,150px);line-height:.85;margin:.15em 0;font-style:italic;font-weight:400}
+h1 span{color:#c0394f;-webkit-text-stroke:1px #e8b34b}.sub{max-width:560px;font-size:19px;line-height:1.5;color:#d9c6a5}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.stat{border:1px solid #e8b34b66;border-radius:50%;width:128px;height:128px;display:grid;place-items:center;text-align:center;transform:rotate(-6deg);background:#0006}
+.stat b{font-size:30px;display:block;color:#e8b34b}.stat small{font-size:11px;letter-spacing:.15em}
+.bar{position:sticky;top:0;z-index:4;background:#160a0dee;backdrop-filter:blur(8px);padding:14px 6vw;display:flex;gap:10px;flex-wrap:wrap;border-block:1px solid #e8b34b44}
+input,select,textarea,button{font:inherit}input,select,textarea{background:#2a0f16;color:#f3e5cf;border:1px solid #e8b34b66;border-radius:999px;padding:10px 16px}
+button{background:#e8b34b;color:#2a0f16;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:bold}button.ghost{background:transparent;color:#e8b34b;border:1px solid #e8b34b}
+.rack{padding:26px 0 10px}.rack h2{padding:0 6vw;font-style:italic;font-size:34px;margin:0}.rack h2 small{color:#c0394f;font-size:14px;letter-spacing:.3em}
+.shelf{display:flex;gap:26px;overflow-x:auto;padding:34px 6vw 44px;scroll-snap-type:x mandatory;background:linear-gradient(transparent 78%,#4a2c17 78%,#2e1a0d 92%,transparent 92%)}
+.bottle{scroll-snap-align:start;flex:0 0 210px;transform:rotate(-2deg);transition:.25s}.bottle:nth-child(even){transform:rotate(2deg) translateY(14px)}.bottle:hover{transform:rotate(0) translateY(-10px)}
+.neck{width:44px;height:90px;margin:auto;background:linear-gradient(90deg,#1d3a24,#3f7a4d,#1d3a24);border-radius:10px 10px 0 0;position:relative}
+.neck:before{content:"";position:absolute;top:-16px;left:8px;width:28px;height:20px;background:#c9a15a;border-radius:4px}
+.body{background:linear-gradient(100deg,#10281a,#2e5c3a 45%,#10281a);border-radius:26px 26px 14px 14px;padding:18px 16px;min-height:300px;box-shadow:18px 22px 30px #0009}
+.body.tinto{background:linear-gradient(100deg,#2a0a12,#5c1a2a 45%,#2a0a12)}.body.rosado{background:linear-gradient(100deg,#5c2436,#a04a63 45%,#5c2436)}.body.espumoso{background:linear-gradient(100deg,#3a2c10,#8a6d2a 45%,#3a2c10)}
+.label{background:#f3e5cf;color:#2a0f16;border-radius:4px;padding:14px;text-align:center;transform:rotate(-1deg)}
+.label h3{margin:0;font-size:20px;line-height:1.1}.label p{margin:6px 0;font-size:13px}.stars{color:#c0394f;letter-spacing:2px}
+.meta{font-size:13px;color:#e9dcc0;line-height:1.55;margin-top:12px}.qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.qty button{width:36px;height:36px;padding:0;border-radius:50%}.qty b{font-size:22px}
+section.panel{padding:8vh 6vw;display:grid;grid-template-columns:1.1fr .9fr;gap:6vw;background:#f3e5cf;color:#2a0f16;clip-path:polygon(0 3vw,100% 0,100% 100%,0 calc(100% - 3vw))}
+section.panel h2{font-size:clamp(36px,6vw,72px);font-style:italic;line-height:.95;margin:.2em 0}
+form{display:grid;gap:10px}form input,form select,form textarea{background:#fff8;border-color:#2a0f1655;color:#2a0f16;border-radius:12px}
+.pair{font-size:18px;line-height:1.6}.pair b{color:#c0394f}
+footer{padding:40px 6vw;color:#b9a37f;font-size:14px}
+@media(max-width:760px){.top{display:none}main{margin:0}section.panel{grid-template-columns:1fr}.hero{min-height:auto}}
+</style></head><body>
+<nav class="top"><a href="https://famatias.github.io/" title="Inicio">⌂</a><b>LA CAVA TORCIDA</b><a href="#cava">🍾</a><a href="#sumar">＋</a></nav>
+<main>
+<header class="hero"><p class="kicker">STOCK DE VINOS EXÓTICOS · REHECHO EN LA WEB</p>
+<h1>La cava<br><span>torcida</span></h1>
+<p class="sub">Mi bodega personal, acostada como las botellas: recorré los estantes de costado, sumá o sacá stock, anotá la cata y que el maridaje lo decida la cava. Todo queda en tu navegador, sin registro.</p>
+<div class="stats"><div class="stat"><div><b id="sBot">0</b><small>BOTELLAS</small></div></div>
+<div class="stat"><div><b id="sEti">0</b><small>ETIQUETAS</small></div></div>
+<div class="stat"><div><b id="sVal">0</b><small>VALOR €</small></div></div></div></header>
+
+<div class="bar"><input id="q" placeholder="Buscar etiqueta, uva, región…" size="26">
+<select id="fTipo"><option value="">Todos</option><option>tinto</option><option>blanco</option><option>rosado</option><option>espumoso</option></select>
+<select id="fOrden"><option value="nombre">Orden: nombre</option><option value="stock">más stock</option><option value="precio">precio</option><option value="nota">nota de cata</option></select>
+<button class="ghost" id="btnExport">Exportar</button><button class="ghost" id="btnReset">Vaciar cava</button></div>
+
+<div id="cava"></div>
+
+<section class="panel" id="sumar"><div><p class="kicker" style="color:#c0394f">NUEVA BOTELLA</p><h2>Acostá una más en el estante</h2>
+<p class="pair">¿Qué abrimos hoy? <b id="pairTxt">Tocá el botón y la cava elige según lo que haya en stock.</b></p>
+<button id="btnPair">🍷 Elegime una para hoy</button></div>
+<form id="form"><input name="nombre" required placeholder="Nombre / etiqueta"><input name="uva" placeholder="Uva (Malbec, Torrontés…)">
+<input name="region" placeholder="Región"><select name="tipo"><option>tinto</option><option>blanco</option><option>rosado</option><option>espumoso</option></select>
+<input name="anio" type="number" placeholder="Año"><input name="precio" type="number" step="0.01" placeholder="Precio €">
+<input name="stock" type="number" value="1" min="0"><input name="nota" type="number" min="0" max="5" step="0.5" placeholder="Nota de cata 0-5">
+<textarea name="cata" placeholder="Nota de cata: a qué huele, con qué va…"></textarea><button>Guardar en la cava</button></form></section>
+
+<footer>La versión original era una app Android con Firebase; esta cava vive en tu navegador (localStorage), sin cuenta ni servidor. <a href="https://github.com/FaMatias/Stock-de-Vinos-Ex-ticos">Código original</a> · <a href="https://famatias.github.io/">Volver a mi página</a></footer>
+</main>
+<script>
+const KEY='cava-torcida-v1';
+const seed=[
+{nombre:'Malbec de altura',uva:'Malbec',region:'Valle de Uco',tipo:'tinto',anio:2021,precio:14,stock:4,nota:4.5,cata:'Ciruela, cacao y final largo. Asado o nada.'},
+{nombre:'Torrontés salteño',uva:'Torrontés',region:'Cafayate',tipo:'blanco',anio:2023,precio:9,stock:3,nota:4,cata:'Flores y durazno. Empanadas y picante suave.'},
+{nombre:'Bonarda olvidada',uva:'Bonarda',region:'San Martín',tipo:'tinto',anio:2020,precio:8,stock:2,nota:3.5,cata:'Fruta roja, fácil de tomar. Pizza del viernes.'},
+{nombre:'Rosado de Malbec',uva:'Malbec',region:'Luján de Cuyo',tipo:'rosado',anio:2023,precio:10,stock:5,nota:4,cata:'Frutilla fresca. Tarde de terraza.'},
+{nombre:'Espumoso método clásico',uva:'Chardonnay · Pinot',region:'Mendoza',tipo:'espumoso',anio:2019,precio:18,stock:2,nota:5,cata:'Burbuja fina, pan tostado. Para brindar en serio.'},
+{nombre:'Cabernet Franc',uva:'Cabernet Franc',region:'Gualtallary',tipo:'tinto',anio:2022,precio:16,stock:1,nota:4.5,cata:'Pimiento, hierbas, elegancia. Cordero.'}];
+let vinos;try{vinos=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){vinos=seed}
+const $=s=>document.querySelector(s), save=()=>localStorage.setItem(KEY,JSON.stringify(vinos));
+const temp=t=>({tinto:'16-18°C',blanco:'8-10°C',rosado:'9-11°C',espumoso:'6-8°C'}[t]||'12°C');
+function render(){
+ const q=$('#q').value.toLowerCase(),ft=$('#fTipo').value,ord=$('#fOrden').value;
+ let list=vinos.map((v,i)=>({...v,i})).filter(v=>(!ft||v.tipo===ft)&&(!q||(v.nombre+v.uva+v.region).toLowerCase().includes(q)));
+ list.sort((a,b)=>ord==='stock'?b.stock-a.stock:ord==='precio'?b.precio-a.precio:ord==='nota'?b.nota-a.nota:a.nombre.localeCompare(b.nombre));
+ const grupos={};list.forEach(v=>{(grupos[v.tipo]=grupos[v.tipo]||[]).push(v)});
+ $('#cava').innerHTML=Object.entries(grupos).map(([tipo,arr])=>`<div class="rack"><h2>${tipo}s <small>· servilos a ${temp(tipo)} · deslizá →</small></h2><div class="shelf">`+
+  arr.map(v=>`<article class="bottle"><div class="neck"></div><div class="body ${v.tipo}"><div class="label"><h3>${v.nombre}</h3><p>${v.uva} · ${v.anio||''}</p><p>${v.region}</p><div class="stars">${'★'.repeat(Math.round(v.nota||0))}${'☆'.repeat(5-Math.round(v.nota||0))}</div></div>
+  <p class="meta">${v.cata||''}<br><b>${(+v.precio||0).toFixed(2)} €</b> · ${temp(v.tipo)}</p>
+  <div class="qty"><button onclick="chg(${v.i},-1)" aria-label="Sacar una">−</button><b>${v.stock}</b><button onclick="chg(${v.i},1)" aria-label="Sumar una">+</button></div></div></article>`).join('')+'</div></div>').join('')||'<p style="padding:6vw">Estante vacío con ese filtro.</p>';
+ $('#sBot').textContent=vinos.reduce((a,v)=>a+v.stock,0);$('#sEti').textContent=vinos.length;
+ $('#sVal').textContent=Math.round(vinos.reduce((a,v)=>a+v.stock*v.precio,0));
+}
+window.chg=(i,d)=>{vinos[i].stock=Math.max(0,vinos[i].stock+d);save();render()};
+['q','fTipo','fOrden'].forEach(id=>$('#'+id).addEventListener('input',render));
+$('#form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+ vinos.push({nombre:f.get('nombre'),uva:f.get('uva'),region:f.get('region'),tipo:f.get('tipo'),anio:+f.get('anio')||'',precio:+f.get('precio')||0,stock:+f.get('stock')||0,nota:+f.get('nota')||0,cata:f.get('cata')});
+ save();render();e.target.reset();document.querySelector('#cava').scrollIntoView({behavior:'smooth'})});
+$('#btnPair').onclick=()=>{const disp=vinos.filter(v=>v.stock>0);if(!disp.length)return $('#pairTxt').textContent='No queda ninguna. A reponer.';
+ const v=disp[Math.floor(Math.random()*disp.length)];$('#pairTxt').textContent=`${v.nombre} (${v.uva}, ${v.anio}) a ${temp(v.tipo)}. ${v.cata}`};
+$('#btnExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(vinos,null,2)],{type:'application/json'}));a.download='mi-cava.json';a.click()};
+$('#btnReset').onclick=()=>{if(confirm('¿Vaciar la cava y volver a las botellas de ejemplo?')){vinos=seed;save();render()}};
+render();
+</script></body></html>
