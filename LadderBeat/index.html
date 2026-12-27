@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LadderBeat · Un PLC que hace música — Fabricio Matías Toso</title>
+<meta name="description" content="Programá en ladder contactos, temporizadores y contadores, y en vez de arrancar motores armá ritmos: bombo, caja, hi-hat, bajo y luces. Motor PLC en Rust/WebAssembly, sin registro.">
+<meta property="og:title" content="LadderBeat · Un PLC que hace música">
+<meta property="og:description" content="Ladder de verdad — NA/NC, SET/RESET, TON/TOF, CTU y flancos — sonando en el navegador. Compartí tu programa por enlace.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23111418'/%3E%3Cpath d='M12 50h22M34 32v36M66 32v36M66 50h22' stroke='%23ffb000' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='9' fill='%2339ff88'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0d10;--panel:#161a20;--panel2:#1d232c;--line:#2c3542;--ink:#e8edf3;--mut:#93a1b3;--amber:#ffb000;--green:#39ff88;--red:#ff4757;--cyan:#37c8ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 500px at 80% -10%,#233043 0,transparent 60%),var(--bg);color:var(--ink);font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.hazard{height:12px;background:repeating-linear-gradient(45deg,var(--amber) 0 16px,#111 16px 32px);border-radius:4px}
+header{position:relative;background:linear-gradient(180deg,#1c222b,#12161d);border:1px solid var(--line);border-radius:14px;padding:26px 24px 20px;margin-top:14px;overflow:hidden}
+header::before,header::after{content:"✚";position:absolute;color:#46536a;font-size:18px}
+header::before{top:8px;left:12px}header::after{top:8px;right:12px}
+.kicker{color:var(--amber);letter-spacing:.28em;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(44px,9vw,92px);margin:2px 0 4px;line-height:.95;letter-spacing:-.02em}
+h1 .beat{color:var(--green);text-shadow:0 0 26px #39ff8866}
+.sub{color:var(--mut);max-width:720px;line-height:1.55;font-size:15px}
+.badges span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:8px 6px 0 0;font-size:12px;color:var(--mut)}
+.transport{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+#play{font:inherit;font-weight:800;font-size:20px;background:var(--green);color:#06280f;border:0;border-radius:10px;padding:14px 30px;cursor:pointer;box-shadow:0 0 22px #39ff8844}
+#play.running{background:var(--red);color:#2b0509;box-shadow:0 0 22px #ff475755}
+.led{width:14px;height:14px;border-radius:50%;background:#333c49;display:inline-block;vertical-align:middle}
+.led.on{background:var(--green);box-shadow:0 0 14px var(--green)}
+.transport label{color:var(--mut);font-size:13px}
+input[type=range]{accent-color:var(--amber)}
+#steps{display:flex;gap:5px;margin:14px 2px 0}
+.step{flex:1;height:16px;border-radius:4px;background:#222a35;border:1px solid var(--line)}
+.step.beat{background:#2c3646}
+.step.on{background:var(--amber);box-shadow:0 0 12px #ffb00088}
+#pads{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.pad{background:linear-gradient(180deg,#20262f,#141920);border:1px solid var(--line);border-radius:12px;padding:14px 8px;text-align:center;transition:transform .06s}
+.pad b{display:block;font-size:20px;color:var(--mut)}
+.pad span{color:var(--mut);font-size:12px}
+.pad.on{border-color:var(--green)}
+.pad.on b{color:var(--green);text-shadow:0 0 14px #39ff8899}
+.pad.hit{transform:scale(1.06);background:#243528}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:14px;margin-top:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{margin:0 0 10px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+#rungs{overflow-x:auto;padding-bottom:6px}
+.rung{display:flex;align-items:stretch;gap:0;margin:10px 0;min-width:560px}
+.rail{width:5px;background:linear-gradient(180deg,#5a6a80,#39465a);border-radius:3px;flex:none}
+.rung.live .rail{background:var(--green);box-shadow:0 0 12px #39ff8888}
+.branches{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:4px 8px}
+.branch{display:flex;align-items:center;gap:0}
+.wire{flex:1;height:2px;background:#46536a;min-width:14px}
+.elem,.coil{font:inherit;font-size:13px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer;white-space:nowrap}
+.elem.sel,.coil.sel{outline:2px solid var(--amber)}
+.elem.live,.coil.live{border-color:var(--green);color:var(--green);box-shadow:inset 0 0 14px #39ff8833}
+.coil{align-self:center;margin:0 8px;font-weight:700}
+.empty{color:var(--mut);font-size:12px}
+button{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 13px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#inspector label{display:block;margin:10px 0;color:var(--mut);font-size:13px}
+#inspector select,#inspector input,#progname{font:inherit;background:#0f1319;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:4px;width:100%}
+.hint{color:var(--mut);font-size:12px;line-height:1.5}
+#examples{display:flex;flex-wrap:wrap;gap:8px}
+.challenge{border-top:1px dashed var(--line);padding:10px 0}
+.challenge p{margin:0 0 8px;line-height:1.45;font-size:14px}
+.challenge span{color:var(--green)}
+#manual.on,#toggle.on{border-color:var(--green);color:var(--green)}
+#toast{color:var(--green);min-height:20px;margin-top:10px}
+.io legend{color:var(--mut);font-size:12px;line-height:1.7}
+footer{color:var(--mut);font-size:13px;margin-top:26px;line-height:1.6}
+@media(max-width:860px){.grid{grid-template-columns:1fr}#pads{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hazard"></div>
+<header>
+  <div class="kicker">Automatización · pero que suene</div>
+  <h1>LADDER<span class="beat">BEAT</span></h1>
+  <p class="sub">Un PLC que hace música. Programás en ladder —contactos, temporizadores, contadores, flancos— y en vez de arrancar bombas y motores, las salidas disparan bombo, caja, hi-hat, bajo, notas y luces. El motor de scan corre en <strong>Rust compilado a WebAssembly</strong>; la pantalla, en TypeScript.</p>
+  <div class="badges"><span>Rust → WASM</span><span>TypeScript</span><span>Web Audio</span><span>Sin registro</span><span>Sin rastreadores</span></div>
+</header>
+
+<section class="transport" aria-label="Transporte">
+  <button id="play">▶ RUN</button>
+  <span><span class="led" id="runled"></span> RUN</span>
+  <label>Tempo <input id="bpm" type="range" min="60" max="180" value="124"> <b id="bpmval">124 BPM</b></label>
+  <label>Volumen <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+  <button id="manual">I4 botón manual (mantené)</button>
+  <button id="toggle" class="on">I5 interruptor: ON</button>
+  <span id="scans" class="hint">scans: 0</span>
+  <div id="steps" style="flex-basis:100%"></div>
+  <div id="pads" style="flex-basis:100%"></div>
+</section>
+
+<div class="grid">
+  <section class="panel" aria-label="Editor ladder">
+    <h2>Programa ladder</h2>
+    <label class="hint">Nombre <input id="progname" style="width:min(340px,80%)"></label>
+    <div id="rungs"></div>
+    <div class="row">
+      <button id="addrung">+ Rung</button>
+      <button id="reset">Reset memorias</button>
+      <button id="save">Guardar en el navegador</button>
+      <button id="share">Compartir por enlace</button>
+      <button id="export">Exportar JSON</button>
+      <label class="hint">Importar <input id="importfile" type="file" accept=".json" style="width:auto"></label>
+    </div>
+    <div id="toast" role="status"></div>
+    <p class="hint">Tocá un elemento o una bobina para editarlo. Las ramas en paralelo son un OR; los elementos en serie, un AND. Los rungs se ejecutan en orden en cada ciclo de scan, como en un PLC de verdad: si dos rungs escriben la misma salida, manda el último.</p>
+    <div class="io"><legend>
+      Entradas de reloj: <b>I0</b> semicorchea · <b>I1</b> negra · <b>I2</b> tiempos 2 y 4 · <b>I3</b> corchea · <b>I6</b> inicio de compás · <b>I7</b> fill final. <b>I4</b> es tu dedo, <b>I5</b> un interruptor. <b>M0–M7</b> memorias internas. Salidas: <b>Q0</b> bombo · <b>Q1</b> caja · <b>Q2</b> hi-hat · <b>Q3</b> bajo · <b>Q4</b> nota · <b>Q5</b> luces. El sonido se dispara en el flanco de subida de cada salida.
+    </legend></div>
+  </section>
+  <aside>
+    <section class="panel" id="inspector" aria-label="Inspector"></section>
+    <section class="panel" style="margin-top:14px">
+      <h2>Ejemplos</h2>
+      <div id="examples"></div>
+    </section>
+    <section class="panel" style="margin-top:14px">
+      <h2>Retos</h2>
+      <div id="challenges"></div>
+    </section>
+  </aside>
+</div>
+
+<footer>
+  <p>Lo armé porque vengo de planta y de SCADA, y me cansé de que todo proyecto de automatización terminara en un tanque. Acá la lógica es la misma de siempre —scan, contactos, TON/TOF, contadores— pero el proceso que controla es un ritmo. Tu programa queda en tu navegador o viaja dentro del enlace que compartís; no hay cuenta ni servidor.</p>
+  <p><a href="https://famatias.github.io/">← Volver a mi página</a> · Fabricio Matías Toso · España</p>
+</footer>
+</div>
+<script>const WASM_B64="AGFzbQEAAAABDANgAAF/YAAAYAF/AAMGBQABAgAABAUBcAEBAQUDAQARB0EGBm1lbW9yeQIACHByb2dfcHRyAAALcmVzZXRfc3RhdGUAAQRzY2FuAAIJc3RhdGVfcHRyAAMIdmlld19wdHIABAqrCQUIAEGAgMCAAAseAEHQncCAAEEAQaAX/AsAQdCXwIAAQQBBgAb8CwAL7ggBGX8gAEEBIABBAUobIgBB6AcgAEHoB0gbIQFBjIDAgAAhAkEBIQNBACEEA0AgBEH8AWwiACgCiIDAgAAiBUEAIAVBAEobIgZBAyAGQQNIGyEHIARBA2whCCAEQQZ0IgZB1JfAgABqIQkgBkHQl8CAAGohCiAAKAKEgMCAACELIAAoAoCAwIAAIQxBACENIAMhDkEAIQ9BACEQA0ACQAJAIA8gB0kNAEEAIQYgCSAPQRRsaiIAQQA2AhAgAEIANwIIIABCADcCAAwBCyAPIAhqQQVsIREgBSAPSiEGQQAhAEEAIRIDQCAGIRMgDSAAakEEdCEUIA4gAGpBAnRB0JfAgABqIRUgAiEGIAAhFgJAAkACQANAIBZBAWohAAJAIAYgFGoiFygCACIYRQ0AIBdBCGooAgAhFCAXQQRqKAIAIRIgFiARakECdCIVQRhqIRlBACEGAkACQAJAAkACQAJAAkAgGEF/ag4HAAECAwQFBgsLIBMgEkEYSXFFDQogEkECdCgC0J3AgABBAEchBgwKCyATQQFxRQ0JAkAgEkEXTQ0AQQEhBgwKCyASQQJ0KALQncCAAEUhBgwJCyAZQQJ0QdCdwIAAaiEXQQAhGEEAIQYCQCATQQFxRQ0AIBcoAgAgAWoiBiAUQQAgFEEAShsiFCAGIBRIGyEYIAYgFE4hBgsgFyAYNgIAIBVBAnQgBjYCuJ7AgAAMCAsCQCATQQFxDQAgFUECdCIVKAK4nsCAAEUNCCAZQQJ0IgYgBigC0J3AgAAgAWoiBjYC0J3AgAACQCAGIBRBACAUQQBKG04NAEEBIQYMCQtBACEGIBVB0J3AgABqQQA2AmgMCAtBASEGIBVBAnRBATYCuJ7AgAAgGUECdEEANgLQncCAAAwHCwJAIBdBDGooAgAiBkEXSw0AIAZBAnQoAtCdwIAADQULIBNBAXFFDQUgFUECdCIGKAK0nsCAAA0FIAZB0J3AgABqIgYgBigCbEEBajYCbAwFC0EAIQYCQCATQQFxIhdFDQAgFUECdCgCtJ7AgABFIQYLIBVBAnQgFzYCtJ7AgAAMBQtBACEGAkAgE0EBcSIXDQAgFUECdCgCtJ7AgABBAEchBgsgFUECdCAXNgK0nsCAAAwECyAVQQA2AgAgBkEQaiEGIBVBBGohFSAAIRYgAEEFRw0ACyASIQYMBAsgFUECdEEANgK8nsCAAAsgFUECdCIVIBNBAXE2ArSewIAAIBUgFSgCvJ7AgAAgFEEBIBRBAUobTiIGNgK4nsCAAAsgDiAWakECdCAGNgLQl8CAACAGIRIgFkEDTQ0ACwsgDUEFaiENIA5BBWohDiAGIBByIRAgD0EBaiIPQQNHDQALIAogEEEBcSIANgIAAkAgDEF4akEQTw0AAkACQAJAIAtBf2oOAgABAgtBASEAIBBBAXFFDQIMAQtBACEAIBBBAXFFDQELIAxBAnQgADYC0J3AgAALIAJB/AFqIQIgA0EQaiEDIARBAWoiBEEMRw0ACwsIAEHQncCAAAsIAEHQl8CAAAs=";</script>
+<script>(()=>{var w=["I0 semicorchea","I1 negra","I2 caja (2 y 4)","I3 corchea","I4 bot\xF3n manual","I5 interruptor","I6 inicio comp\xE1s","I7 fill final"],X=["Q0 bombo","Q1 caja","Q2 hi-hat","Q3 bajo","Q4 nota","Q5 luces"],x={1:"Contacto NA",2:"Contacto NC",3:"TON retardo ON",4:"TOF retardo OFF",5:"CTU contador",6:"R_TRIG flanco \u2191",7:"F_TRIG flanco \u2193"},S=e=>e<8?"I"+e:e<16?"M"+(e-8):"Q"+(e-16),o=(e,n=0,t=0,a=6)=>({kind:e,v:n,preset:t,aux:a}),m=(e,n,t=0)=>({coil:e,coilKind:t,branches:n}),$=[{name:"Cuatro por el suelo",bpm:124,rungs:[m(16,[[o(1,1)]]),m(17,[[o(1,2)]]),m(18,[[o(1,0),o(2,1)]]),m(19,[[o(1,3),o(2,1)]]),m(20,[[o(1,0),o(5,0,7,6),o(6)]]),m(21,[[o(1,6)]],1),m(21,[[o(1,7)]],2)]},{name:"Groove con memoria",bpm:104,rungs:[m(8,[[o(1,4)]],1),m(8,[[o(1,4),o(3,0,900)]],2),m(16,[[o(1,1)],[o(1,7),o(1,8)]]),m(17,[[o(1,2)]]),m(18,[[o(1,0),o(2,3)],[o(1,8),o(1,3)]]),m(19,[[o(1,3),o(4,0,180)]]),m(20,[[o(1,0),o(5,0,5,6),o(6)]]),m(21,[[o(1,8)]])]},{name:"Solo dos temporizadores",bpm:118,rungs:[m(16,[[o(1,1)]]),m(17,[[o(1,2)]]),m(18,[[o(1,0)]]),m(19,[[o(1,1),o(3,0,140)]]),m(20,[[o(1,2),o(3,0,260)]]),m(21,[[o(1,3),o(2,1)]])]},{name:"F\xE1brica de noche",bpm:96,rungs:[m(16,[[o(1,6)],[o(1,2),o(2,5)]]),m(17,[[o(1,2),o(1,5)]]),m(18,[[o(1,0),o(5,0,3,6),o(6)]]),m(19,[[o(1,3),o(7)]]),m(20,[[o(1,0),o(5,0,11,6),o(6)]]),m(21,[[o(1,5),o(4,0,400)]])]}],u=structuredClone($[0]),p={r:0,b:0,e:0},h=null,b=null,v=!1,T=0,C=0,k=0,H=0,L=!1,A=!0,y=[0,0,0,0,0,0],d=null,E=null,c=e=>document.getElementById(e);async function G(){let e=Uint8Array.from(atob(WASM_B64),t=>t.charCodeAt(0)),{instance:n}=await WebAssembly.instantiate(e,{});h=n.exports,b=new Int32Array(h.memory.buffer),q(),h.reset_state()}function q(){if(!h||!b)return;let e=h.prog_ptr()/4;b.fill(0,e,e+756),u.rungs.slice(0,12).forEach((n,t)=>{let a=e+t*63;b[a]=n.coil,b[a+1]=n.coilKind,b[a+2]=Math.min(n.branches.length,3),n.branches.slice(0,3).forEach((l,s)=>l.slice(0,5).forEach((r,i)=>{let f=a+3+(s*5+i)*4;b[f]=r.kind,b[f+1]=r.v,b[f+2]=r.preset,b[f+3]=r.aux}))})}function P(e){return[1,e%4===0?1:0,e===4||e===12?1:0,e%2===0?1:0,L?1:0,A?1:0,e===0?1:0,e>=14?1:0]}function I(e,n){if(!h||!b)return;let t=h.state_ptr()/4;for(let a=0;a<8;a++)b[t+a]=n[a];h.scan(e),H++;for(let a=0;a<6;a++){let l=b[t+16+a];l&&!y[a]&&v&&F(a),y[a]=l}R()}function j(){if(d){d.resume();return}d=new AudioContext;let e=d.createDynamicsCompressor();E=d.createGain(),E.gain.value=Number(c("vol").value),E.connect(e),e.connect(d.destination)}function B(e){let n=d.createBuffer(1,d.sampleRate*e,d.sampleRate),t=n.getChannelData(0);for(let l=0;l<t.length;l++)t[l]=Math.random()*2-1;let a=d.createBufferSource();return a.buffer=n,a}function F(e){if(!d||!E)return;let n=d.currentTime,t=document.querySelector(`[data-pad="${e}"]`);if(t?.classList.add("hit"),setTimeout(()=>t?.classList.remove("hit"),130),e===0){let a=d.createOscillator(),l=d.createGain();a.frequency.setValueAtTime(150,n),a.frequency.exponentialRampToValueAtTime(42,n+.12),l.gain.setValueAtTime(1,n),l.gain.exponentialRampToValueAtTime(.001,n+.28),a.connect(l),l.connect(E),a.start(n),a.stop(n+.3)}else if(e===1){let a=B(.18),l=d.createBiquadFilter(),s=d.createGain();l.type="bandpass",l.frequency.value=1900,s.gain.setValueAtTime(.7,n),s.gain.exponentialRampToValueAtTime(.001,n+.16),a.connect(l),l.connect(s),s.connect(E),a.start(n)}else if(e===2){let a=B(.06),l=d.createBiquadFilter(),s=d.createGain();l.type="highpass",l.frequency.value=7500,s.gain.setValueAtTime(T%2?.16:.28,n),s.gain.exponentialRampToValueAtTime(.001,n+.05),a.connect(l),l.connect(s),s.connect(E),a.start(n)}else if(e===3||e===4){let a=[55,55,65.41,49],l=[220,261.63,293.66,329.63,392,440],s=e===3?a[Math.floor(T/4)%4]:l[(T+H)%l.length],r=d.createOscillator(),i=d.createBiquadFilter(),f=d.createGain();r.type=e===3?"sawtooth":"square",r.frequency.value=s,i.type="lowpass",i.frequency.setValueAtTime(e===3?500:2400,n),i.frequency.exponentialRampToValueAtTime(180,n+.22),f.gain.setValueAtTime(e===3?.5:.16,n),f.gain.exponentialRampToValueAtTime(.001,n+.26),r.connect(i),i.connect(f),f.connect(E),r.start(n),r.stop(n+.3)}}function U(e){if(requestAnimationFrame(U),!v)return;let n=6e4/u.bpm/4;e>=C&&(T=(T+1)%16,C=e+n,document.querySelectorAll(".step").forEach((t,a)=>t.classList.toggle("on",a===T)),I(Math.max(1,Math.round(e-k)),P(T)),k=e,setTimeout(()=>{v&&I(Math.round(n/2),[0,0,0,0,L?1:0,A?1:0,0,0])},n/2))}function K(e){v=e,e&&(j(),T=15,C=performance.now(),k=performance.now()),c("play").textContent=e?"\u25A0 STOP":"\u25B6 RUN",c("play").classList.toggle("running",e),c("runled").classList.toggle("on",e)}function V(e){switch(e.kind){case 1:return`\u2500| |\u2500 ${S(e.v)}`;case 2:return`\u2500|/|\u2500 ${S(e.v)}`;case 3:return`TON ${e.preset}ms`;case 4:return`TOF ${e.preset}ms`;case 5:return`CTU \u2265${e.preset} rst:${S(e.aux)}`;case 6:return"R_TRIG \u2191";case 7:return"F_TRIG \u2193"}}function g(){c("progname").value=u.name,c("bpm").value=String(u.bpm),c("bpmval").textContent=u.bpm+" BPM";let e=c("rungs");e.innerHTML="",u.rungs.forEach((n,t)=>{let a=document.createElement("div");a.className="rung",a.dataset.rung=String(t);let l=n.branches.map((r,i)=>`<div class="branch">${r.map((f,_)=>`<button type="button" class="elem ${p.r===t&&p.b===i&&p.e===_?"sel":""}" data-r="${t}" data-b="${i}" data-e="${_}">${V(f)}</button>`).join('<span class="wire"></span>')||'<span class="empty">rama vac\xEDa</span>'}</div>`).join(""),s=n.coilKind===1?`\u2500(S)\u2500 ${S(n.coil)}`:n.coilKind===2?`\u2500(R)\u2500 ${S(n.coil)}`:`\u2500( )\u2500 ${S(n.coil)}`;a.innerHTML=`<span class="rail"></span><div class="branches">${l}</div><button type="button" class="coil" data-coil="${t}">${s}</button><span class="rail"></span>`,e.appendChild(a)}),e.querySelectorAll(".elem").forEach(n=>n.addEventListener("click",()=>{p={r:Number(n.dataset.r),b:Number(n.dataset.b),e:Number(n.dataset.e)},g()})),e.querySelectorAll("[data-coil]").forEach(n=>n.addEventListener("click",()=>{p={r:Number(n.dataset.coil),b:-1,e:-1},g()})),Q(),q(),R()}function R(){if(!h||!b)return;let e=h.state_ptr()/4,n=h.view_ptr()/4;document.querySelectorAll(".rung").forEach((t,a)=>{t.classList.toggle("live",b[n+a*16]!==0),t.querySelectorAll(".elem").forEach(s=>{let r=Number(s.dataset.b),i=Number(s.dataset.e);s.classList.toggle("live",b[n+a*16+1+r*5+i]!==0)}),t.querySelector(".coil")?.classList.toggle("live",b[e+u.rungs[a].coil]!==0)}),document.querySelectorAll("[data-pad]").forEach(t=>{t.classList.toggle("on",b[e+16+Number(t.dataset.pad)]!==0)}),c("scans").textContent="scans: "+H}function N(e,n,t){let a="";for(let l=n;l<t;l++)a+=`<option value="${l}" ${l===e?"selected":""}>${S(l)}${l<8?" \xB7 "+w[l].split(" ").slice(1).join(" "):l>=16&&l<22?" \xB7 "+X[l-16].split(" ").slice(1).join(" "):""}</option>`;return a}function Q(){let e=c("inspector"),n=u.rungs[p.r];if(!n){e.innerHTML="<p>Eleg\xED un elemento o una bobina.</p>";return}if(p.b<0){e.innerHTML=`<h3>Bobina rung ${p.r+1}</h3>
+      <label>Salida <select id="ins-coil">${N(n.coil,8,22)}</select></label>
+      <label>Tipo <select id="ins-coilkind">
+        <option value="0" ${n.coilKind===0?"selected":""}>Normal ( )</option>
+        <option value="1" ${n.coilKind===1?"selected":""}>SET (S)</option>
+        <option value="2" ${n.coilKind===2?"selected":""}>RESET (R)</option></select></label>
+      <div class="row"><button id="ins-addbranch" ${n.branches.length>=3?"disabled":""}>+ Rama paralelo</button>
+      <button id="ins-delrung">Borrar rung</button></div>`,c("ins-coil").onchange=r=>{n.coil=Number(r.target.value),g()},c("ins-coilkind").onchange=r=>{n.coilKind=Number(r.target.value),g()},c("ins-addbranch").onclick=()=>{n.branches.push([o(1,0)]),g()},c("ins-delrung").onclick=()=>{u.rungs.splice(p.r,1),p={r:0,b:0,e:0},g()};return}let t=n.branches[p.b]?.[p.e];if(!t){e.innerHTML="<p>Eleg\xED un elemento.</p>";return}e.innerHTML=`<h3>${x[t.kind]}</h3>
+    <label>Tipo <select id="ins-kind">${Object.entries(x).map(([r,i])=>`<option value="${r}" ${Number(r)===t.kind?"selected":""}>${i}</option>`).join("")}</select></label>
+    ${t.kind<=2?`<label>Variable <select id="ins-var">${N(t.v,0,22)}</select></label>`:""}
+    ${t.kind===3||t.kind===4?`<label>Preset ms <input id="ins-preset" type="number" min="10" max="4000" step="10" value="${t.preset}"></label>`:""}
+    ${t.kind===5?`<label>Cuenta hasta <input id="ins-preset" type="number" min="1" max="64" value="${t.preset}"></label>
+      <label>Reset con <select id="ins-aux">${N(t.aux,0,16)}</select></label>`:""}
+    <div class="row"><button id="ins-add" ${n.branches[p.b].length>=5?"disabled":""}>+ Elemento serie</button>
+    <button id="ins-del">Borrar elemento</button></div>
+    <p class="hint">TON/TOF/CTU y flancos act\xFAan sobre la corriente que les llega por la rama: ponelos despu\xE9s de un contacto.</p>`,c("ins-kind").onchange=r=>{t.kind=Number(r.target.value),(t.kind===3||t.kind===4)&&!t.preset&&(t.preset=200),t.kind===5&&!t.preset&&(t.preset=4),g()};let a=c("ins-var");a&&(a.onchange=()=>{t.v=Number(a.value),g()});let l=c("ins-preset");l&&(l.onchange=()=>{t.preset=Math.max(1,Number(l.value)||1),g()});let s=c("ins-aux");s&&(s.onchange=()=>{t.aux=Number(s.value),g()}),c("ins-add").onclick=()=>{n.branches[p.b].splice(p.e+1,0,o(1,0)),p.e++,g()},c("ins-del").onclick=()=>{n.branches[p.b].splice(p.e,1),!n.branches[p.b].length&&n.branches.length>1&&n.branches.splice(p.b,1),p.e=0,g()}}var J=e=>btoa(unescape(encodeURIComponent(JSON.stringify(e)))).replaceAll("+","-").replaceAll("/","_").replaceAll("=",""),W=e=>JSON.parse(decodeURIComponent(escape(atob(e.replaceAll("-","+").replaceAll("_","/")))));function O(e){u=e,p={r:0,b:0,e:0},h?.reset_state(),y=[0,0,0,0,0,0],g()}function M(e){c("toast").textContent=e,setTimeout(()=>c("toast").textContent="",3200)}var D=[{t:"Arm\xE1 el comp\xE1s usando solo dos temporizadores (y ning\xFAn contador).",check:()=>{let e=u.rungs.flatMap(n=>n.branches.flat().map(t=>t.kind));return e.filter(n=>n===3||n===4).length<=2&&!e.includes(5)&&u.rungs.some(n=>n.coil===16)&&u.rungs.some(n=>n.coil===17)}},{t:"Que las luces se enciendan con SET y se apaguen con RESET.",check:()=>u.rungs.some(e=>e.coil===21&&e.coilKind===1)&&u.rungs.some(e=>e.coil===21&&e.coilKind===2)},{t:"Un contador CTU que dispare la nota cada 4 semicorcheas.",check:()=>u.rungs.some(e=>e.coil===20&&e.branches.flat().some(n=>n.kind===5&&n.preset===4))},{t:"Bajo solo cuando el interruptor I5 est\xE1 apagado (contacto NC).",check:()=>u.rungs.some(e=>e.coil===19&&e.branches.flat().some(n=>n.kind===2&&n.v===5))}];async function z(){let e=c("steps");for(let s=0;s<16;s++){let r=document.createElement("span");r.className="step"+(s%4===0?" beat":""),e.appendChild(r)}let n=c("pads");X.forEach((s,r)=>{let i=document.createElement("div");i.className="pad",i.dataset.pad=String(r),i.innerHTML=`<b>${s.split(" ")[0]}</b><span>${s.split(" ").slice(1).join(" ")}</span>`,n.appendChild(i)});let t=c("examples");$.forEach((s,r)=>{let i=document.createElement("button");i.textContent=s.name,i.onclick=()=>{O(structuredClone($[r])),M("Ejemplo cargado: "+s.name)},t.appendChild(i)});let a=c("challenges");if(D.forEach((s,r)=>{let i=document.createElement("div");i.className="challenge",i.innerHTML=`<p>${r+1}. ${s.t}</p><button>Comprobar</button> <span></span>`,i.querySelector("button").onclick=()=>{let f=s.check();i.querySelector("span").textContent=f?"\u2714 \xA1Logrado!":"Todav\xEDa no\u2026"},a.appendChild(i)}),location.hash.startsWith("#p="))try{u=W(location.hash.slice(3))}catch{}else{let s=localStorage.getItem("ladderbeat");if(s)try{u=JSON.parse(s)}catch{}}await G(),g(),requestAnimationFrame(U),c("play").onclick=()=>K(!v),c("bpm").oninput=s=>{u.bpm=Number(s.target.value),c("bpmval").textContent=u.bpm+" BPM"},c("progname").onchange=s=>{u.name=s.target.value},c("vol").oninput=s=>{E&&(E.gain.value=Number(s.target.value))};let l=c("manual");l.onpointerdown=()=>{L=!0,l.classList.add("on")},l.onpointerup=l.onpointerleave=()=>{L=!1,l.classList.remove("on")},c("toggle").onclick=()=>{A=!A,c("toggle").classList.toggle("on",A),c("toggle").textContent="I5 interruptor: "+(A?"ON":"OFF")},c("addrung").onclick=()=>{u.rungs.length<12&&(u.rungs.push(m(18,[[o(1,0)]])),p={r:u.rungs.length-1,b:0,e:0},g())},c("save").onclick=()=>{localStorage.setItem("ladderbeat",JSON.stringify(u)),M("Guardado en este navegador.")},c("share").onclick=async()=>{let s=location.origin+location.pathname+"#p="+J(u);history.replaceState(null,"",s);try{await navigator.clipboard.writeText(s),M("Enlace copiado: tu programa viaja dentro del link.")}catch{M("Enlace listo en la barra de direcciones.")}},c("export").onclick=()=>{let s=document.createElement("a");s.href=URL.createObjectURL(new Blob([JSON.stringify(u,null,2)],{type:"application/json"})),s.download=(u.name||"ladderbeat").replaceAll(" ","-")+".json",s.click()},c("importfile").onchange=async s=>{let r=s.target.files?.[0];if(r)try{O(JSON.parse(await r.text())),M("Programa importado.")}catch{M("Ese archivo no es un programa v\xE1lido.")}},c("reset").onclick=()=>{h?.reset_state(),y=[0,0,0,0,0,0],R(),M("Memorias y contadores a cero.")}}z();})();
+</script>
+</body>
+</html>
