@@ -1,0 +1,54 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TurnoClaro — relevos sin papel perdido</title><meta name="description" content="Parte de relevo digital para plantas, almacenes, kioscos y pymes con turnos. Demo local, sin registro."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#123332"><link rel="icon" href="icon.svg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#e8dfc9;color:#17302e;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#00000010 32px)}
+header{background:#123332;color:#fff7df;padding:28px 5vw 70px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+h1{font-size:clamp(3rem,10vw,7rem);line-height:.85;margin:.1em 0;font-style:italic}h1 span{color:#ffb703}.tag{font-family:Arial;letter-spacing:.18em;text-transform:uppercase}
+main{max-width:1180px;margin:-38px auto 50px;padding:0 16px}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:#fffdf4;border:2px solid #17302e;box-shadow:8px 8px 0 #17302e;padding:22px;border-radius:4px}.stamp{display:inline-block;border:3px double #b33a2b;color:#b33a2b;padding:4px 10px;transform:rotate(-3deg);font-family:Arial;font-weight:900;letter-spacing:.1em}
+label{font-family:Arial;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}input,select,textarea{width:100%;padding:12px;margin:5px 0 14px;border:1.5px solid #17302e;background:#fff;font:16px Arial;border-radius:3px}textarea{min-height:82px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:800 15px Arial;padding:13px 18px;border:2px solid #17302e;background:#ffb703;cursor:pointer;box-shadow:4px 4px 0 #17302e}button:active{transform:translate(3px,3px);box-shadow:1px 1px 0}.ghost{background:#fff}.modes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.modes button.on{background:#2a9d8f;color:white}
+canvas.sig{width:100%;height:130px;background:#fff;border:2px dashed #17302e;touch-action:none}.money{font-size:2rem;font-weight:bold}.ok{color:#177245}.bad{color:#b33a2b}
+.hist article{border-top:2px dotted #17302e;padding:12px 0;font-family:Arial}.pill{background:#17302e;color:#fff;padding:3px 8px;border-radius:99px;font-size:.75rem}
+#photoPreview{max-width:100%;display:none;border:2px solid #17302e}.note{font-family:Arial;line-height:1.5}.big{font-size:1.25rem;line-height:1.45}
+@media print{header,.noPrint{display:none}main{margin:0}.card{box-shadow:none}}
+</style></head><body>
+<header><div class="tag">Demo vendible · sin registro · datos en este equipo</div><h1>Turno<span>Claro</span></h1><p class="big">El relevo firmado, con incidencias, caja, faltantes y foto. Para planta, almacén, kiosco o despensa.</p></header>
+<main><div class="grid">
+<section class="card"><span class="stamp">PARTE DE RELEVO</span>
+<div class="modes noPrint"><button data-mode="planta" class="on">🏭 Planta</button><button data-mode="almacen">📦 Almacén</button><button data-mode="kiosco">🧾 Kiosco / despensa</button></div>
+<div class="row"><div><label>Negocio / sector</label><input id="biz" value="Planta — Envasado"></div><div><label>Fecha y turno</label><input id="when" type="datetime-local"></div></div>
+<div class="row"><div><label>Sale</label><input id="outName" placeholder="Nombre de quien entrega"></div><div><label>Entra</label><input id="inName" placeholder="Nombre de quien recibe"></div></div>
+<label id="stateLabel">Estado de la planta / equipo</label><textarea id="state" placeholder="Ej.: línea 2 en marcha, tolva al 60%, sin alarmas…"></textarea>
+<div class="row"><div><label>Incidencia</label><textarea id="incident" placeholder="Qué pasó, dónde y qué queda pendiente"></textarea></div><div><label>Gravedad</label><select id="severity"><option>Sin incidencia</option><option>Leve</option><option>Media</option><option>Alta — avisar ya</option></select></div></div>
+<div class="row"><div><label>Caja esperada €</label><input id="cashExpected" type="number" step="0.01" value="0"></div><div><label>Caja contada €</label><input id="cashCounted" type="number" step="0.01" value="0"></div></div>
+<p class="note">Diferencia de caja: <span class="money ok" id="cashDiff">0,00 €</span></p>
+<label>Faltantes / pedidos pendientes</label><textarea id="shortages" placeholder="Uno por línea: producto — cantidad"></textarea>
+<label>Foto del estado (queda local)</label><input id="photo" type="file" accept="image/*" capture="environment"><img id="photoPreview" alt="Foto del relevo">
+<div class="row"><div><label>Firma de quien sale</label><canvas class="sig" id="sigOut" width="600" height="220"></canvas><button class="ghost noPrint" onclick="clearSig('sigOut')">Borrar</button></div>
+<div><label>Firma de quien entra</label><canvas class="sig" id="sigIn" width="600" height="220"></canvas><button class="ghost noPrint" onclick="clearSig('sigIn')">Borrar</button></div></div>
+<p class="noPrint"><button onclick="save()">✓ Guardar relevo firmado</button> <button class="ghost" onclick="window.print()">Imprimir / PDF</button> <button class="ghost" id="installBtn" hidden>Instalar app</button></p>
+<p id="msg" class="note"></p></section>
+<aside><section class="card"><h2>Cómo se vende</h2><p class="note"><b>Demo gratis</b> en el móvil del cliente → piloto de 14 días con su equipo → instalación + cuota mensual por empresa. En producción: cuentas por empleado, copia en servidor, avisos al encargado y exportación para auditoría.</p><p class="note">Esta demo guarda todo en este navegador. Nada sale del equipo.</p></section>
+<section class="card hist" style="margin-top:18px"><h2>Historial</h2><div id="history"></div><p class="noPrint"><button class="ghost" onclick="exportJson()">Exportar JSON</button> <button class="ghost" onclick="seed()">Cargar ejemplo</button></p></section></aside>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let mode='planta',photoData='';
+const labels={planta:'Estado de la planta / equipo',almacen:'Estado del almacén / pedidos',kiosco:'Estado del local / mercadería'};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));$('stateLabel').textContent=labels[mode];$('biz').value={planta:'Planta — Envasado',almacen:'Almacén — Expedición',kiosco:'Kiosco — Turno tarde'}[mode]});
+$('when').value=new Date().toISOString().slice(0,16);
+function diff(){let d=(+$('cashCounted').value||0)-(+$('cashExpected').value||0);$('cashDiff').textContent=d.toLocaleString('es-ES',{style:'currency',currency:'EUR'});$('cashDiff').className='money '+(Math.abs(d)<.005?'ok':'bad')}
+['cashExpected','cashCounted'].forEach(id=>$(id).oninput=diff);diff();
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas'),s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.72);$('photoPreview').src=photoData;$('photoPreview').style.display='block'};img.src=URL.createObjectURL(f)};
+function setupSig(id){let c=$(id),x=c.getContext('2d'),down=false;x.lineWidth=4;x.lineCap='round';x.strokeStyle='#17302e';let pos=e=>{let r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{down=true;x.beginPath();x.moveTo(...pos(e))};c.onpointermove=e=>{if(down)x.lineTo(...pos(e)),x.stroke()};c.onpointerup=()=>down=false}
+setupSig('sigOut');setupSig('sigIn');function clearSig(id){let c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}
+const load=()=>JSON.parse(localStorage.getItem('turnoclaro')||'[]');
+function render(){let h=load();$('history').innerHTML=h.length?h.map(r=>`<article><span class="pill">${r.mode}</span> <b>${r.biz}</b><br>${new Date(r.when).toLocaleString('es-ES')}<br>${r.outName} → ${r.inName}<br>${r.incident||'Sin incidencias'} · Caja ${r.diff.toFixed(2)} €${r.photo?'<br><img src="'+r.photo+'" style="max-width:100%;margin-top:8px">':''}</article>`).join(''):'<p class="note">Todavía no hay relevos guardados.</p>'}
+function save(){if(!$('outName').value||!$('inName').value){$('msg').textContent='Faltan los nombres de quien sale y quien entra.';return}
+let r={mode,biz:$('biz').value,when:$('when').value,outName:$('outName').value,inName:$('inName').value,state:$('state').value,incident:$('incident').value,severity:$('severity').value,diff:(+$('cashCounted').value||0)-(+$('cashExpected').value||0),shortages:$('shortages').value,photo:photoData,sigOut:$('sigOut').toDataURL(),sigIn:$('sigIn').toDataURL()};
+let h=load();h.unshift(r);try{localStorage.setItem('turnoclaro',JSON.stringify(h))}catch(e){r.photo='';h[0]=r;localStorage.setItem('turnoclaro',JSON.stringify(h));$('msg').textContent='Guardado sin foto: el navegador se quedó sin espacio local.';render();return}
+$('msg').textContent='Relevo guardado y firmado en este equipo.';render()}
+function seed(){$('outName').value='Marina';$('inName').value='Diego';$('state').value='Todo en marcha. Queda preparar pedido de las 18:00.';$('incident').value='Falta film de embalar; pedido hecho.';$('severity').value='Leve';$('cashExpected').value=240;$('cashCounted').value=238.5;$('shortages').value='Film de embalar — 2 rollos\nBolsas medianas — 1 caja';diff()}
+function exportJson(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));a.download='turnoclaro-historial.json';a.click()}
+render();let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});$('installBtn').onclick=()=>deferred&&deferred.prompt();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
