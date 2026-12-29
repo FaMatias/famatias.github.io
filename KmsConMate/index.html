@@ -42,18 +42,56 @@ canvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid 
 video{width:100%;max-width:460px;border-radius:14px;margin-top:10px;display:none}
 .note{font-size:13px;color:var(--mut);line-height:1.55}
 footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-size:13px;line-height:1.6}
+body{background:radial-gradient(900px 500px at 85% -5%,rgba(116,172,223,.35),transparent 60%),radial-gradient(700px 420px at -10% 30%,rgba(246,196,83,.16),transparent 55%),linear-gradient(180deg,#0b1322,#0d1526 40%,#0a101d)}
+header .hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:26px;padding:26px 24px;margin-top:14px;background:linear-gradient(120deg,rgba(116,172,223,.22),rgba(22,33,58,.65) 55%,rgba(246,196,83,.14));box-shadow:0 24px 60px rgba(0,0,0,.45)}
+header .hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:18px;height:4px;background:repeating-linear-gradient(90deg,var(--gold) 0 34px,transparent 34px 58px);opacity:.75;transform:rotate(-1.2deg);animation:road 1.1s linear infinite}
+@keyframes road{to{background-position:58px 0}}
+.badge{display:inline-block;background:rgba(246,196,83,.16);color:var(--gold);border:1px solid rgba(246,196,83,.45);padding:5px 12px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1280px;margin:14px auto 0;padding:0 20px}
+.step{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.2s}
+.step:hover,.step.on{border-color:var(--gold);transform:translateY(-2px)}
+.step b{background:var(--gold);color:#231a02;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+.step span{font-weight:800}.step small{display:block;color:var(--mut);font-weight:500}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr;padding:0 12px}}
+.panel{border-radius:20px;box-shadow:0 14px 36px rgba(0,0,0,.32);scroll-margin-top:16px}
+.panel h2{font-size:19px}
+button{transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.grande{font-size:17px;padding:15px 22px;background:linear-gradient(90deg,var(--cel),var(--gold));width:100%}
+#tutorial{position:fixed;inset:0;background:rgba(4,8,18,.78);display:none;place-items:center;z-index:50;padding:18px}
+#tutorial .caja{background:var(--panel);border:1px solid var(--gold);border-radius:22px;max-width:440px;padding:24px;line-height:1.6;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.stop .thumbV{width:120px;border-radius:8px;margin-top:8px;display:block}
+input[type=range]{accent-color:var(--gold)}
+.progreso{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;display:none;margin-top:10px}
+.progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cel),var(--gold));transition:width .3s}
 </style>
 </head>
 <body>
 <header>
   <a class="inicio" href="https://famatias.github.io/">← Inicio</a>
+  <div class="hero"><span class="badge">Sin marca de agua · Sin registro · Todo local</span>
   <h1>KMS CON <span class="mate">MATE</span> 🧉</h1>
-  <p class="sub">El mapa animado de tu viaje, sin marca de agua y sin pagar nada: paradas, fotos, música y video listo para YouTube o Shorts. Todo se hace en tu navegador; tus fotos no suben a ningún servidor.</p>
+  <p class="sub">El mapa animado de tu viaje: portada, ruta real por carretera, fotos y videos por parada, música y voz, y video listo para YouTube o Shorts. Todo se hace en tu navegador; tus fotos no suben a ningún servidor.</p>
+  <div class="btns"><button type="button" id="comoSeUsa" class="sec">¿Cómo se usa? (10 segundos)</button>
+  <a href="#descargar-apk" style="align-self:center;font-weight:800">⬇ App para Android</a></div></div>
 </header>
+<nav class="steps" aria-label="Cómo se usa en 4 pasos">
+  <div class="step on" data-ir="paso-ruta"><b>1</b><span>La ruta<small>origen, paradas, destino</small></span></div>
+  <div class="step" data-ir="paso-ruta"><b>2</b><span>Las fotos<small>y videos por parada</small></span></div>
+  <div class="step" data-ir="paso-musica"><b>3</b><span>La música<small>y tu voz si querés</small></span></div>
+  <div class="step" data-ir="paso-exportar"><b>4</b><span>Exportar<small>video listo, sin marca</small></span></div>
+</nav>
+<div id="tutorial" role="dialog" aria-modal="true"><div class="caja">
+  <h2 style="margin-top:0">🧉 Así de fácil</h2>
+  <p><b>1.</b> Elegí origen y destino (y paradas en el medio si querés).<br>
+  <b>2.</b> A cada parada ponele foto o video y un texto.<br>
+  <b>3.</b> Sumá portada, música y, si querés, tu voz grabada.<br>
+  <b>4.</b> Tocá <b>Exportar</b>: se graba en tiempo real, se comprueba que reproduce y recién ahí se descarga.</p>
+  <button type="button" class="grande" id="tutorialOk">Entendido, a viajar</button>
+</div></div>
 <main>
   <div>
-    <section class="panel">
-      <h2>1 · Tu viaje</h2>
+    <section class="panel" id="paso-musica">
+      <h2>1 · Tu viaje, formato y portada</h2>
       <label for="titulo">Título del video</label>
       <input id="titulo" type="text" value="KMS CON MATE">
       <label for="subtitulo">Subtítulo</label>
@@ -62,7 +100,7 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
         <div><label for="formato">Formato</label>
           <select id="formato"><option value="vertical">9:16 · Shorts/TikTok</option><option value="horizontal">16:9 · YouTube</option><option value="retrato">4:5 · Instagram</option><option value="cuadrado">1:1 · Instagram</option></select></div>
         <div><label for="duracion">Duración (segundos)</label>
-          <input id="duracion" type="number" min="8" max="45" step="1" value="16"></div>
+          <input id="duracion" type="number" min="8" max="180" step="1" value="16"></div>
       </div>
       <div class="row">
         <div><label for="tema">Tema</label>
@@ -88,11 +126,14 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
       <p class="note">Como en tu video de referencia: portada → mapa animado → la misma portada de cierre.</p>
       <label for="musica">Música de fondo (opcional, un MP3 tuyo)</label>
       <input id="musica" type="file" accept="audio/*">
-      <p class="note">Ojo con YouTube: si la música tiene derechos, te puede reclamar el video. Mejor música libre o tuya.</p>
+      <p class="note">Ojo con YouTube: si la música tiene derechos, te puede reclamar el video. Mejor música libre o tuya. Entra y sale con fundido suave.</p>
+      <label for="voz">Tu voz grabada (opcional, un audio tuyo contando el viaje)</label>
+      <input id="voz" type="file" accept="audio/*">
+      <p class="note">Si ponés voz, la música baja sola mientras hablás (ducking) y vuelve a subir después.</p>
     </section>
 
-    <section class="panel">
-      <h2>2 · Origen, paradas y destino</h2>
+    <section class="panel" id="paso-ruta">
+      <h2>2 · Ruta, fotos y videos por parada</h2>
       <div class="row">
         <div><label for="origenSel">Ciudad de origen</label>
           <input id="origenSel" list="ciudades" placeholder="Elegí el origen"></div>
@@ -162,14 +203,21 @@ footer{max-width:1280px;margin:auto;padding:0 20px 34px;color:var(--mut);font-si
       <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posición del video">
       <span id="reloj">0,0 s</span>
     </div>
-    <div class="btns">
-      <button type="button" id="exportar">⬇ Exportar video sin marca de agua</button>
+    <div class="btns" id="paso-exportar">
+      <button type="button" id="exportar" class="grande">⬇ Exportar video sin marca de agua</button>
     </div>
+    <div class="progreso" id="progresoExport"><i></i></div>
     <p id="estado"></p>
     <video id="previa" controls playsinline></video>
-    <p class="note">El video se graba en tiempo real mientras se reproduce la animación, así que tarda lo mismo que dura. Sale en WebM (o MP4 si tu navegador lo soporta): YouTube y Shorts lo aceptan tal cual.</p>
+    <p class="note">El video se graba en tiempo real mientras se reproduce la animación, así que tarda lo mismo que dura. Sale en MP4 si tu navegador lo soporta y si no en WebM: YouTube y Shorts aceptan los dos. Antes de descargar compruebo que el video reproduce; si algo salió mal, te aviso y no te dejo un archivo roto. 1080p es el compatible con todos los móviles; 2K/4K solo si tu equipo lo mueve bien.</p>
   </div>
 </main>
+<section class="panel" id="descargar-apk" style="max-width:1280px;margin:0 auto 18px">
+  <h2>📱 KmsConMate para Android</h2>
+  <p class="note" style="font-size:14px">La misma app instalable: pantalla completa y cada mejora de la web llega sola sin reinstalar. <b>Versión 1.0 · Android 8.0 o superior.</b></p>
+  <div class="btns"><button type="button" id="apkBtn">⬇ Descargar KmsConMate.apk</button></div>
+  <p class="note">Al instalarla, Android te va a pedir permitir «instalar apps desconocidas» para tu navegador: es normal fuera de Play Store, aceptalo solo para esto.</p>
+</section>
 <footer>
   Hecho a mano, sin rastreadores ni registro y sin marca de agua. El mapa normal y el de relieve usan datos de OpenStreetMap (relieve: OpenTopoMap) y el satélite imágenes de Esri; por licencia va el crédito chiquito en una esquina del video, que no es marca de agua. Si preferís cero créditos, elegí el mapa esquemático propio. En auto, moto, bici o a pie la ruta se calcula por la carretera real con datos de OpenStreetMap (servicio OSRM): solo viajan las coordenadas de tus paradas, nada más. En avión o barco se dibuja el arco del viaje. Si no hay conexión, se usa una curva ilustrativa y los km salen en línea recta.
 </footer>
@@ -194,7 +242,7 @@ const TEMAS={
 const IBERIA=[[-9.3,43.7],[-8.9,43.8],[-7.9,43.8],[-6.2,43.7],[-4.4,43.8],[-1.8,43.4],[-1.7,43.2],[3.2,42.4],[3.0,41.9],[2.2,41.4],[1.2,41.1],[0.2,39.9],[-0.3,39.5],[-0.7,38.0],[-2.2,36.7],[-4.4,36.7],[-5.4,36.0],[-6.3,36.5],[-7.0,37.2],[-8.9,37.0],[-8.9,38.9],[-9.4,38.9],[-8.9,41.1],[-8.9,42.0],[-9.3,43.0]];
 let paradas=PRESETS.escapada.map(p=>({nombre:p[0],lat:p[1],lng:p[2],foto:null,img:null}));
 let portadaImg=null;
-let musicaURL=null, audioCtx=null, audioSrc=null, audioDest=null;
+let musicaURL=null, vozURL=null, audioCtx=null, audioSrc=null, audioDest=null, vozEl=null, vozSrc=null, musicaGain=null;
 const lienzo=$("lienzo"), ctx=lienzo.getContext("2d");
 let tActual=0, reproduciendo=false, ultimoTs=null, grabando=false;
 let rutaReal=null, rutaTimer=null, rutaSeq=0; // {clave,pts:[{lat,lng}],acum:[km],legs:[{dist,dur,kmDesde,kmHasta}],totalDist,totalDur}
@@ -265,8 +313,14 @@ function renderParadas(){
       <button type="button" class="mini sec" data-a="down" title="Bajar">↓</button>
       <button type="button" class="mini sec" data-a="del" title="Quitar parada">✕</button>`}</div>
       <div class="coords"><b>${rolDe(i)}</b> · ${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}${i?` · ${fmtKm(distTramo(i-1))} km desde el punto anterior`:""}</div>
-      <label>Foto de este punto (opcional)</label><input type="file" accept="image/*">${p.img?`<img class="thumb" alt="Foto de ${p.nombre}"><button type="button" class="mini sec" data-a="sinfoto">Quitar foto</button>`:""}`;
+      <label>Foto o video de este punto (opcional)</label><input type="file" accept="image/*,video/*">${p.img?`<img class="thumb" alt="Foto de ${p.nombre}"><button type="button" class="mini sec" data-a="sinfoto">Quitar foto</button>`:""}${p.vid?`<video class="thumbV" muted loop playsinline></video><button type="button" class="mini sec" data-a="sinvideo">Quitar video</button>`:""}
+      <label>Texto de esta escena (opcional)</label><input type="text" class="textoEscena" value="${(p.texto||"").replace(/"/g,"&quot;")}" placeholder="Ej: Llegamos al atardecer">
+      <label>Tiempo en pantalla de esta parada: <b>${p.peso||1}×</b></label><input type="range" class="pesoEscena" min="0.5" max="3" step="0.5" value="${p.peso||1}">`;
     if(p.img)d.querySelector(".thumb").src=p.img.src;
+    if(p.vid){const tv=d.querySelector(".thumbV");tv.src=p.vid.src;tv.play().catch(()=>{});}
+    d.querySelector(".textoEscena").addEventListener("input",e=>{p.texto=e.target.value;dibujar(tActual);autosave();});
+    d.querySelector(".pesoEscena").addEventListener("input",e=>{p.peso=+e.target.value;dibujar(tActual);autosave();});
+    d.querySelector(".pesoEscena").addEventListener("change",()=>renderParadas());
     const nombreInput=d.querySelector("input[type=text]");
     nombreInput.addEventListener("input",e=>{p.nombre=e.target.value;dibujar(tActual);});
     nombreInput.addEventListener("change",e=>{
@@ -278,12 +332,19 @@ function renderParadas(){
     });
     d.querySelector("input[type=file]").addEventListener("change",e=>{
       const f=e.target.files[0];if(!f)return;
-      const img=new Image();img.onload=()=>{p.img=img;renderParadas();dibujar(tActual);estado(`Foto puesta en <b>${p.nombre}</b>.`);};
+      guardarMedia("parada-"+i,f);
+      if(f.type.startsWith("video/")){
+        const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";
+        v.onloadeddata=()=>{p.vid=v;p.img=null;renderParadas();dibujar(tActual);estado(`Video puesto en <b>${p.nombre}</b>: se reproduce en su escena.`);};
+        v.src=URL.createObjectURL(f);return;
+      }
+      const img=new Image();img.onload=()=>{p.img=img;p.vid=null;renderParadas();dibujar(tActual);estado(`Foto puesta en <b>${p.nombre}</b>.`);};
       img.src=URL.createObjectURL(f);
     });
     d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
       const a=b.dataset.a;
-      if(a==="sinfoto"){p.img=null;renderParadas();dibujar(tActual);return;}
+      if(a==="sinfoto"){p.img=null;borrarMedia("parada-"+i);renderParadas();dibujar(tActual);return;}
+      if(a==="sinvideo"){p.vid=null;borrarMedia("parada-"+i);renderParadas();dibujar(tActual);return;}
       if(a==="del")paradas.splice(i,1);
       if(a==="up"&&i>1)[paradas[i-1],paradas[i]]=[paradas[i],paradas[i-1]];
       if(a==="down"&&i<paradas.length-2)[paradas[i+1],paradas[i]]=[paradas[i],paradas[i+1]];
@@ -349,27 +410,34 @@ $("gpx").addEventListener("change",async e=>{
 $("portada").addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;
   const img=new Image();img.onload=()=>{portadaImg=img;tActual=0;dibujar(0);estado(`Portada puesta: sale al principio y al final del video.`);};
-  img.src=URL.createObjectURL(f);
+  guardarMedia("portada",f);img.src=URL.createObjectURL(f);
 });
 $("musica").addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;
   if(musicaURL)URL.revokeObjectURL(musicaURL);
-  musicaURL=URL.createObjectURL(f);estado(`Música puesta: <b>${f.name}</b>. Suena al ver y al exportar.`);
+  musicaURL=URL.createObjectURL(f);guardarMedia("musica",f);
+  estado(`Música puesta: <b>${f.name}</b>. Suena al ver y al exportar, con fundidos.`);
+});
+$("voz").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(vozURL)URL.revokeObjectURL(vozURL);
+  vozURL=URL.createObjectURL(f);guardarMedia("voz",f);
+  estado(`Voz puesta: <b>${f.name}</b>. La música baja sola mientras hablás.`);
 });
 
 // ---------- línea de tiempo ----------
 function fases(){
-  const total=Math.max(8,Math.min(45,+$("duracion").value||16));
+  const total=Math.max(8,Math.min(180,+$("duracion").value||16));
   const crudas=[{tipo:"intro",w:1.7}];
   paradas.forEach((p,i)=>{
-    crudas.push({tipo:"parada",i,w:p.img?2.0:1.3});
+    crudas.push({tipo:"parada",i,w:(p.img||p.vid?2.0:1.3)*(p.peso||1)});
     if(i<paradas.length-1)crudas.push({tipo:"viaje",i,w:Math.max(1.6,Math.sqrt(distTramo(i))/4)});
   });
   crudas.push({tipo:"outro",w:2.0});
   const suma=crudas.reduce((s,f)=>s+f.w,0);let acc=0;
   return crudas.map(f=>{const dur=f.w/suma*total;const r={...f,inicio:acc,dur};acc+=dur;return r;});
 }
-function duracionTotal(){return Math.max(8,Math.min(45,+$("duracion").value||16));}
+function duracionTotal(){return Math.max(8,Math.min(180,+$("duracion").value||16));}
 const suave=x=>x<0?0:x>1?1:x*x*(3-2*x);
 
 // ---------- dibujo ----------
@@ -590,9 +658,12 @@ function dibujar(t){
   ctx.fillStyle=tema.txt;ctx.font="800 20px system-ui";ctx.textAlign="center";
   ctx.fillText("N",W-52,44);
   ctx.beginPath();ctx.moveTo(W-52,54);ctx.lineTo(W-60,72);ctx.lineTo(W-44,72);ctx.closePath();ctx.fillStyle=tema.pin;ctx.fill();
-  // foto de la parada
-  if(fase.tipo==="parada"&&paradas[fase.i].img){
-    const img=paradas[fase.i].img,entra=suave(Math.min(1,ft*3)),sale=suave(Math.min(1,(1-ft)*4));
+  // foto o video de la parada
+  if(fase.tipo==="parada"&&(paradas[fase.i].img||paradas[fase.i].vid)){
+    const media=paradas[fase.i].vid||paradas[fase.i].img;
+    const mw=media.videoWidth||media.width,mh=media.videoHeight||media.height;
+    if(paradas[fase.i].vid&&reproduciendo&&media.paused)media.play().catch(()=>{});
+    const entra=suave(Math.min(1,ft*3)),sale=suave(Math.min(1,(1-ft)*4));
     const a=Math.min(entra,sale),cw=Math.min(W*0.72,480),ch=cw*0.66;
     const x=(W-cw)/2,y=H*0.07+(1-a)*40;
     ctx.save();ctx.globalAlpha=a;
@@ -600,12 +671,23 @@ function dibujar(t){
     ctx.fillStyle=tema.card;ctx.beginPath();ctx.roundRect(x-10,y-10,cw+20,ch+74,22);ctx.fill();
     ctx.shadowBlur=0;
     ctx.save();ctx.beginPath();ctx.roundRect(x,y,cw,ch,14);ctx.clip();
-    const esc=Math.max(cw/img.width,ch/img.height);
-    ctx.drawImage(img,x+(cw-img.width*esc)/2,y+(ch-img.height*esc)/2,img.width*esc,img.height*esc);
+    // fondo borroso + imagen completa: vertical u horizontal, nunca se corta feo
+    ctx.filter="blur(24px) brightness(.75)";
+    const eb=Math.max(cw/mw,ch/mh)*1.15;
+    ctx.drawImage(media,x+(cw-mw*eb)/2,y+(ch-mh*eb)/2,mw*eb,mh*eb);
+    ctx.filter="none";
+    const esc=Math.min(cw/mw,ch/mh);
+    ctx.drawImage(media,x+(cw-mw*esc)/2,y+(ch-mh*esc)/2,mw*esc,mh*esc);
     ctx.restore();
     ctx.fillStyle=tema.cardTx;ctx.font="800 30px system-ui";ctx.textAlign="center";
     ctx.fillText(paradas[fase.i].nombre,W/2,y+ch+42);
+    if(paradas[fase.i].texto){ctx.font="600 22px system-ui";ctx.fillStyle=tema.ruta2;
+      ctx.fillText(paradas[fase.i].texto,W/2,y+ch+70);}
     ctx.restore();
+  }else if(fase.tipo==="parada"&&paradas[fase.i].texto){
+    ctx.font="700 26px system-ui";const at=ctx.measureText(paradas[fase.i].texto).width+40;
+    ctx.fillStyle=tema.pill;ctx.beginPath();ctx.roundRect((W-at)/2,H*0.12,at,48,24);ctx.fill();
+    ctx.fillStyle=tema.txt;ctx.textAlign="center";ctx.fillText(paradas[fase.i].texto,W/2,H*0.12+33);
   }
   // intro / outro
   if(fase.tipo==="intro"||fase.tipo==="outro"){
@@ -636,22 +718,41 @@ function dibujar(t){
 // ---------- reproducción y export ----------
 let audioEl=null;
 function prepararAudio(stream){
-  if(!musicaURL)return null;
-  if(!audioEl){audioEl=new Audio();audioEl.loop=true;}
-  audioEl.src=musicaURL;
-  if(stream){
-    try{
-      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-      if(!audioSrc){audioSrc=audioCtx.createMediaElementSource(audioEl);audioSrc.connect(audioCtx.destination);}
-      audioDest=audioCtx.createMediaStreamDestination();audioSrc.connect(audioDest);
-      audioDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
-      audioCtx.resume();
-    }catch(e){/* sin audio en el export, el video sale igual */}
-  }
-  audioEl.currentTime=0;audioEl.play().catch(()=>{});
+  if(!musicaURL&&!vozURL)return null;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(musicaURL){
+      if(!audioEl){audioEl=new Audio();audioEl.loop=true;}
+      if(audioEl.src!==musicaURL)audioEl.src=musicaURL;
+      if(!audioSrc){audioSrc=audioCtx.createMediaElementSource(audioEl);
+        musicaGain=audioCtx.createGain();audioSrc.connect(musicaGain);musicaGain.connect(audioCtx.destination);}
+    }
+    if(vozURL){
+      if(!vozEl){vozEl=new Audio();}
+      if(vozEl.src!==vozURL)vozEl.src=vozURL;
+      if(!vozSrc){vozSrc=audioCtx.createMediaElementSource(vozEl);vozSrc.connect(audioCtx.destination);}
+    }
+    if(stream){audioDest=audioCtx.createMediaStreamDestination();
+      if(musicaGain)musicaGain.connect(audioDest);
+      if(vozSrc)vozSrc.connect(audioDest);
+      audioDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));}
+    audioCtx.resume();
+    const t0=audioCtx.currentTime,total=duracionTotal();
+    if(musicaGain){ // fundido de entrada/salida + ducking si hay voz
+      const base=vozURL?0.32:0.9;
+      musicaGain.gain.cancelScheduledValues(t0);
+      musicaGain.gain.setValueAtTime(0.0001,t0);
+      musicaGain.gain.exponentialRampToValueAtTime(base,t0+1.2);
+      musicaGain.gain.setValueAtTime(base,t0+Math.max(1.3,total-1.6));
+      musicaGain.gain.exponentialRampToValueAtTime(0.0001,t0+total);
+    }
+  }catch(e){/* sin audio, el video sale igual */}
+  if(audioEl&&musicaURL){audioEl.currentTime=0;audioEl.play().catch(()=>{});}
+  if(vozEl&&vozURL){vozEl.currentTime=0;vozEl.play().catch(()=>{});}
   return audioEl;
 }
-function pararAudio(){if(audioEl)audioEl.pause();}
+function pararAudio(){if(audioEl)audioEl.pause();if(vozEl)vozEl.pause();
+  paradas.forEach(p=>{if(p.vid)p.vid.pause();});}
 function paso(ts){
   if(!reproduciendo)return;
   if(ultimoTs===null)ultimoTs=ts;
@@ -666,36 +767,84 @@ $("play").addEventListener("click",()=>{
   reproduciendo=true;$("play").textContent="⏸ Pausar";prepararAudio(null);requestAnimationFrame(paso);
 });
 $("scrub").addEventListener("input",e=>{detener();tActual=e.target.value/1000*duracionTotal();dibujar(tActual);});
+function mimeVideo(){
+  const mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1","video/mp4",
+    "video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
+  return mimes.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||"";
+}
+function descargarBlob(blob,nombre){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);return url;
+}
+async function verificarVideo(blob){
+  // Prueba real: que cargue, tenga imagen y se pueda avanzar. Si no, no se descarga roto.
+  return new Promise(res=>{
+    const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
+    const url=URL.createObjectURL(blob);let listo=false;
+    const fin=ok=>{if(listo)return;listo=true;URL.revokeObjectURL(url);res(ok);};
+    v.onerror=()=>fin(false);
+    v.onloadedmetadata=()=>{
+      if(!v.videoWidth||!v.videoHeight||!(v.duration>0.5))return fin(false);
+      v.onseeked=()=>fin(true);
+      try{v.currentTime=Math.min(1,v.duration/2);}catch(_){fin(true);}
+      setTimeout(()=>fin(true),2500);
+    };
+    setTimeout(()=>fin(false),8000);
+    v.src=url;
+  });
+}
 $("exportar").addEventListener("click",async()=>{
   if(grabando)return;
+  if(!window.MediaRecorder||!lienzo.captureStream){
+    estado(`<span class="mal">Este navegador no puede grabar video.</span> Abrí la app en Chrome o en la app Android y exportá desde ahí.`);return;}
   grabando=true;$("exportar").disabled=true;aplicarFormato();
+  estado(`Preparando mapa y ruta real…`);
   await buscarRutaReal();await precargarMapa();
-  if(!window.MediaRecorder||!lienzo.captureStream){grabando=false;$("exportar").disabled=false;estado(`<span class="mal">Este navegador no puede grabar video.</span> Probá con Chrome.`);return;}
-  const mimes=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
-  const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
-  const stream=lienzo.captureStream(+$("fps").value||30);
+  const mime=mimeVideo();
+  const fps=Math.min(60,+$("fps").value||30);
+  const stream=lienzo.captureStream(fps);
   prepararAudio(stream);
-  const bitrate={1080:12000000,1440:24000000,2160:45000000}[$("calidad").value]||12000000;
-  const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate});
-  const trozos=[];rec.ondataavailable=e=>e.data.size&&trozos.push(e.data);
-  rec.onstop=()=>{
+  const bitrate={1080:10000000,1440:20000000,2160:38000000}[$("calidad").value]||10000000;
+  let rec;
+  try{rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate,audioBitsPerSecond:160000});}
+  catch(e){try{rec=new MediaRecorder(stream);}catch(e2){
     grabando=false;$("exportar").disabled=false;pararAudio();
-    const ext=mime.includes("mp4")?"mp4":"webm";
-    const blob=new Blob(trozos,{type:mime||"video/webm"});
+    estado(`<span class="mal">El navegador rechazó grabar en este formato.</span> Bajá a 1080p y probá de nuevo.`);return;}}
+  const trozos=[];rec.ondataavailable=e=>e.data.size&&trozos.push(e.data);
+  rec.onerror=()=>{grabando=false;$("exportar").disabled=false;pararAudio();
+    estado(`<span class="mal">La grabación falló a mitad de camino.</span> Probá en 1080p y sin cambiar de pestaña.`);};
+  rec.onstop=async()=>{
+    grabando=false;$("exportar").disabled=false;pararAudio();
+    $("progresoExport").style.display="none";
+    const ext=(rec.mimeType||mime).includes("mp4")?"mp4":"webm";
+    const blob=new Blob(trozos,{type:rec.mimeType||mime||"video/webm"});
+    if(!blob.size){estado(`<span class="mal">Salió un archivo vacío.</span> No te lo descargo: probá otra vez en 1080p.`);return;}
+    estado(`Comprobando que el video reproduce…`);
+    const ok=await verificarVideo(blob);
     const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=url;a.download=`kms-con-mate.${ext}`;a.click();
     const v=$("previa");v.src=url;v.style.display="block";
-    estado(`<b>Video listo, sin marca de agua</b> (${lienzo.width}×${lienzo.height}, ${(blob.size/1048576).toFixed(1).replace(".",",")} MB, ${ext.toUpperCase()}). Subilo a YouTube, Shorts, TikTok o Instagram tal cual.`);
+    if(ok){
+      descargarBlob(blob,`kms-con-mate.${ext}`);
+      estado(`<b>Video listo y comprobado, sin marca de agua</b> (${lienzo.width}×${lienzo.height}, ${(blob.size/1048576).toFixed(1).replace(".",",")} MB, ${ext.toUpperCase()}). Subilo a YouTube, Shorts, TikTok o Instagram tal cual.`);
+    }else{
+      estado(`<span class="mal">Ojo: este navegador no pudo reproducir el resultado para comprobarlo.</span> Queda en la vista previa de abajo; si ahí se ve bien, <a href="${url}" download="kms-con-mate.${ext}">descargalo igual</a>. Si se ve negro, exportá en 1080p.`);
+    }
   };
   estado(`Grabando en ${lienzo.width}×${lienzo.height} en tiempo real… no cambies de pestaña.`);
+  $("progresoExport").style.display="block";
   tActual=0;reproduciendo=true;ultimoTs=null;rec.start(250);requestAnimationFrame(paso);
-  const vigila=setInterval(()=>{if(!reproduciendo){clearInterval(vigila);if(rec.state!=="inactive")rec.stop();}},200);
+  const vigila=setInterval(()=>{
+    $("progresoExport").firstElementChild.style.width=Math.min(100,tActual/duracionTotal()*100)+"%";
+    if(!reproduciendo){clearInterval(vigila);if(rec.state!=="inactive")rec.stop();}
+  },200);
 });
 
 // ---------- formato y proyecto ----------
 function aplicarFormato(){
   const f=$("formato").value,q=+$("calidad").value||1080;
-  const dims={vertical:[q,Math.round(q*16/9)],horizontal:[Math.round(q*16/9),q],retrato:[q,Math.round(q*5/4)],cuadrado:[q,q]}[f];
+  const par=n=>Math.round(n/2)*2; // H.264 exige lados pares: impar = video negro en algunos móviles
+  const dims={vertical:[par(q),par(q*16/9)],horizontal:[par(q*16/9),par(q)],retrato:[par(q),par(q*5/4)],cuadrado:[par(q),par(q)]}[f];
   lienzo.width=dims[0];lienzo.height=dims[1];
   $("stage").className="stage"+(f==="vertical"||f==="retrato"?" vertical":"");
   dibujar(tActual);
@@ -706,12 +855,12 @@ $("camara").addEventListener("change",()=>dibujar(tActual));
 $("formato").addEventListener("change",aplicarFormato);
 $("calidad").addEventListener("change",()=>{aplicarFormato();estado(`Calidad: <b>${lienzo.width}×${lienzo.height}</b>.`);});
 $("mapa").addEventListener("change",()=>{dibujar(tActual);estado(`Mapa: <b>${$("mapa").selectedOptions[0].textContent}</b>.`);});
-function proyecto(){return{titulo:$("titulo").value,subtitulo:$("subtitulo").value,formato:$("formato").value,calidad:$("calidad").value,mapa:$("mapa").value,camara:$("camara").value,fps:$("fps").value,duracion:$("duracion").value,tema:$("tema").value,vehiculo:$("vehiculo").value,paradas:paradas.map(p=>({nombre:p.nombre,lat:p.lat,lng:p.lng}))};}
+function proyecto(){return{titulo:$("titulo").value,subtitulo:$("subtitulo").value,formato:$("formato").value,calidad:$("calidad").value,mapa:$("mapa").value,camara:$("camara").value,fps:$("fps").value,duracion:$("duracion").value,tema:$("tema").value,vehiculo:$("vehiculo").value,paradas:paradas.map(p=>({nombre:p.nombre,lat:p.lat,lng:p.lng,texto:p.texto||"",peso:p.peso||1}))};}
 function cargarProyecto(p){
   $("titulo").value=p.titulo||"KMS CON MATE";$("subtitulo").value=p.subtitulo||"";
   $("formato").value=p.formato||"vertical";$("calidad").value=p.calidad||"1080";$("mapa").value=p.mapa||"normal";$("duracion").value=p.duracion||16;
   $("camara").value=p.camara||"seguir";$("fps").value=p.fps||"30";$("tema").value=p.tema||"celeste";$("vehiculo").value=p.vehiculo||"🚗";
-  paradas=(p.paradas||[]).map(x=>{const c=buscarCiudad(x.nombre);const lejos=c&&(Math.abs(c[1]-x.lat)>0.25||Math.abs(c[2]-x.lng)>0.25);return{nombre:x.nombre,lat:lejos?c[1]:x.lat,lng:lejos?c[2]:x.lng,foto:null,img:null};});
+  paradas=(p.paradas||[]).map(x=>{const c=buscarCiudad(x.nombre);const lejos=c&&(Math.abs(c[1]-x.lat)>0.25||Math.abs(c[2]-x.lng)>0.25);return{nombre:x.nombre,lat:lejos?c[1]:x.lat,lng:lejos?c[2]:x.lng,foto:null,img:null,vid:null,texto:x.texto||"",peso:x.peso||1};});
   if(paradas.length<2)paradas=PRESETS.escapada.map(x=>({nombre:x[0],lat:x[1],lng:x[2],foto:null,img:null}));
   renderParadas();aplicarFormato();tActual=0;dibujar(0);
 }
@@ -732,7 +881,8 @@ let videoURL=null,videoMeta=null,videoCrop={x:0,y:0,w:1,h:1};
 const vIn=document.createElement("video");vIn.muted=true;vIn.playsInline=true;vIn.preload="auto";
 function dimsSalida(formato,q,meta){
   if(formato==="auto"){const r=meta.w/meta.h;formato=r>1.2?"horizontal":r<0.8?"vertical":r<0.95?"retrato":"cuadrado";}
-  return {horizontal:[Math.round(q*16/9),q],vertical:[q,Math.round(q*16/9)],retrato:[q,Math.round(q*5/4)],cuadrado:[q,q]}[formato];
+  const par=n=>Math.round(n/2)*2;
+  return {horizontal:[par(q*16/9),par(q)],vertical:[par(q),par(q*16/9)],retrato:[par(q),par(q*5/4)],cuadrado:[par(q),par(q)]}[formato];
 }
 async function detectarBarras(){
   videoCrop={x:0,y:0,w:1,h:1};
@@ -801,8 +951,7 @@ $("corregirVideo").addEventListener("click",async()=>{
       await ac.resume();
     }catch(err){/* si el audio falla, el video sale igual */}
   }
-  const mimes=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
-  const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||"";
+  const mime=mimeVideo();
   const bitrate={1080:14000000,1440:26000000,2160:50000000}[q]||14000000;
   const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate});
   const trozos=[];rec.ondataavailable=e=>e.data.size&&trozos.push(e.data);
@@ -818,21 +967,79 @@ $("corregirVideo").addEventListener("click",async()=>{
     x.filter="none";
     if(!v.ended&&v.currentTime<hasta)raf=requestAnimationFrame(dibujarFrame);
   };
-  rec.onstop=()=>{
+  rec.onstop=async()=>{
     cancelAnimationFrame(raf);btn.disabled=false;
-    const ext=mime.includes("mp4")?"mp4":"webm";
-    const blob=new Blob(trozos,{type:mime||"video/webm"});
+    const ext=(rec.mimeType||mime).includes("mp4")?"mp4":"webm";
+    const blob=new Blob(trozos,{type:rec.mimeType||mime||"video/webm"});
+    if(!blob.size){estado(`<span class="mal">La corrección salió vacía.</span> Probá en 1080p.`);return;}
+    const ok=await verificarVideo(blob);
     const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=url;a.download=`kms-con-mate-corregido.${ext}`;a.click();
     const pv=$("videoPrevia");pv.src=url;pv.style.display="block";
-    estado(`<b>Video corregido y descargado</b> (${W}×${H}, ${(blob.size/1048576).toFixed(1).replace(".",",")} MB, ${ext.toUpperCase()}).`);
+    if(ok){descargarBlob(blob,`kms-con-mate-corregido.${ext}`);
+      estado(`<b>Video corregido, comprobado y descargado</b> (${W}×${H}, ${(blob.size/1048576).toFixed(1).replace(".",",")} MB, ${ext.toUpperCase()}).`);}
+    else estado(`<span class="mal">No pude comprobar la reproducción acá.</span> Miralo en la vista previa y si se ve bien, <a href="${url}" download="kms-con-mate-corregido.${ext}">descargalo igual</a>.`);
   };
   estado(`Corrigiendo en ${W}×${H} en tiempo real… tarda lo que dura el video.`);
   rec.start(250);dibujarFrame();
   await v.play().catch(()=>{});
   const vigila=setInterval(()=>{if(v.ended||v.currentTime>=hasta){clearInterval(vigila);v.pause();if(rec.state!=="inactive")rec.stop();}},200);
 });
+// ---------- guardado local: proyecto + medios en IndexedDB ----------
+let idb=null;
+function abrirIDB(){return new Promise(res=>{
+  try{const r=indexedDB.open("kmsconmate",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("media");
+    r.onsuccess=()=>{idb=r.result;res(idb);};r.onerror=()=>res(null);
+  }catch(_){res(null);}});}
+async function guardarMedia(clave,blob){const db=idb||await abrirIDB();if(!db)return;
+  try{db.transaction("media","readwrite").objectStore("media").put(blob,clave);}catch(_){}}
+async function borrarMedia(clave){const db=idb||await abrirIDB();if(!db)return;
+  try{db.transaction("media","readwrite").objectStore("media").delete(clave);}catch(_){}}
+async function leerMedia(clave){const db=idb||await abrirIDB();if(!db)return null;
+  return new Promise(res=>{try{const q=db.transaction("media").objectStore("media").get(clave);
+    q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(_){res(null);}});}
+let autosaveTimer=null;
+function autosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{
+  try{localStorage.setItem("kmsconmate",JSON.stringify(proyecto()));}catch(_){}},600);}
+["titulo","subtitulo","formato","calidad","mapa","camara","fps","duracion","tema","vehiculo"]
+  .forEach(id=>$(id).addEventListener("change",autosave));
+async function restaurarMedia(){
+  const portada=await leerMedia("portada");
+  if(portada){const img=new Image();img.onload=()=>{portadaImg=img;dibujar(tActual);};img.src=URL.createObjectURL(portada);}
+  const mus=await leerMedia("musica");if(mus)musicaURL=URL.createObjectURL(mus);
+  const vz=await leerMedia("voz");if(vz)vozURL=URL.createObjectURL(vz);
+  for(let i=0;i<paradas.length;i++){
+    const m=await leerMedia("parada-"+i);if(!m)continue;
+    if(m.type&&m.type.startsWith("video/")){
+      const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;
+      v.onloadeddata=()=>{paradas[i].vid=v;renderParadas();dibujar(tActual);};
+      v.src=URL.createObjectURL(m);
+    }else{const img=new Image();img.onload=()=>{paradas[i].img=img;renderParadas();dibujar(tActual);};
+      img.src=URL.createObjectURL(m);}
+  }
+}
+// ---------- tutorial, pasos y APK ----------
+function mostrarTutorial(){$("tutorial").style.display="grid";}
+$("comoSeUsa").addEventListener("click",mostrarTutorial);
+$("tutorialOk").addEventListener("click",()=>{$("tutorial").style.display="none";
+  try{localStorage.setItem("kmsconmate-tutorial","1");}catch(_){}});
+document.querySelectorAll(".step").forEach(st=>st.addEventListener("click",()=>{
+  document.querySelectorAll(".step").forEach(x=>x.classList.remove("on"));st.classList.add("on");
+  const el=$(st.dataset.ir);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}));
+$("apkBtn").addEventListener("click",async()=>{
+  const btn=$("apkBtn");btn.disabled=true;btn.textContent="Preparando descarga…";
+  try{
+    const t=await (await fetch("KmsConMate.apk.b64")).text();
+    const bin=atob(t.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    descargarBlob(new Blob([bytes],{type:"application/vnd.android.package-archive"}),"KmsConMate.apk");
+    btn.textContent="⬇ Descargar KmsConMate.apk";
+  }catch(e){btn.textContent="No se pudo: probá de nuevo";}
+  btn.disabled=false;
+});
 try{const g=localStorage.getItem("kmsconmate");if(g)cargarProyecto(JSON.parse(g));}catch(_){}
+restaurarMedia();
+try{if(!localStorage.getItem("kmsconmate-tutorial"))mostrarTutorial();}catch(_){}
 renderParadas();aplicarFormato();dibujar(0);
 estado(`Ejemplo cargado: <b>${paradas.map(p=>p.nombre).join(" → ")}</b>, ${fmtKm(distTotal())} km. Cambiá las paradas, poné tus fotos y exportá.`);
 </script>

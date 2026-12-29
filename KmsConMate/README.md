@@ -22,3 +22,7 @@ Hecha en un solo archivo HTML con Canvas y las APIs de video del navegador, sin 
 También podés poner una foto de portada: sale al principio y al final, con el mapa animado en el medio.
 
 Y si ya tenés un video hecho en otra app, en la sección «Corregir un MP4 automáticamente» lo subís y lo arreglo en tu navegador: detecta barras negras, mejora color y contraste, adapta el formato con fondo borroso, empareja el volumen, recorta una franja inferior si ahí va una marca y lo reexporta listo para subir. Una marca metida en el medio de la imagen no se borra sin que se note; para eso, regenerar el mapa acá sale limpio desde el principio.
+
+Ahora también tiene app para Android, en el apartado «Apps para Android» de mi página: pantalla completa y cada mejora llega sola.
+
+Y la pulí a fondo: a cada parada le podés poner foto o video, un texto y cuánto tiempo queda en pantalla; la portada sale al principio y al final; la música entra y sale con fundido y si grabás tu voz baja sola mientras hablás. El proyecto se guarda solo en tu navegador, con fotos y música incluidas, y al exportar comprueba que el video reproduce antes de descargarlo: si algo salió mal te avisa en vez de dejarte un archivo negro. 1080p es el que anda en todos los móviles.
