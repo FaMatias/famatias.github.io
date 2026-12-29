@@ -63,6 +63,17 @@ button.grande{font-size:17px;padding:15px 22px;background:linear-gradient(90deg,
 input[type=range]{accent-color:var(--gold)}
 .progreso{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;display:none;margin-top:10px}
 .progreso i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cel),var(--gold));transition:width .3s}
+
+.previewWrap{position:relative;max-width:460px;margin:auto}
+.stage:not(.vertical) .previewWrap{max-width:none}
+.cerrarPreview{position:absolute;top:10px;right:10px;z-index:5;width:52px;height:52px;border-radius:50%;background:rgba(8,18,36,.92);color:#fff;border:2px solid #fff;font-size:28px;line-height:1;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer}
+.cerrarPreview:active{transform:scale(.94)}
+#reabrirPreview{display:none;width:100%}
+.stage.cerrada #previewCaja{display:none}
+.stage.cerrada #reabrirPreview{display:block}
+#tutorial .caja{position:relative}
+#tutorialCerrar{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;background:var(--panel2);color:var(--tx);border:1px solid var(--line);font-size:24px}
+@media(max-width:900px){.stage{position:static!important;top:auto}}
 </style>
 </head>
 <body>
@@ -80,7 +91,7 @@ input[type=range]{accent-color:var(--gold)}
   <div class="step" data-ir="paso-musica"><b>3</b><span>La música<small>y tu voz si querés</small></span></div>
   <div class="step" data-ir="paso-exportar"><b>4</b><span>Exportar<small>video listo, sin marca</small></span></div>
 </nav>
-<div id="tutorial" role="dialog" aria-modal="true"><div class="caja">
+<div id="tutorial" role="dialog" aria-modal="true"><div class="caja"><button type="button" id="tutorialCerrar" aria-label="Cerrar">✕</button>
   <h2 style="margin-top:0">🧉 Así de fácil</h2>
   <p><b>1.</b> Elegí origen y destino (y paradas en el medio si querés).<br>
   <b>2.</b> A cada parada ponele foto o video y un texto.<br>
@@ -197,11 +208,18 @@ input[type=range]{accent-color:var(--gold)}
   </div>
 
   <div class="stage vertical" id="stage">
-    <canvas id="lienzo" width="720" height="1280"></canvas>
+    <button type="button" id="reabrirPreview" class="sec">🗺️ Mostrar vista previa del mapa</button>
+    <div id="previewCaja">
+    <div class="previewWrap">
+      <canvas id="lienzo" width="720" height="1280"></canvas>
+      <button type="button" id="cerrarPreview" class="cerrarPreview" aria-label="Cerrar vista previa" title="Cerrar vista previa">✕</button>
+    </div>
     <div class="transport">
       <button type="button" id="play">▶ Ver animación</button>
       <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posición del video">
       <span id="reloj">0,0 s</span>
+    </div>
+    <div class="btns"><button type="button" id="cerrarPreview2" class="sec">✕ Cerrar vista previa</button></div>
     </div>
     <div class="btns" id="paso-exportar">
       <button type="button" id="exportar" class="grande">⬇ Exportar video sin marca de agua</button>
@@ -846,7 +864,7 @@ function aplicarFormato(){
   const par=n=>Math.round(n/2)*2; // H.264 exige lados pares: impar = video negro en algunos móviles
   const dims={vertical:[par(q),par(q*16/9)],horizontal:[par(q*16/9),par(q)],retrato:[par(q),par(q*5/4)],cuadrado:[par(q),par(q)]}[f];
   lienzo.width=dims[0];lienzo.height=dims[1];
-  $("stage").className="stage"+(f==="vertical"||f==="retrato"?" vertical":"");
+  $("stage").className="stage"+(f==="vertical"||f==="retrato"?" vertical":"")+($("stage").classList.contains("cerrada")?" cerrada":"");
   dibujar(tActual);
 }
 ["titulo","subtitulo","tema","duracion"].forEach(id=>$(id).addEventListener("input",()=>dibujar(tActual)));
@@ -1018,9 +1036,20 @@ async function restaurarMedia(){
       img.src=URL.createObjectURL(m);}
   }
 }
+
+// ---------- cerrar / reabrir vista previa ----------
+function cerrarPreview(){detener();$("stage").classList.add("cerrada");document.body.style.overflow="";}
+function abrirPreview(){$("stage").classList.remove("cerrada");}
+$("cerrarPreview").addEventListener("click",cerrarPreview);
+$("cerrarPreview2").addEventListener("click",cerrarPreview);
+$("reabrirPreview").addEventListener("click",abrirPreview);
+$("stage").addEventListener("click",e=>{if(e.target===$("stage")||e.target===$("previewCaja"))cerrarPreview();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){cerrarPreview();$("tutorial").style.display="none";}});
 // ---------- tutorial, pasos y APK ----------
 function mostrarTutorial(){$("tutorial").style.display="grid";}
 $("comoSeUsa").addEventListener("click",mostrarTutorial);
+$("tutorialCerrar").addEventListener("click",()=>{$("tutorial").style.display="none";});
+$("tutorial").addEventListener("click",e=>{if(e.target===$("tutorial"))$("tutorial").style.display="none";});
 $("tutorialOk").addEventListener("click",()=>{$("tutorial").style.display="none";
   try{localStorage.setItem("kmsconmate-tutorial","1");}catch(_){}});
 document.querySelectorAll(".step").forEach(st=>st.addEventListener("click",()=>{
