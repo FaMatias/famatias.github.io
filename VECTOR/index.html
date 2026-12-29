@@ -6,86 +6,167 @@
 <title>VECTOR · Aprendé a aparcar de verdad</title>
 <meta name="description" content="Entrenador de aparcamiento con tu coche real: simulador físico cenital, guía paso a paso con voz, modo práctica con puntuación y trucos para cada maniobra. Sin registro.">
 <style>
-:root{--bg:#0b0e13;--panel:#12161f;--panel2:#171d29;--line:#263044;--ink:#e8eef7;--mut:#93a3ba;--cy:#22d3ee;--am:#fbbf24;--gr:#34d399;--rd:#f87171;--as:#232830}
+:root{--bg:#05070b;--panel:rgba(16,21,32,.82);--panel2:#141b29;--line:rgba(120,160,210,.18);--ink:#eef4ff;--mut:#9db1c9;--cy:#22d3ee;--am:#fbbf24;--gr:#34d399;--rd:#fb7185;--as:#1a1f27}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#12303c 0,transparent 60%),radial-gradient(700px 420px at -10% 10%,#2a2107 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px}
-header{padding:22px 4px 10px}
-.logo{font-size:42px;font-weight:900;letter-spacing:.14em;line-height:1}
-.logo b{color:var(--cy)}
-.logo span{color:var(--am)}
-.tag{color:var(--mut);margin-top:6px;font-size:15px}
-.tag b{color:var(--ink)}
-.hud{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.chip{flex:1;min-width:100px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
-.chip small{display:block;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.chip b{font-size:20px;font-variant-numeric:tabular-nums}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:
+ radial-gradient(1000px 560px at 85% -8%,rgba(14,116,144,.5),transparent 60%),
+ radial-gradient(820px 480px at -12% 12%,rgba(146,64,14,.35),transparent 55%),
+ radial-gradient(700px 500px at 50% 115%,rgba(8,47,73,.55),transparent 60%),var(--bg);
+ background-attachment:fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;
+ background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(148,197,255,.035) 79px 80px),
+ repeating-linear-gradient(0deg,transparent 0 79px,rgba(148,197,255,.03) 79px 80px)}
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 14px 48px}
+/* ===== HERO cinematográfico ===== */
+.hero{position:relative;margin:14px -6px 6px;padding:44px 22px 34px;border-radius:26px;overflow:hidden;
+ border:1px solid rgba(125,211,252,.28);
+ background:linear-gradient(155deg,rgba(8,47,73,.88),rgba(5,10,18,.92) 55%,rgba(42,26,4,.85));
+ box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12),0 0 60px rgba(34,211,238,.12)}
+.hero::before{content:"";position:absolute;inset:-40%;pointer-events:none;
+ background:conic-gradient(from 200deg at 70% 20%,transparent 0 40%,rgba(34,211,238,.14) 50%,transparent 62%),
+ conic-gradient(from 20deg at 15% 90%,transparent 0 45%,rgba(251,191,36,.12) 55%,transparent 66%);
+ animation:sweep 9s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-3deg) translateY(-2%)}to{transform:rotate(3deg) translateY(2%)}}
+.hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:26px;height:3px;pointer-events:none;opacity:.75;
+ background:repeating-linear-gradient(90deg,var(--am) 0 46px,transparent 46px 92px);
+ filter:drop-shadow(0 0 8px rgba(251,191,36,.8));animation:road 1.15s linear infinite}
+@keyframes road{to{transform:translateX(92px)}}
+.badge{display:inline-flex;gap:8px;align-items:center;position:relative;z-index:2;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#a5f3fc;
+ border:1px solid rgba(34,211,238,.45);border-radius:99px;padding:7px 13px;background:rgba(8,47,73,.55);backdrop-filter:blur(6px)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 12px var(--gr);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.logo{position:relative;z-index:2;font-size:clamp(56px,15vw,104px);font-weight:950;letter-spacing:.1em;line-height:.98;margin:16px 0 2px;
+ background:linear-gradient(100deg,#fff 5%,#a5f3fc 38%,var(--cy) 58%,var(--am) 92%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 26px rgba(34,211,238,.35))}
+.tag{position:relative;z-index:2;font-size:clamp(24px,6vw,38px);font-weight:850;letter-spacing:.01em;margin:2px 0 0}
+.heroStats{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hstat{flex:1;min-width:104px;border:1px solid rgba(148,197,255,.22);border-radius:16px;padding:12px 14px;
+ background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));backdrop-filter:blur(8px)}
+.hstat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.hstat small{color:var(--mut);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.cta{position:relative;z-index:2;display:inline-flex;margin-top:22px;min-height:54px;align-items:center;gap:10px;padding:0 24px;border-radius:99px;
+ font-weight:900;font-size:17px;color:#081018;text-decoration:none;
+ background:linear-gradient(120deg,var(--am),#f59e0b 55%,var(--cy));background-size:180% 100%;
+ box-shadow:0 14px 34px rgba(245,158,11,.35);transition:background-position .5s,transform .2s}
+.cta:active{transform:scale(.97)}.cta:hover{background-position:90% 0}
+/* ===== HUD chips ===== */
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.chip{flex:1;min-width:102px;border-radius:16px;padding:10px 12px;text-align:center;position:relative;overflow:hidden;
+ background:linear-gradient(165deg,rgba(30,41,59,.92),rgba(10,15,24,.92));
+ border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)}
+.chip::before{content:"";position:absolute;top:0;left:14%;right:14%;height:2px;background:linear-gradient(90deg,transparent,var(--cy),transparent);opacity:.7}
+.chip small{display:block;color:var(--mut);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.chip b{font-size:23px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(34,211,238,.35)}
 .chip.ok b{color:var(--gr)} .chip.warn b{color:var(--am)} .chip.bad b{color:var(--rd)}
-.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--as);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+/* ===== Escenario / canvas ===== */
+.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--as);
+ border:1px solid rgba(125,211,252,.3);
+ box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.6),0 0 55px rgba(34,211,238,.14)}
+.stage::before,.stage::after{content:"";position:absolute;width:34px;height:34px;z-index:3;pointer-events:none}
+.stage::before{top:8px;left:8px;border-top:3px solid var(--cy);border-left:3px solid var(--cy);border-radius:8px 0 0 0;filter:drop-shadow(0 0 6px var(--cy))}
+.stage::after{bottom:8px;right:8px;border-bottom:3px solid var(--am);border-right:3px solid var(--am);border-radius:0 0 8px 0;filter:drop-shadow(0 0 6px var(--am))}
 canvas{width:100%;display:block;touch-action:none}
-.verdict{position:absolute;left:10px;top:10px;background:rgba(10,14,20,.85);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;backdrop-filter:blur(4px)}
+.scan{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:overlay;opacity:.35;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
+.verdict{position:absolute;left:12px;top:12px;z-index:4;background:rgba(5,10,18,.82);border:1px solid var(--line);
+ border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.5)}
 .verdict.ok{color:var(--gr)} .verdict.warn{color:var(--am)} .verdict.bad{color:var(--rd)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-.panel h2{margin:0 0 10px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--cy)}
+.speedo{position:absolute;right:12px;top:12px;z-index:4;text-align:right;background:rgba(5,10,18,.78);
+ border:1px solid rgba(251,191,36,.35);border-radius:14px;padding:7px 12px;backdrop-filter:blur(8px)}
+.speedo b{font-size:24px;font-variant-numeric:tabular-nums;color:var(--am);text-shadow:0 0 16px rgba(251,191,36,.5)}
+.speedo small{display:block;color:var(--mut);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+/* ===== Paneles premium ===== */
+.panel{position:relative;margin-top:16px;padding:20px 18px;border-radius:22px;
+ background:linear-gradient(165deg,rgba(23,32,48,.9),rgba(9,13,21,.92));
+ border:1px solid var(--line);backdrop-filter:blur(10px);
+ box-shadow:0 24px 55px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.panel::before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(34,211,238,.65),rgba(251,191,36,.65),transparent)}
+.panel h2{margin:0 0 14px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:#a5f3fc;display:flex;align-items:center;gap:10px}
+.panel h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(34,211,238,.4),transparent)}
 button,select,input{font:inherit}
-button,select{min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--ink);padding:8px 12px;cursor:pointer}
-button:active{transform:scale(.98)}
-button.p{background:linear-gradient(135deg,#0e7490,#155e75);border-color:#22d3ee66;font-weight:800}
-button.amber{background:linear-gradient(135deg,#92400e,#78350f);border-color:#fbbf2466;font-weight:800}
-button.on{outline:2px solid var(--cy)}
-.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+button,select{min-height:50px;border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:9px 13px;cursor:pointer;
+ background:linear-gradient(165deg,#1b2638,#101826);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+ transition:transform .15s,box-shadow .25s,border-color .25s}
+button:hover{border-color:rgba(34,211,238,.55);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 18px rgba(34,211,238,.18)}
+button:active{transform:scale(.965)}
+button.p{background:linear-gradient(130deg,#0891b2,#0e7490 55%,#155e75);border-color:rgba(34,211,238,.7);font-weight:900;
+ box-shadow:0 12px 30px rgba(8,145,178,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+button.amber{background:linear-gradient(130deg,#d97706,#92400e 60%,#78350f);border-color:rgba(251,191,36,.65);font-weight:900;
+ box-shadow:0 12px 30px rgba(217,119,6,.35),inset 0 1px 0 rgba(255,255,255,.22)}
+button.on{outline:2px solid var(--cy);outline-offset:1px}
+.row{display:flex;gap:8px;margin:9px 0}.row>*{flex:1}
 select{width:100%}
-label{display:block;font-size:14px;color:var(--mut);margin:10px 0 2px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 2px}
 label b{color:var(--ink)}
-input[type=range]{width:100%;height:38px;accent-color:var(--cy)}
-input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink)}
+input[type=range]{width:100%;height:40px;accent-color:var(--cy);cursor:pointer}
+input[type=number]{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#0d1420;color:var(--ink)}
+input:focus,select:focus{outline:2px solid rgba(34,211,238,.6);outline-offset:1px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-#say{display:flex;gap:14px;align-items:center;min-height:92px}
-#wheel{flex:none;width:76px;height:76px;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-#txt{font-weight:700;font-size:17px}
+#say{display:flex;gap:16px;align-items:center;min-height:98px}
+#wheel{flex:none;width:84px;height:84px;transition:transform .4s cubic-bezier(.2,.9,.25,1.15);
+ filter:drop-shadow(0 10px 22px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(34,211,238,.25))}
+#txt{font-weight:800;font-size:18px}
 #txt small{display:block;color:var(--mut);font-weight:500;font-size:14px;margin-top:3px}
-#ref{color:var(--am);font-size:14px;font-weight:600;margin-top:4px}
+#ref{color:var(--am);font-size:14px;font-weight:700;margin-top:5px}
 .drive{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.drive button{min-height:64px;font-size:18px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
-.score{display:none;background:linear-gradient(135deg,#052e22,#0b1f2a);border:1px solid #34d39955;border-radius:14px;padding:14px;margin-top:12px}
-.score.show{display:block}
-.score .big{font-size:34px;font-weight:900}
-details{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:8px}
-summary{font-weight:800;cursor:pointer;min-height:34px;color:var(--ink)}
-ul{margin:8px 0;padding-left:20px;color:#cbd5e1}li{margin:6px 0}
+.drive button{min-height:72px;font-size:19px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:18px}
+#fw{background:linear-gradient(150deg,#065f46,#052e22);border-color:rgba(52,211,153,.55)}
+#bk{background:linear-gradient(150deg,#7f1d2d,#3b0a14);border-color:rgba(251,113,133,.5)}
+.score{display:none;border-radius:18px;padding:18px;margin-top:14px;
+ background:linear-gradient(140deg,rgba(6,78,59,.75),rgba(8,47,73,.8));border:1px solid rgba(52,211,153,.5);
+ box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(52,211,153,.15)}
+.score.show{display:block;animation:pop .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pop{from{transform:scale(.94) translateY(8px);opacity:0}}
+.score .big{font-size:40px;font-weight:950}
+details{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:10px}
+summary{font-weight:850;cursor:pointer;min-height:36px}
+ul{margin:8px 0;padding-left:20px;color:#cbd5e1}li{margin:7px 0}
 .hist{width:100%;border-collapse:collapse;font-size:14px}
-.hist td,.hist th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.hist td,.hist th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
 .hist th{color:var(--mut);font-weight:600}
-.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;min-width:70px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--am),var(--gr))}
+.bar{height:9px;background:#1e293b;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--am),var(--gr));box-shadow:0 0 12px rgba(52,211,153,.6)}
 .note{color:var(--mut);font-size:13.5px}
-.warnbox{border:1px solid #fbbf2455;background:#2a210755;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
-footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
+.warnbox{border:1px solid rgba(251,191,36,.4);background:linear-gradient(150deg,rgba(69,39,4,.55),rgba(20,14,3,.6));
+ border-radius:18px;padding:14px 16px;font-size:14px;margin-top:16px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--panel2);font-size:13px}
-@media(max-width:480px){.logo{font-size:34px}.chip b{font-size:17px}#txt{font-size:16px}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:480px){.chip b{font-size:18px}#txt{font-size:16.5px}.hero{padding:34px 18px 30px}.panel{padding:17px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-<div class="logo">VEC<b>T</b><span>O</span>R</div>
-<div class="tag">Tu copiloto para aparcar. <b>Entrenador y simulador con tu coche real</b>: calcula la maniobra, te la guía paso a paso y te pone a practicar hasta que salga sola.</div>
+<header class="hero" id="hero">
+<div class="badge"><i></i> Simulador físico · Sin registro</div>
+<div class="logo">VECTOR</div>
+<p class="tag">Aparcá con estilo</p>
+<div class="heroStats">
+<div class="hstat"><b data-count="8">0</b><small>Escenarios</small></div>
+<div class="hstat"><b data-count="100">0</b><small>Puntos en juego</small></div>
+<div class="hstat"><b><span data-count="60">0</span> fps</b><small>Simulación</small></div>
+</div>
+<a class="cta" href="#sim">▶ Entrar al simulador</a>
 </header>
 
-<div class="hud">
+<div class="hud reveal" id="sim">
 <div class="chip" id="chipMargin"><small>Margen libre</small><b id="margin">—</b></div>
 <div class="chip"><small>Volante</small><b id="steerDeg">0°</b></div>
 <div class="chip"><small>Movimientos</small><b id="moves">0</b></div>
 <div class="chip"><small>Tiempo</small><b id="clock">0:00</b></div>
 </div>
 
-<div class="stage">
+<div class="stage reveal">
 <canvas id="c" aria-label="Vista cenital del aparcamiento"></canvas>
-<div class="verdict" id="verdict">Calculando…</div>
+<div class="verdict" id="verdict">Calculando…</div><div class="scan"></div><div class="speedo"><b id="speedo">0.0</b><small>km/h · HUD</small></div>
 </div>
 
-<div class="panel">
+<div class="panel reveal">
 <h2>🎯 Escenario</h2>
 <select id="sc" aria-label="Escenario">
 <option value="par">Paralelo · marcha atrás</option>
@@ -105,10 +186,10 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
 </div>
 </div>
 
-<div class="panel">
+<div class="panel reveal">
 <h2>🧭 Guía paso a paso</h2>
 <div id="say">
-<svg id="wheel" viewBox="0 0 60 60" fill="none" stroke="#e8eef7" stroke-width="5" aria-hidden="true"><circle cx="30" cy="30" r="25"/><path d="M6 30h48M30 30v24"/><circle cx="30" cy="7" r="3.5" fill="#fbbf24" stroke="none"/></svg>
+<svg id="wheel" viewBox="0 0 80 80" fill="none" aria-hidden="true"><defs><radialGradient id="wg" cx="38%" cy="32%"><stop offset="0%" stop-color="#334155"/><stop offset="70%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient></defs><circle cx="40" cy="40" r="34" fill="url(#wg)" stroke="#e2e8f0" stroke-width="7"/><circle cx="40" cy="40" r="27" stroke="rgba(34,211,238,.5)" stroke-width="1.5"/><path d="M8 40h64M40 40v31" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="40" r="10" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/><circle cx="40" cy="8" r="4.5" fill="#fbbf24"/></svg>
 <div><div id="txt">Calculando la maniobra…</div><div id="ref"></div></div>
 </div>
 <div class="row"><button id="prev">◀ Anterior</button><button id="go" class="p">▶ Ver paso</button><button id="next">Siguiente ▶</button></div>
@@ -117,7 +198,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
 <input type="range" id="ang" min="-180" max="180" value="0"></label>
 </div>
 
-<div class="panel">
+<div class="panel reveal">
 <h2>🕹️ Practicar: manejás vos</h2>
 <label>Volante <span class="note">(o flechas <span class="kbd">←</span><span class="kbd">→</span> y <span class="kbd">↑</span><span class="kbd">↓</span>)</span>: <b id="stv">recto</b>
 <input type="range" id="st" min="-1" max="1" step="0.05" value="0"></label>
@@ -125,11 +206,12 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
 <button id="fw">▲ Adelante</button>
 <button id="bk">▼ Marcha atrás</button>
 </div>
+<div class="row"><button id="snd">🔕 Sonido: no</button></div>
 <div class="row"><button id="rs">↺ Reiniciar práctica</button><button id="finish" class="p">✔ Ya aparqué</button></div>
 <div class="score" id="score"></div>
 </div>
 
-<div class="panel">
+<div class="panel reveal">
 <h2>🚗 Mi coche (el gemelo)</h2>
 <div class="row">
 <button data-preset="astra">Opel Astra K</button>
@@ -148,14 +230,14 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
 <p class="note">Se guarda en tu navegador. El radio de giro real y los voladizos cambian la maniobra más de lo que parece: por eso un genérico no sirve.</p>
 </div>
 
-<div class="panel">
+<div class="panel reveal">
 <h2>🏋️ Entrenamiento</h2>
 <div id="histBox"><p class="note">Todavía no practicaste. Tu maestría por maniobra va a aparecer acá.</p></div>
 <div class="row"><button id="drill" class="amber">🎯 Drill de mi debilidad</button><button id="wipe">Borrar historial</button></div>
 <details><summary>📚 Biblioteca de trucos</summary><div id="tips"></div></details>
 </div>
 
-<div class="warnbox">⚠️ <b>Honesto:</b> VECTOR es un entrenador y simulador. No ve el espacio real con la cámara ni promete realidad aumentada: la maniobra se calcula con las medidas de tu coche y el hueco que vos le decís. En la calle, estudiá el paso <b>antes</b> de moverte, usá voz y vibración, y nunca mires la pantalla mientras el coche se mueve. Espejos y cabeza girada, siempre.</div>
+<div class="warnbox reveal">⚠️ <b>Honesto:</b> VECTOR es un entrenador y simulador. No ve el espacio real con la cámara ni promete realidad aumentada: la maniobra se calcula con las medidas de tu coche y el hueco que vos le decís. En la calle, estudiá el paso <b>antes</b> de moverte, usá voz y vibración, y nunca mires la pantalla mientras el coche se mueve. Espejos y cabeza girada, siempre.</div>
 
 <footer>Hecho a mano, sin rastreadores · Fabricio Matías Toso · España</footer>
 </div>
@@ -290,46 +372,146 @@ function play(){
  anim=setInterval(()=>{d=Math.min(p.d,d+0.06);pos=move(p.a,d*p.dir,p.s/R);updateHud();draw();
   if(d>=p.d){clearInterval(anim);anim=null;if(navigator.vibrate)navigator.vibrate(60)}},30);
 }
+let shownCm=null;
 function updateHud(){
  const m=margin(pos),cm=Math.round(m*100);
- $('margin').textContent=confMode?'•••':(cm>300?'>3 m':cm+' cm');
+ if(shownCm===null)shownCm=cm;
+ const from=shownCm;shownCm=cm;
+ if(!confMode&&Math.abs(cm-from)>1){const t0=performance.now();
+  const tick=t=>{const k=Math.min(1,(t-t0)/260),v=Math.round(from+(cm-from)*k);
+   $('margin').textContent=v>300?'>3 m':v+' cm';if(k<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}
+ else $('margin').textContent=confMode?'•••':(cm>300?'>3 m':cm+' cm');
  $('chipMargin').className='chip '+(cm===0?'bad':cm<25?'bad':cm<50?'warn':'ok');
 }
-let sc=1,ox=0,oy=0;
-function draw(){
- const w=cv.clientWidth;if(!w||!view)return;
- const[x0,x1,y0,y1]=view,dpr=window.devicePixelRatio||1;
- sc=w/(x1-x0);const hh=(y1-y0)*sc;
- cv.width=w*dpr;cv.height=hh*dpr;cv.style.height=hh+'px';
- ox=-x0*sc;oy=y1*sc;g.setTransform(dpr,0,0,dpr,0,0);
- const X=x=>ox+x*sc,Y=y=>oy-y*sc;
- // asfalto con textura de líneas
- g.fillStyle='#232830';g.fillRect(0,0,w,hh);
- g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;
- for(let gx=Math.ceil(x0);gx<x1;gx++){g.beginPath();g.moveTo(X(gx),0);g.lineTo(X(gx),hh);g.stroke()}
- for(let gy=Math.ceil(y0);gy<y1;gy++){g.beginPath();g.moveTo(0,Y(gy));g.lineTo(w,Y(gy));g.stroke()}
- const poly=(o,f,s,lw)=>{g.beginPath();o.p.forEach((v,k)=>g[k?'lineTo':'moveTo'](X(v[0]),Y(v[1])));g.closePath();
-  if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||2;g.stroke()}};
- // trayectoria ideal
- if(!confMode&&idealPath.length>1){g.strokeStyle='rgba(34,211,238,.55)';g.lineWidth=3;g.setLineDash([7,6]);g.beginPath();
-  idealPath.forEach((q,k)=>g[k?'lineTo':'moveTo'](X(q.x),Y(q.y)));g.stroke();g.setLineDash([])}
- // trayectoria barrida propia
- if(trail.length>1){g.strokeStyle='rgba(251,191,36,.8)';g.lineWidth=3;g.beginPath();
-  trail.forEach((q,k)=>g[k?'lineTo':'moveTo'](X(q.x),Y(q.y)));g.stroke()}
- obs.forEach(o=>{poly(o,o.car?'#475569':'#6b6455',o.car?'#94a3b8':'#a89f8a');
-  if(o.car){const cx=o.p.reduce((a,p)=>a+p[0],0)/4,cy=o.p.reduce((a,p)=>a+p[1],0)/4;
-   g.save();g.translate(X(cx),Y(cy));g.rotate(-o.a);g.fillStyle='rgba(15,23,42,.75)';
-   g.fillRect(-0.55*sc,-0.62*sc,1.5*sc,1.24*sc);g.restore()}});
- poly(body(goal),null,'#fbbf24',2.5);
- if(steps[i]&&!practicing)poly(body(steps[i].b),null,'rgba(125,211,252,.9)',2);
- // coche propio con cabina y morro
- poly(body(pos),hit?'#dc2626':'#0284c7','#e0f2fe',2.5);
- const cx=pos.x+(car.L/2-rRear)*Math.cos(pos.t),cy=pos.y+(car.L/2-rRear)*Math.sin(pos.t);
- g.save();g.translate(X(cx),Y(cy));g.rotate(-pos.t);
- g.fillStyle='rgba(8,20,32,.85)';g.fillRect(-0.75*sc,-car.W*0.36*sc,1.7*sc,car.W*0.72*sc);
- g.fillStyle='#fbbf24';g.beginPath();g.arc((car.L/2-0.25)*sc,0,Math.max(3,0.09*sc),0,7);g.fill();
+
+let sc=1,ox=0,oy=0,camX=null,camY=null,camZ=1,parts=[],lastT=0,speedKmh=0,steerVis=0;
+const speckles=Array.from({length:260},(_,i)=>({x:(Math.sin(i*127.1)*43758.5)%1,y:(Math.sin(i*311.7)*12543.8)%1,r:.6+((i*37)%10)/7}));
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function drawCarShape(cx,cy,ang,L,W,body1,body2,steer,lights,alpha){
+ g.save();g.globalAlpha=alpha==null?1:alpha;g.translate(cx,cy);g.rotate(-ang);
+ const l=L*sc,w=W*sc;
+ if(lights){ // conos de luz
+  const grd=g.createRadialGradient(l/2,0,4,l/2+2.6*sc,0,2.9*sc);
+  grd.addColorStop(0,'rgba(254,240,138,.4)');grd.addColorStop(1,'rgba(254,240,138,0)');
+  g.fillStyle=grd;for(const sy of[-1,1]){g.beginPath();g.moveTo(l/2,sy*w*.32);
+   g.lineTo(l/2+2.7*sc,sy*w*.95);g.lineTo(l/2+2.7*sc,sy*w*.05);g.closePath();g.fill()}}
+ g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=18;g.shadowOffsetY=7;
+ const bg=g.createLinearGradient(0,-w/2,0,w/2);
+ bg.addColorStop(0,body2);bg.addColorStop(.45,body1);bg.addColorStop(1,body2);
+ rr(-l/2,-w/2,l,w,Math.min(16,w*.24));g.fillStyle=bg;g.fill();
+ g.shadowBlur=0;g.shadowOffsetY=0;
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.6;g.stroke();
+ // reflejo diagonal
+ g.save();rr(-l/2,-w/2,l,w,Math.min(16,w*.24));g.clip();
+ const rg=g.createLinearGradient(-l/2,-w/2,l/2,w/2);
+ rg.addColorStop(.32,'rgba(255,255,255,0)');rg.addColorStop(.48,'rgba(255,255,255,.22)');rg.addColorStop(.62,'rgba(255,255,255,0)');
+ g.fillStyle=rg;g.fillRect(-l/2,-w/2,l,w);g.restore();
+ // cabina y cristales
+ const cg=g.createLinearGradient(-l*.28,0,l*.24,0);
+ cg.addColorStop(0,'#0b1220');cg.addColorStop(.55,'#1e3a4c');cg.addColorStop(1,'#0b1220');
+ rr(-l*.30,-w*.37,l*.56,w*.74,Math.min(12,w*.2));g.fillStyle=cg;g.fill();
+ g.strokeStyle='rgba(165,243,252,.5)';g.lineWidth=1.2;g.stroke();
+ g.fillStyle='rgba(186,230,253,.28)';rr(l*.13,-w*.34,l*.1,w*.68,5);g.fill();
+ // capó y maletero
+ g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();
+ g.moveTo(l*.3,-w*.42);g.lineTo(l*.3,w*.42);g.moveTo(-l*.36,-w*.42);g.lineTo(-l*.36,w*.42);g.stroke();
+ // ruedas (delanteras giran con el volante)
+ const ww=Math.max(5,.24*sc),wl=Math.max(9,.62*sc);
+ for(const[wx,wy,front]of[[l*.32,-w/2,1],[l*.32,w/2,1],[-l*.32,-w/2,0],[-l*.32,w/2,0]]){
+  g.save();g.translate(wx,wy);if(front)g.rotate(-steer*.62);
+  g.fillStyle='#05070a';rr(-wl/2,-ww/2,wl,ww,3);g.fill();
+  g.strokeStyle='rgba(226,232,240,.65)';g.lineWidth=1;g.stroke();
+  g.fillStyle='#94a3b8';g.beginPath();g.arc(0,0,ww*.26,0,7);g.fill();g.restore()}
+ // faros y pilotos
+ for(const sy of[-1,1]){
+  g.fillStyle='#fef08a';g.shadowColor='#fde047';g.shadowBlur=lights?14:0;
+  g.beginPath();g.ellipse(l/2-3,sy*w*.32,4.5,3,0,0,7);g.fill();
+  g.fillStyle='#f43f5e';g.shadowColor='#f43f5e';g.shadowBlur=lights?10:0;
+  g.beginPath();g.ellipse(-l/2+3,sy*w*.32,3.6,2.6,0,0,7);g.fill();g.shadowBlur=0}
+ // espejos
+ g.fillStyle=body2;for(const sy of[-1,1]){rr(l*.16,sy*(w/2)-3,.16*sc,6,3);g.fill()}
  g.restore();
 }
+function draw(now){
+ const w=cv.clientWidth;if(!w||!view)return;
+ now=now||performance.now();
+ const[x0,x1,y0,y1]=view,dpr=Math.min(2,window.devicePixelRatio||1);
+ const baseSc=w/(x1-x0),hh=(y1-y0)*baseSc;
+ if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.style.height=hh+'px'}
+ cv.height=hh*dpr;
+ // cámara suave: zoom leve y seguimiento del coche al practicar
+ const targetZ=practicing?1.13:1.02;
+ camZ+=(targetZ-camZ)*.045;
+ const ccx=(x0+x1)/2,ccy=(y0+y1)/2;
+ if(camX===null){camX=ccx;camY=ccy}
+ const tx=practicing?ccx+(pos.x-ccx)*.22:ccx,ty=practicing?ccy+(pos.y-ccy)*.22:ccy;
+ camX+=(tx-camX)*.05;camY+=(ty-camY)*.05;
+ sc=baseSc*camZ;ox=w/2-camX*sc;oy=hh/2+camY*sc;
+ g.setTransform(dpr,0,0,dpr,0,0);
+ const X=x=>ox+x*sc,Y=y=>oy-y*sc;
+ // asfalto con degradado y textura
+ const ag=g.createLinearGradient(0,0,w,hh);
+ ag.addColorStop(0,'#262d38');ag.addColorStop(.5,'#1b212c');ag.addColorStop(1,'#141922');
+ g.fillStyle=ag;g.fillRect(0,0,w,hh);
+ g.fillStyle='rgba(255,255,255,.05)';
+ for(const sp of speckles){const px=((sp.x<0?-sp.x:sp.x)*1.37)%1*w,py=((sp.y<0?-sp.y:sp.y)*1.73)%1*hh;
+  g.beginPath();g.arc(px,py,sp.r,0,7);g.fill()}
+ g.strokeStyle='rgba(148,197,255,.055)';g.lineWidth=1;
+ for(let gx=Math.ceil(x0);gx<x1;gx++){g.beginPath();g.moveTo(X(gx),0);g.lineTo(X(gx),hh);g.stroke()}
+ for(let gy=Math.ceil(y0);gy<y1;gy++){g.beginPath();g.moveTo(0,Y(gy));g.lineTo(w,Y(gy));g.stroke()}
+ const poly=(o,f,st,lw)=>{g.beginPath();o.p.forEach((v,k)=>g[k?'lineTo':'moveTo'](X(v[0]),Y(v[1])));g.closePath();
+  if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw||2;g.stroke()}};
+ // plaza objetivo pulsante
+ const pulse=.55+.35*Math.sin(now/380);
+ g.save();g.shadowColor='rgba(251,191,36,.9)';g.shadowBlur=16*pulse;
+ poly(body(goal),'rgba(251,191,36,'+(.10+.07*pulse)+')','rgba(251,191,36,'+(.65+.35*pulse)+')',3);g.restore();
+ g.fillStyle='rgba(251,191,36,.95)';g.font='900 '+Math.max(15,.5*sc)+'px system-ui';g.textAlign='center';
+ const gc=goal;g.fillText('P',X(gc.x+(car.L/2-rRear)*Math.cos(gc.t)),Y(gc.y+(car.L/2-rRear)*Math.sin(gc.t))+6);
+ // trayectoria ideal animada
+ if(!confMode&&idealPath.length>1){
+  g.save();g.strokeStyle='rgba(34,211,238,.85)';g.lineWidth=3.4;g.lineCap='round';
+  g.setLineDash([9,8]);g.lineDashOffset=-now/28;g.shadowColor='rgba(34,211,238,.8)';g.shadowBlur=9;
+  g.beginPath();idealPath.forEach((q,k)=>g[k?'lineTo':'moveTo'](X(q.x),Y(q.y)));g.stroke();g.restore()}
+ // estela propia con degradado
+ if(trail.length>1){
+  for(let k=1;k<trail.length;k++){const a=k/trail.length;
+   g.strokeStyle='rgba(251,191,36,'+(.12+.75*a)+')';g.lineWidth=1.5+3*a;g.lineCap='round';
+   g.beginPath();g.moveTo(X(trail[k-1].x),Y(trail[k-1].y));g.lineTo(X(trail[k].x),Y(trail[k].y));g.stroke()}}
+ // obstáculos: muros con franjas y coches detallados
+ for(const o of obs){
+  if(o.car){const cx=o.p.reduce((a,p)=>a+p[0],0)/4,cy=o.p.reduce((a,p)=>a+p[1],0)/4;
+   const oL=Math.hypot(o.p[0][0]-o.p[1][0],o.p[0][1]-o.p[1][1]);
+   const oW=Math.hypot(o.p[1][0]-o.p[2][0],o.p[1][1]-o.p[2][1]);
+   drawCarShape(X(cx),Y(cy),o.a,oL,oW,'#475569','#1e293b',0,false,.96);
+  }else{poly(o,'#3f3a30','rgba(214,203,178,.65)',1.6);
+   g.save();g.beginPath();o.p.forEach((v,k)=>g[k?'lineTo':'moveTo'](X(v[0]),Y(v[1])));g.closePath();g.clip();
+   g.strokeStyle='rgba(251,191,36,.35)';g.lineWidth=5;
+   for(let d=-hh;d<w+hh;d+=34){g.beginPath();g.moveTo(d,hh);g.lineTo(d+hh*.5,0);g.stroke()}
+   g.restore()}}
+ if(steps[i]&&!practicing){const b=steps[i].b;
+  drawCarShape(X(b.x+(car.L/2-rRear)*Math.cos(b.t)),Y(b.y+(car.L/2-rRear)*Math.sin(b.t)),b.t,car.L,car.W,'#0ea5e9','#075985',steps[i].s,true,.34)}
+ // partículas
+ parts=parts.filter(pt=>now-pt.t<750);
+ for(const pt of parts){const a=1-(now-pt.t)/750;
+  g.fillStyle='rgba('+pt.c+','+(.75*a)+')';g.beginPath();
+  g.arc(X(pt.x+pt.vx*(now-pt.t)/1000),Y(pt.y+pt.vy*(now-pt.t)/1000),pt.r*a+0.6,0,7);g.fill()}
+ // coche propio épico
+ const cx=pos.x+(car.L/2-rRear)*Math.cos(pos.t),cy=pos.y+(car.L/2-rRear)*Math.sin(pos.t);
+ steerVis+=((practicing?+$('st').value:(steps[i]?-steps[i].s:0))-steerVis)*.16;
+ drawCarShape(X(cx),Y(cy),pos.t,car.L,car.W,hit?'#e11d48':'#0284c7',hit?'#881337':'#0c2d4d',steerVis,true,1);
+ // viñeta
+ const vg=g.createRadialGradient(w/2,hh/2,Math.min(w,hh)*.42,w/2,hh/2,Math.max(w,hh)*.78);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
+ g.fillStyle=vg;g.fillRect(0,0,w,hh);
+ // HUD velocidad
+ speedKmh+=(((practicing||anim)?4.2:0)-speedKmh)*.06;
+ const sp=$('speedo');if(sp)sp.textContent=speedKmh.toFixed(1);
+}
+function spawnParts(n,color){for(let k=0;k<n;k++)parts.push({x:pos.x,y:pos.y,
+ vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,r:1.6+Math.random()*2.6,t:performance.now(),c:color})}
+(function loop(now){requestAnimationFrame(loop);if(pos&&view)draw(now)})(performance.now());
+
 function manual(){clearInterval(anim);anim=null;steps=[];idealPath=[];hit=crash(pos);
  $('txt').textContent='Posición cambiada. Practicá o tocá «Calcular desde donde estoy».';$('ref').textContent='';
  updateHud();draw()}
@@ -350,7 +532,7 @@ function driveStep(dir){
  const steer=+$('st').value;
  const q=move(pos,dir*0.055,-steer/R);
  if(crash(q)){if(!hit){crashes++;if(navigator.vibrate)navigator.vibrate([80,40,120])}
-  hit=true;$('txt').textContent='💥 ¡Toque! Cambiá el volante o la dirección.';$('ref').textContent='En la calle eso era chapa. Acá es gratis: aprendé del ángulo.'}
+  hit=true;spawnParts(16,'251,113,133');beep(140,.18,'sawtooth');$('txt').textContent='💥 ¡Toque! Cambiá el volante o la dirección.';$('ref').textContent='En la calle eso era chapa. Acá es gratis: aprendé del ángulo.'}
  else{pos=q;hit=false;trail.push({...pos});if(trail.length>4000)trail.shift()}
  updateHud();draw();
 }
@@ -408,7 +590,7 @@ $('finish').addEventListener('click',()=>{
   '<p>'+(inside?'¡Aparcado!':'Todavía no estás dentro del hueco.')+' Movimientos: <b>'+moves+'</b> · Tiempo: <b>'+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+'</b> · Choques: <b>'+crashes+'</b> · Margen final: <b>'+Math.round(m*100)+' cm</b></p>'+
   '<p>'+analysis+'</p><p><b>'+tip+'</b></p>'+
   '<p class="note">Tu trayectoria es la línea ámbar; la ideal, la punteada celeste. Comparalas en el dibujo.</p>';
- speak(inside?'Aparcado. '+pts+' de 100.':'Todavía no estás dentro.');
+ speak(inside?'Aparcado. '+pts+' de 100.':'Todavía no estás dentro.');if(inside){spawnParts(34,'52,211,153');beep(880,.22,'sine')}
  if(navigator.vibrate)navigator.vibrate(inside?[60,40,60]:120);
  draw();
 });
@@ -447,6 +629,28 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click'
  setup()}));
 for(const k of['L','W','B','D','VF','VR']){$(k).value=car[k];$(k).addEventListener('change',setup)}
 addEventListener('resize',draw);
+
+// ===== Extras épicos: sonido, reveal, contadores, parallax =====
+let sndOn=false,audioCtx=null;
+function beep(f,d,type){if(!sndOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),gn=audioCtx.createGain();o.type=type||'sine';o.frequency.value=f;
+ gn.gain.setValueAtTime(.12,audioCtx.currentTime);gn.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+ o.connect(gn).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+$('snd').addEventListener('click',e=>{sndOn=!sndOn;
+ e.target.textContent=sndOn?'🔔 Sonido: sí':'🔕 Sonido: no';e.target.classList.toggle('on',sndOn);
+ if(sndOn)beep(660,.15,'sine')});
+$('go').addEventListener('click',()=>beep(520,.12,'triangle'));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count,t0=performance.now();
+ const tick=t=>{const k=Math.min(1,(t-t0)/1100);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));
+  if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+const hero=$('hero');
+addEventListener('scroll',()=>{const y=scrollY;if(y<520)hero.style.transform='translateY('+(y*.06)+'px)'},{passive:true});
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),
+ dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+ hero.style.backgroundPosition=(50+dx*8)+'% '+(50+dy*8)+'%'});
+
 renderHist();steerUi();setup();
 </script>
 </body>
