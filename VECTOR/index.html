@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VECTOR · Aprendé a aparcar de verdad</title>
+<meta name="description" content="Entrenador de aparcamiento con tu coche real: simulador físico cenital, guía paso a paso con voz, modo práctica con puntuación y trucos para cada maniobra. Sin registro.">
+<style>
+:root{--bg:#0b0e13;--panel:#12161f;--panel2:#171d29;--line:#263044;--ink:#e8eef7;--mut:#93a3ba;--cy:#22d3ee;--am:#fbbf24;--gr:#34d399;--rd:#f87171;--as:#232830}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#12303c 0,transparent 60%),radial-gradient(700px 420px at -10% 10%,#2a2107 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px}
+header{padding:22px 4px 10px}
+.logo{font-size:42px;font-weight:900;letter-spacing:.14em;line-height:1}
+.logo b{color:var(--cy)}
+.logo span{color:var(--am)}
+.tag{color:var(--mut);margin-top:6px;font-size:15px}
+.tag b{color:var(--ink)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{flex:1;min-width:100px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.chip small{display:block;color:var(--mut);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.chip b{font-size:20px;font-variant-numeric:tabular-nums}
+.chip.ok b{color:var(--gr)} .chip.warn b{color:var(--am)} .chip.bad b{color:var(--rd)}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--as);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+canvas{width:100%;display:block;touch-action:none}
+.verdict{position:absolute;left:10px;top:10px;background:rgba(10,14,20,.85);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;backdrop-filter:blur(4px)}
+.verdict.ok{color:var(--gr)} .verdict.warn{color:var(--am)} .verdict.bad{color:var(--rd)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.panel h2{margin:0 0 10px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--cy)}
+button,select,input{font:inherit}
+button,select{min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--ink);padding:8px 12px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.p{background:linear-gradient(135deg,#0e7490,#155e75);border-color:#22d3ee66;font-weight:800}
+button.amber{background:linear-gradient(135deg,#92400e,#78350f);border-color:#fbbf2466;font-weight:800}
+button.on{outline:2px solid var(--cy)}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+select{width:100%}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 2px}
+label b{color:var(--ink)}
+input[type=range]{width:100%;height:38px;accent-color:var(--cy)}
+input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+#say{display:flex;gap:14px;align-items:center;min-height:92px}
+#wheel{flex:none;width:76px;height:76px;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#txt{font-weight:700;font-size:17px}
+#txt small{display:block;color:var(--mut);font-weight:500;font-size:14px;margin-top:3px}
+#ref{color:var(--am);font-size:14px;font-weight:600;margin-top:4px}
+.drive{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drive button{min-height:64px;font-size:18px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+.score{display:none;background:linear-gradient(135deg,#052e22,#0b1f2a);border:1px solid #34d39955;border-radius:14px;padding:14px;margin-top:12px}
+.score.show{display:block}
+.score .big{font-size:34px;font-weight:900}
+details{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:8px}
+summary{font-weight:800;cursor:pointer;min-height:34px;color:var(--ink)}
+ul{margin:8px 0;padding-left:20px;color:#cbd5e1}li{margin:6px 0}
+.hist{width:100%;border-collapse:collapse;font-size:14px}
+.hist td,.hist th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.hist th{color:var(--mut);font-weight:600}
+.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--am),var(--gr))}
+.note{color:var(--mut);font-size:13.5px}
+.warnbox{border:1px solid #fbbf2455;background:#2a210755;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--panel2);font-size:13px}
+@media(max-width:480px){.logo{font-size:34px}.chip b{font-size:17px}#txt{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">VEC<b>T</b><span>O</span>R</div>
+<div class="tag">Tu copiloto para aparcar. <b>Entrenador y simulador con tu coche real</b>: calcula la maniobra, te la guía paso a paso y te pone a practicar hasta que salga sola.</div>
+</header>
+
+<div class="hud">
+<div class="chip" id="chipMargin"><small>Margen libre</small><b id="margin">—</b></div>
+<div class="chip"><small>Volante</small><b id="steerDeg">0°</b></div>
+<div class="chip"><small>Movimientos</small><b id="moves">0</b></div>
+<div class="chip"><small>Tiempo</small><b id="clock">0:00</b></div>
+</div>
+
+<div class="stage">
+<canvas id="c" aria-label="Vista cenital del aparcamiento"></canvas>
+<div class="verdict" id="verdict">Calculando…</div>
+</div>
+
+<div class="panel">
+<h2>🎯 Escenario</h2>
+<select id="sc" aria-label="Escenario">
+<option value="par">Paralelo · marcha atrás</option>
+<option value="parf">Paralelo · de frente</option>
+<option value="bat">Batería · marcha atrás</option>
+<option value="fre">Batería · de frente</option>
+<option value="dia">Diagonal · de frente</option>
+<option value="pen">Paralelo en pendiente</option>
+<option value="jus">Espacio justo / casi imposible</option>
+<option value="suv">Entre dos SUV enormes</option>
+</select>
+<label>Hueco extra además de tu coche: <b id="gv"></b> <span class="note">(en batería/diagonal, ancho extra)</span>
+<input type="range" id="gap" min="0.3" max="2.4" step="0.1" value="1.2"></label>
+<div class="row">
+<button id="diff">Nivel: normal</button>
+<button id="conf">Modo confianza: no</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>🧭 Guía paso a paso</h2>
+<div id="say">
+<svg id="wheel" viewBox="0 0 60 60" fill="none" stroke="#e8eef7" stroke-width="5" aria-hidden="true"><circle cx="30" cy="30" r="25"/><path d="M6 30h48M30 30v24"/><circle cx="30" cy="7" r="3.5" fill="#fbbf24" stroke="none"/></svg>
+<div><div id="txt">Calculando la maniobra…</div><div id="ref"></div></div>
+</div>
+<div class="row"><button id="prev">◀ Anterior</button><button id="go" class="p">▶ Ver paso</button><button id="next">Siguiente ▶</button></div>
+<div class="row"><button id="calc" class="amber">📍 Calcular desde donde estoy</button><button id="voice">🔇 Voz: no</button></div>
+<label>¿Te quedaste a medias? Arrastrá el coche en el dibujo hasta donde está de verdad y giralo acá: <b id="angv"></b>
+<input type="range" id="ang" min="-180" max="180" value="0"></label>
+</div>
+
+<div class="panel">
+<h2>🕹️ Practicar: manejás vos</h2>
+<label>Volante <span class="note">(o flechas <span class="kbd">←</span><span class="kbd">→</span> y <span class="kbd">↑</span><span class="kbd">↓</span>)</span>: <b id="stv">recto</b>
+<input type="range" id="st" min="-1" max="1" step="0.05" value="0"></label>
+<div class="drive">
+<button id="fw">▲ Adelante</button>
+<button id="bk">▼ Marcha atrás</button>
+</div>
+<div class="row"><button id="rs">↺ Reiniciar práctica</button><button id="finish" class="p">✔ Ya aparqué</button></div>
+<div class="score" id="score"></div>
+</div>
+
+<div class="panel">
+<h2>🚗 Mi coche (el gemelo)</h2>
+<div class="row">
+<button data-preset="astra">Opel Astra K</button>
+<button data-preset="util">Utilitario</button>
+<button data-preset="suv">SUV</button>
+<button data-preset="furgo">Furgoneta</button>
+</div>
+<div class="grid">
+<label>Largo (m)<input type="number" id="L" step="0.01" min="2.5" max="6"></label>
+<label>Ancho sin espejos (m)<input type="number" id="W" step="0.01" min="1.4" max="2.3"></label>
+<label>Distancia entre ejes (m)<input type="number" id="B" step="0.01" min="1.8" max="3.8"></label>
+<label>Diámetro de giro (m)<input type="number" id="D" step="0.1" min="8" max="16"></label>
+<label>Voladizo delantero (m)<input type="number" id="VF" step="0.01" min="0.4" max="1.6"></label>
+<label>Voladizo trasero (m)<input type="number" id="VR" step="0.01" min="0.3" max="1.8"></label>
+</div>
+<p class="note">Se guarda en tu navegador. El radio de giro real y los voladizos cambian la maniobra más de lo que parece: por eso un genérico no sirve.</p>
+</div>
+
+<div class="panel">
+<h2>🏋️ Entrenamiento</h2>
+<div id="histBox"><p class="note">Todavía no practicaste. Tu maestría por maniobra va a aparecer acá.</p></div>
+<div class="row"><button id="drill" class="amber">🎯 Drill de mi debilidad</button><button id="wipe">Borrar historial</button></div>
+<details><summary>📚 Biblioteca de trucos</summary><div id="tips"></div></details>
+</div>
+
+<div class="warnbox">⚠️ <b>Honesto:</b> VECTOR es un entrenador y simulador. No ve el espacio real con la cámara ni promete realidad aumentada: la maniobra se calcula con las medidas de tu coche y el hueco que vos le decís. En la calle, estudiá el paso <b>antes</b> de moverte, usá voz y vibración, y nunca mires la pantalla mientras el coche se mueve. Espejos y cabeza girada, siempre.</div>
+
+<footer>Hecho a mano, sin rastreadores · Fabricio Matías Toso · España</footer>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const PRESETS={astra:{L:4.37,W:1.81,B:2.66,D:11.05,VF:0.92,VR:0.79},util:{L:4.05,W:1.74,B:2.55,D:10.4,VF:0.82,VR:0.68},suv:{L:4.55,W:1.87,B:2.70,D:11.6,VF:0.95,VR:0.90},furgo:{L:4.95,W:1.96,B:3.00,D:12.4,VF:0.95,VR:1.00}};
+let car={...PRESETS.astra};
+try{Object.assign(car,JSON.parse(localStorage.vectorCar||'{}'))}catch(e){}
+let obs=[],goal,start,pos,view,steps=[],i=0,anim=null,voice=false,hit=false,R,rRear,idealPath=[];
+let trail=[],moves=0,lastDir=0,crashes=0,t0=null,clockInt=null,practicing=false,confMode=false,diffIdx=1;
+const DIFFS=[{n:'fácil',gap:1.8},{n:'normal',gap:1.2},{n:'difícil',gap:0.7},{n:'extremo',gap:0.4}];
+const NAMES={par:'Paralelo marcha atrás',parf:'Paralelo de frente',bat:'Batería marcha atrás',fre:'Batería de frente',dia:'Diagonal de frente',pen:'Paralelo en pendiente',jus:'Espacio justo',suv:'Entre dos SUV'};
+const TIPS={
+par:['Ponete paralelo al coche de delante, a unos 60 cm, con las colas alineadas. Esa es LA referencia: si arrancás mal, todo lo demás se complica.','Girá todo hacia el bordillo y retrocedé hasta ver el faro delantero del coche de atrás en tu espejo derecho: ahí girás todo al otro lado.','En el espejo derecho vigilás el bordillo; en el izquierdo, el morro que barre hacia fuera y después la calle.','Si tocás el bordillo, avanzá un poco y corregí: no insistas hacia atrás raspando la llanta.','Quedaste lejos del bordillo: avanzá girando hacia él y retrocedé enderezando. Dos movimientos y listo.'],
+parf:['De frente en paralelo solo funciona con hueco generoso. Si sobra menos de un metro, marcha atrás y sin vergüenza.','Entrá en diagonal suave, no de golpe: el morro tiene que pasar la cola del coche de delante sin rozarla.','Una vez dentro, retrocedé enderezando para centrarte entre los dos.'],
+bat:['Marcha atrás entrás con las ruedas que giran por fuera: corregís mucho más y ves las dos líneas en los espejos.','Antes de girar, dejá espacio lateral respecto a la fila: pasá la plaza y recién ahí empezá.','Cuando veas las dos líneas iguales en ambos espejos, enderezá del todo.','Al salir salís de frente: ves todo. Por eso en batería, marcha atrás gana casi siempre.'],
+fre:['De frente necesitás abrirte todo lo posible antes de girar: pegate al lado contrario.','Empezá a girar cuando tu hombro pase la línea de la plaza.','Si la esquina delantera pasa justa, retrocedé y ganá ángulo, no fuerces.','Al salir vas marcha atrás a ciegas: despacio y mirando por encima del hombro.'],
+dia:['Entrá solo en plazas inclinadas a favor de tu sentido de circulación.','Empezá a girar cuando tu hombro pase la primera línea.','Al salir, retrocedé recto hasta ver la calle completa antes de girar.'],
+pen:['En pendiente, freno de mano puesto en cada pausa. Sin excepciones.','Ruedas giradas hacia el bordillo si bajás de frente; al revés si el morro apunta cuesta arriba y hay bordillo.','Dejá una marcha metida (primera cuesta arriba, marcha atrás cuesta abajo) además del freno de mano.','La maniobra es la misma, pero el coche se mueve solo: todo a mitad de velocidad.'],
+jus:['Hueco justo = muchos movimientos cortos. Cada ida y vuelta con el volante a tope te acerca centímetros.','Centrá el coche al final: mitad del sobrante adelante, mitad atrás.','Si sobran menos de 40 cm en total, pensalo dos veces: salir después puede ser peor.','Varias maniobras no son un fallo: son la técnica correcta.'],
+suv:['Entre dos SUV perdés las referencias visuales: usá las esquinas de tu coche, no las de ellos.','Ojo con los espejos y estribos que sobresalen: el hueco real es más chico que el que se ve.','Bajate y mirá si hace falta. Nadie te cobra por bajar.'],
+general:['🌙 De noche: bajá un poco el espejo derecho para ver el bordillo y usá las luces de marcha atrás como linterna.','🌧️ Con lluvia los espejos mienten: abrí un poco la ventanilla y escuchá, y movete a mitad de velocidad.','📏 Tu coche mide lo que mide: si el hueco no da en el simulador, en la calle tampoco.','🪞 Espejo derecho = bordillo. Espejo izquierdo = calle. Cabeza girada = todo lo demás.']};
+const REFS={
+par:['Referencia: colas alineadas con el coche de delante, unos 60 cm de separación.','Referencia: en el espejo derecho aparece el faro del coche de atrás → cambio de giro.','Referencia: el bordillo tiene que verse en el espejo derecho sin tocarlo.','Referencia: ruedas rectas cuando el coche queda paralelo al bordillo.'],
+bat:['Referencia: pasá la plaza hasta que tu espejo quede a la altura de la línea lejana.','Referencia: las dos líneas iguales en los espejos → enderezá.'],
+fre:['Referencia: abrite al máximo antes de girar.','Referencia: girá cuando tu hombro pase la primera línea.'],
+dia:['Referencia: girá cuando tu hombro pase la primera línea.']};
+const rect=(x,y,l,w,a=0,isCar=true)=>{const c=Math.cos(a),s=Math.sin(a);return{car:isCar,a,p:[[l,w],[-l,w],[-l,-w],[l,-w]].map(([u,v])=>[x+(u*c-v*s)/2,y+(u*s+v*c)/2])}};
+const body=(q,m=0)=>{const d=car.L/2-rRear;return rect(q.x+d*Math.cos(q.t),q.y+d*Math.sin(q.t),car.L+m,car.W+m,q.t)};
+function overlap(a,b){for(const P of[a.p,b.p])for(let k=0;k<4;k++){const nx=P[(k+1)%4][1]-P[k][1],ny=P[k][0]-P[(k+1)%4][0],f=Q=>Q.map(v=>v[0]*nx+v[1]*ny),A=f(a.p),B=f(b.p);if(Math.max(...A)<Math.min(...B)||Math.max(...B)<Math.min(...A))return false}return true}
+const crash=(q,m=0)=>{const b=body(q,m);return obs.some(o=>overlap(b,o))};
+function move(q,d,k){const t=q.t+d*k;return k?{x:q.x+(Math.sin(t)-Math.sin(q.t))/k,y:q.y-(Math.cos(t)-Math.cos(q.t))/k,t}:{x:q.x+d*Math.cos(t),y:q.y+d*Math.sin(t),t}}
+const da=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+function ptSeg(p,a,b){const vx=b[0]-a[0],vy=b[1]-a[1],wx=p[0]-a[0],wy=p[1]-a[1],L2=vx*vx+vy*vy;let t=L2?Math.max(0,Math.min(1,(wx*vx+wy*vy)/L2)):0;return Math.hypot(wx-t*vx,wy-t*vy)}
+function margin(q){const b=body(q);let m=99;for(const o of obs){for(const p of b.p)for(let k=0;k<4;k++)m=Math.min(m,ptSeg(p,o.p[k],o.p[(k+1)%4]));for(const p of o.p)for(let k=0;k<4;k++)m=Math.min(m,ptSeg(p,b.p[k],b.p[(k+1)%4]))}return crash(q)?0:m}
+function verdictFor(gap,s){
+ if(s==='bat'||s==='fre'||s==='dia')return gap<0.35?['bad','⛔ No entrás: ancho insuficiente']:gap<0.6?['warn','⚠️ Entra justo, espejos plegados']:['ok','✅ Entra cómodo'];
+ return gap<0.4?['bad','⛔ No entra tu coche']:gap<0.8?['warn','⚠️ Casi imposible: muchos movimientos']:gap<1.1?['warn','⚠️ Justo, con paciencia sale']:['ok','✅ Entra bien'];
+}
+function setup(){
+ for(const k of['L','W','B','D','VF','VR'])car[k]=+$(k).value||car[k];
+ try{localStorage.vectorCar=JSON.stringify(car)}catch(e){}
+ rRear=Math.max(0.3,car.VR+(car.B)/2-0.0); // eje trasero aprox desde el centro trasero
+ rRear=car.L/2-car.VR-car.B+car.B; rRear=car.VR+0; // distancia cola->eje trasero simplificada
+ rRear=Math.max(0.35,car.L-car.B-car.VF); // voladizo trasero efectivo
+ R=Math.max(3,Math.sqrt(Math.max(0,(car.D/2)**2-car.B**2))-car.W/2);
+ const{L,W}=car,e=+$('gap').value,s=$('sc').value;
+ $('gv').textContent=e.toFixed(1)+' m';
+ const wall=(x,y,l,w)=>rect(x,y,l,w,0,false);
+ if(s==='par'||s==='parf'||s==='pen'||s==='jus'||s==='suv'){
+  const big=s==='suv',oL=big?4.85:L,oW=big?1.98:W,G=L+e,y=0.25+oW/2;
+  obs=[wall(G/2,-0.5,34,1),wall(G/2,8.5,34,1),rect(-oL/2,y,oL,oW),rect(G+oL/2,y,oL,oW)];
+  if(s==='pen')obs.push(rect(G/2,-0.02,G,0.06,0,false));
+  goal={x:rRear+e/2,y:0.25+W/2,t:0};
+  start=s==='parf'?{x:-L-1.5,y:goal.y+W+1.1,t:0}:{x:G+rRear,y:goal.y+W+0.6,t:0};
+  view=[-3.5,G+7.5,-1,8];
+ }else if(s==='dia'){
+  const a=-Math.PI/3,u=[Math.cos(a),Math.sin(a)],dx=(W+e*0.8)/Math.sin(-a),c=-2.5;
+  obs=[wall(0,-5.8,34,1),wall(0,8,34,1),rect(-dx,c,L,W,a),rect(dx,c,L,W,a)];
+  goal={x:-u[0]*(L/2-rRear),y:c-u[1]*(L/2-rRear),t:a};
+  start={x:-6,y:2.3,t:0};view=[-8,7,-5.5,7];
+ }else{
+  const sw=W+e*0.8,c=-L/2-0.2,rev=s==='bat';
+  obs=[wall(0,-L-1.2,34,1),wall(0,8,34,1),rect(-sw,c,L,W,Math.PI/2),rect(sw,c,L,W,Math.PI/2)];
+  goal=rev?{x:0,y:-L-0.2+rRear,t:Math.PI/2}:{x:0,y:-rRear-0.2,t:-Math.PI/2};
+  start=rev?{x:3.5,y:2.6,t:0}:{x:-5,y:2.8,t:0};view=[-7,7,-6,7.5];
+ }
+ const[vcls,vtxt]=verdictFor(e,s),v=$('verdict');
+ v.className='verdict '+vcls;v.textContent=vtxt+' · hueco '+(s==='bat'||s==='fre'||s==='dia'?(W+e*0.8).toFixed(2):(L+e).toFixed(2))+' m';
+ $('tips').innerHTML='<ul>'+(TIPS[s]||[]).concat(TIPS.general).map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+ resetPractice();plan();
+}
+function resetPractice(){
+ clearInterval(anim);clearInterval(clockInt);anim=null;
+ pos={...start};trail=[{...pos}];moves=0;lastDir=0;crashes=0;t0=null;practicing=false;hit=crash(pos);
+ $('moves').textContent='0';$('clock').textContent='0:00';$('score').className='score';
+ $('ang').value=Math.round(start.t*180/Math.PI);$('angv').textContent=Math.round(start.t*180/Math.PI)+'°';
+ updateHud();draw();
+}
+function search(from,m){
+ const h=q=>Math.hypot(q.x-goal.x,q.y-goal.y)+Math.abs(da(q.t,goal.t))*R*0.6;
+ const key=q=>Math.round(q.x/0.12)+','+Math.round(q.y/0.12)+','+Math.round(da(q.t,0)/0.09);
+ const heap=[],seen=new Set();
+ const push=n=>{let k=heap.push(n)-1;while(k){const p=(k-1)>>1;if(heap[p].f<=n.f)break;heap[k]=heap[p];k=p}heap[k]=n};
+ const pop=()=>{const top=heap[0],n=heap.pop();if(heap.length){let k=0;for(;;){let c=2*k+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1].f<heap[c].f)c++;if(heap[c].f>=n.f)break;heap[k]=heap[c];k=c}heap[k]=n}return top};
+ push({q:from,c:0,f:0});
+ for(let it=0;heap.length&&it<170000;it++){
+  const n=pop(),q=n.q,id=key(q);if(seen.has(id))continue;seen.add(id);
+  if(Math.abs(q.x-goal.x)<0.35&&Math.abs(q.y-goal.y)<0.2&&Math.abs(da(q.t,goal.t))<0.11){
+   const path=[];for(let a=n;a.par;a=a.par)path.unshift(a);return path}
+  for(const dir of[1,-1])for(const s of[1,0,-1]){
+   const nq=move(q,dir*0.22,s/R);
+   if(seen.has(key(nq))||crash(nq,m))continue;
+   const c=n.c+0.22+(n.dir&&n.dir!==dir?1.6:0)+(n.par&&n.s!==s?0.25:0);
+   push({q:nq,c,f:c+1.6*h(nq),par:n,dir,s,from:q});
+  }
+ }
+ return null;
+}
+function plan(){
+ steps=[];i=0;idealPath=[];$('txt').textContent='Calculando la maniobra con tu coche…';$('ref').textContent='';
+ const from={...pos};
+ setTimeout(()=>{
+  if(crash(from)){$('txt').textContent='El coche está encima de algo. Movelo y volvé a calcular.';draw();return}
+  const tight=+$('gap').value<0.65;const path=tight?search(from,0):(search(from,0.1)||search(from,0));
+  if(!path){$('txt').textContent='No encontré maniobra desde acá. Probá con más hueco o mové el coche.';$('ref').textContent='Si en el simulador no entra, en la calle tampoco.';draw();return}
+  for(const n of path){let p=steps[steps.length-1];
+   if(!p||p.dir!==n.dir||p.s!==n.s)steps.push(p={dir:n.dir,s:n.s,a:n.from,d:0});
+   p.d+=0.22;p.b=n.q;idealPath.push(n.q)}
+  show();
+ },30);
+}
+function speak(t){if(voice&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.02;speechSynthesis.speak(u)}}
+function show(){
+ const p=steps[i];
+ if(!p){$('txt').textContent='Ya estás aparcado.';$('ref').textContent='';draw();return}
+ pos={...p.a};hit=false;
+ const wh=p.s>0?'volante todo a la izquierda':p.s<0?'volante todo a la derecha':'ruedas rectas';
+ const ang=Math.round(Math.abs(da(p.b.t,goal.t))*180/Math.PI);
+ const t=(p.dir>0?'Adelante':'Marcha atrás')+', '+wh+', unos '+p.d.toFixed(1)+' metros.';
+ $('txt').innerHTML='Paso '+(i+1)+' de '+steps.length+'<br>'+t+'<small>Pará cuando te falten '+ang+'° para quedar alineado.</small>';
+ const refs=REFS[$('sc').value]||REFS.par;
+ $('ref').textContent=refs[Math.min(i,refs.length-1)]||'';
+ if($('sc').value==='pen')$('ref').textContent+=' Freno de mano en cada pausa.';
+ $('wheel').style.transform='rotate('+(-p.s*135)+'deg)';
+ $('steerDeg').textContent=(p.s===0?'0':(p.s>0?'−':'+')+'540')+'°';
+ speak(t);updateHud();draw();
+}
+function play(){
+ const p=steps[i];if(!p)return;clearInterval(anim);let d=0;
+ anim=setInterval(()=>{d=Math.min(p.d,d+0.06);pos=move(p.a,d*p.dir,p.s/R);updateHud();draw();
+  if(d>=p.d){clearInterval(anim);anim=null;if(navigator.vibrate)navigator.vibrate(60)}},30);
+}
+function updateHud(){
+ const m=margin(pos),cm=Math.round(m*100);
+ $('margin').textContent=confMode?'•••':(cm>300?'>3 m':cm+' cm');
+ $('chipMargin').className='chip '+(cm===0?'bad':cm<25?'bad':cm<50?'warn':'ok');
+}
+let sc=1,ox=0,oy=0;
+function draw(){
+ const w=cv.clientWidth;if(!w||!view)return;
+ const[x0,x1,y0,y1]=view,dpr=window.devicePixelRatio||1;
+ sc=w/(x1-x0);const hh=(y1-y0)*sc;
+ cv.width=w*dpr;cv.height=hh*dpr;cv.style.height=hh+'px';
+ ox=-x0*sc;oy=y1*sc;g.setTransform(dpr,0,0,dpr,0,0);
+ const X=x=>ox+x*sc,Y=y=>oy-y*sc;
+ // asfalto con textura de líneas
+ g.fillStyle='#232830';g.fillRect(0,0,w,hh);
+ g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;
+ for(let gx=Math.ceil(x0);gx<x1;gx++){g.beginPath();g.moveTo(X(gx),0);g.lineTo(X(gx),hh);g.stroke()}
+ for(let gy=Math.ceil(y0);gy<y1;gy++){g.beginPath();g.moveTo(0,Y(gy));g.lineTo(w,Y(gy));g.stroke()}
+ const poly=(o,f,s,lw)=>{g.beginPath();o.p.forEach((v,k)=>g[k?'lineTo':'moveTo'](X(v[0]),Y(v[1])));g.closePath();
+  if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||2;g.stroke()}};
+ // trayectoria ideal
+ if(!confMode&&idealPath.length>1){g.strokeStyle='rgba(34,211,238,.55)';g.lineWidth=3;g.setLineDash([7,6]);g.beginPath();
+  idealPath.forEach((q,k)=>g[k?'lineTo':'moveTo'](X(q.x),Y(q.y)));g.stroke();g.setLineDash([])}
+ // trayectoria barrida propia
+ if(trail.length>1){g.strokeStyle='rgba(251,191,36,.8)';g.lineWidth=3;g.beginPath();
+  trail.forEach((q,k)=>g[k?'lineTo':'moveTo'](X(q.x),Y(q.y)));g.stroke()}
+ obs.forEach(o=>{poly(o,o.car?'#475569':'#6b6455',o.car?'#94a3b8':'#a89f8a');
+  if(o.car){const cx=o.p.reduce((a,p)=>a+p[0],0)/4,cy=o.p.reduce((a,p)=>a+p[1],0)/4;
+   g.save();g.translate(X(cx),Y(cy));g.rotate(-o.a);g.fillStyle='rgba(15,23,42,.75)';
+   g.fillRect(-0.55*sc,-0.62*sc,1.5*sc,1.24*sc);g.restore()}});
+ poly(body(goal),null,'#fbbf24',2.5);
+ if(steps[i]&&!practicing)poly(body(steps[i].b),null,'rgba(125,211,252,.9)',2);
+ // coche propio con cabina y morro
+ poly(body(pos),hit?'#dc2626':'#0284c7','#e0f2fe',2.5);
+ const cx=pos.x+(car.L/2-rRear)*Math.cos(pos.t),cy=pos.y+(car.L/2-rRear)*Math.sin(pos.t);
+ g.save();g.translate(X(cx),Y(cy));g.rotate(-pos.t);
+ g.fillStyle='rgba(8,20,32,.85)';g.fillRect(-0.75*sc,-car.W*0.36*sc,1.7*sc,car.W*0.72*sc);
+ g.fillStyle='#fbbf24';g.beginPath();g.arc((car.L/2-0.25)*sc,0,Math.max(3,0.09*sc),0,7);g.fill();
+ g.restore();
+}
+function manual(){clearInterval(anim);anim=null;steps=[];idealPath=[];hit=crash(pos);
+ $('txt').textContent='Posición cambiada. Practicá o tocá «Calcular desde donde estoy».';$('ref').textContent='';
+ updateHud();draw()}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;pos.x+=(e.clientX-drag[0])/sc;pos.y-=(e.clientY-drag[1])/sc;drag=[e.clientX,e.clientY];manual()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('pointercancel',()=>drag=null);
+$('ang').addEventListener('input',e=>{pos.t=e.target.value*Math.PI/180;$('angv').textContent=e.target.value+'°';manual()});
+function startClock(){if(t0)return;t0=Date.now();
+ clockInt=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);
+  $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)}
+function driveStep(dir){
+ practicing=true;startClock();
+ if(lastDir&&dir!==lastDir){moves++;$('moves').textContent=moves}
+ if(!lastDir){moves=1;$('moves').textContent=1}
+ lastDir=dir;
+ const steer=+$('st').value;
+ const q=move(pos,dir*0.055,-steer/R);
+ if(crash(q)){if(!hit){crashes++;if(navigator.vibrate)navigator.vibrate([80,40,120])}
+  hit=true;$('txt').textContent='💥 ¡Toque! Cambiá el volante o la dirección.';$('ref').textContent='En la calle eso era chapa. Acá es gratis: aprendé del ángulo.'}
+ else{pos=q;hit=false;trail.push({...pos});if(trail.length>4000)trail.shift()}
+ updateHud();draw();
+}
+function hold(b,dir){let t=null;const stop=()=>{clearInterval(t);t=null};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();stop();driveStep(dir);t=setInterval(()=>driveStep(dir),45)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+ b.addEventListener('contextmenu',e=>e.preventDefault())}
+hold($('fw'),1);hold($('bk'),-1);
+const keys={};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=true}});
+addEventListener('keyup',e=>keys[e.key]=false);
+setInterval(()=>{if(keys.ArrowLeft)$('st').value=Math.max(-1,+$('st').value-0.08);
+ if(keys.ArrowRight)$('st').value=Math.min(1,+$('st').value+0.08);
+ if(keys.ArrowLeft||keys.ArrowRight)steerUi();
+ if(keys.ArrowUp)driveStep(1);if(keys.ArrowDown)driveStep(-1)},55);
+function steerUi(){const v=+$('st').value,deg=Math.round(v*540);
+ $('stv').textContent=v===0?'recto':(v<0?'izquierda ':'derecha ')+Math.abs(deg)+'°';
+ $('steerDeg').textContent=(deg>0?'+':'')+deg+'°';
+ $('wheel').style.transform='rotate('+(v*135)+'deg)'}
+$('st').addEventListener('input',steerUi);
+function hist(){try{return JSON.parse(localStorage.vectorHist||'{}')}catch(e){return{}}}
+function saveHist(h){try{localStorage.vectorHist=JSON.stringify(h)}catch(e){}}
+function renderHist(){
+ const h=hist(),keysH=Object.keys(h);
+ if(!keysH.length){$('histBox').innerHTML='<p class="note">Todavía no practicaste. Tu maestría por maniobra va a aparecer acá.</p>';return}
+ let rows='<table class="hist"><tr><th>Maniobra</th><th>Maestría</th><th></th><th>Mejor</th></tr>';
+ for(const k of keysH){const e=h[k],pct=e.n?Math.round(100*e.ok/e.n):0;
+  rows+='<tr><td>'+(NAMES[k]||k)+'<br><small class="note">'+e.ok+'/'+e.n+' sin choque</small></td><td>'+pct+'%</td><td><div class="bar"><i style="width:'+pct+'%"></i></div></td><td>'+(e.best?e.best+' mov.':'—')+'</td></tr>'}
+ $('histBox').innerHTML=rows+'</table>';
+}
+$('finish').addEventListener('click',()=>{
+ const dist=Math.hypot(pos.x-goal.x,pos.y-goal.y),ang=Math.abs(da(pos.t,goal.t))*180/Math.PI;
+ const inside=dist<0.45&&ang<12&&!crash(pos);
+ const secs=t0?Math.floor((Date.now()-t0)/1000):0;
+ const m=margin(pos);
+ clearInterval(clockInt);
+ let pts=inside?100:Math.max(0,60-Math.round(dist*18)-Math.round(ang));
+ pts-=Math.max(0,moves-3)*4;pts-=crashes*15;pts-=Math.floor(secs/20)*2;pts=Math.max(0,Math.min(100,pts));
+ const s=$('sc').value,h=hist();h[s]=h[s]||{n:0,ok:0,best:0};
+ h[s].n++;if(inside&&crashes===0)h[s].ok++;
+ if(inside&&(!h[s].best||moves<h[s].best))h[s].best=moves;
+ saveHist(h);renderHist();
+ let analysis,tip;
+ if(crashes>0){analysis='El error principal: tocaste '+crashes+' vez/veces. Casi siempre es girar tarde o no mirar la esquina contraria.';
+  tip='Tip: a mitad de maniobra, parate y mirá las dos esquinas opuestas antes de seguir.'}
+ else if(!inside){analysis='Quedaste a '+dist.toFixed(1)+' m del centro del hueco y '+Math.round(ang)+'° de alineación.';
+  tip='Tip: seguí la trayectoria punteada celeste en la guía y comparala con tu línea ámbar.'}
+ else if(moves>5){analysis='Entraste limpio, pero con '+moves+' movimientos. La posición inicial te está costando.';
+  tip='Tip: la mitad de la maniobra se gana antes de moverte: alineá bien al principio.'}
+ else{analysis='Maniobra limpia y eficiente. Esto ya es nivel calle.';
+  tip='Tip: subí la dificultad o activá el modo confianza para seguir creciendo.'}
+ const box=$('score');box.className='score show';
+ box.innerHTML='<div class="big">'+pts+' / 100 '+(inside?'✅':'')+'</div>'+
+  '<p>'+(inside?'¡Aparcado!':'Todavía no estás dentro del hueco.')+' Movimientos: <b>'+moves+'</b> · Tiempo: <b>'+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+'</b> · Choques: <b>'+crashes+'</b> · Margen final: <b>'+Math.round(m*100)+' cm</b></p>'+
+  '<p>'+analysis+'</p><p><b>'+tip+'</b></p>'+
+  '<p class="note">Tu trayectoria es la línea ámbar; la ideal, la punteada celeste. Comparalas en el dibujo.</p>';
+ speak(inside?'Aparcado. '+pts+' de 100.':'Todavía no estás dentro.');
+ if(navigator.vibrate)navigator.vibrate(inside?[60,40,60]:120);
+ draw();
+});
+$('drill').addEventListener('click',()=>{
+ const h=hist();let worst=null,worstPct=2;
+ for(const k of Object.keys(NAMES)){const e=h[k];const pct=e&&e.n?e.ok/e.n:(e?0:-1);
+  const score=e?pct:-0.5;if(score<worstPct){worstPct=score;worst=k}}
+ if(worst){$('sc').value=worst;
+  if(diffIdx<2){diffIdx++;$('gap').value=DIFFS[diffIdx].gap;$('diff').textContent='Nivel: '+DIFFS[diffIdx].n}
+  setup();
+  $('txt').textContent='🎯 Drill: '+(NAMES[worst]||worst)+'. Es tu maniobra más floja: a repetirla hasta que salga sola.';
+  window.scrollTo({top:0,behavior:'smooth'})}
+});
+$('wipe').addEventListener('click',()=>{saveHist({});renderHist()});
+$('diff').addEventListener('click',()=>{diffIdx=(diffIdx+1)%DIFFS.length;
+ $('diff').textContent='Nivel: '+DIFFS[diffIdx].n;$('gap').value=DIFFS[diffIdx].gap;setup()});
+$('conf').addEventListener('click',e=>{confMode=!confMode;
+ e.target.textContent='Modo confianza: '+(confMode?'sí':'no');e.target.classList.toggle('on',confMode);
+ $('txt').textContent=confMode?'Modo confianza: sin trayectoria ideal ni márgenes. Como en la calle.':'Ayudas visibles de nuevo.';
+ updateHud();draw()});
+$('go').addEventListener('click',play);
+$('next').addEventListener('click',()=>{clearInterval(anim);anim=null;
+ if(i<steps.length-1){i++;show()}
+ else if(steps.length){pos={...steps[i].b};$('txt').textContent='¡Aparcado! 🎉';$('ref').textContent='Ahora practicalo vos abajo.';speak('Aparcado');updateHud();draw()}});
+$('prev').addEventListener('click',()=>{clearInterval(anim);anim=null;if(i>0)i--;if(steps.length)show()});
+$('calc').addEventListener('click',()=>{clearInterval(anim);anim=null;practicing=false;trail=[{...pos}];plan()});
+$('voice').addEventListener('click',e=>{voice=!voice;
+ e.target.textContent=voice?'🔊 Voz: sí':'🔇 Voz: no';e.target.classList.toggle('on',voice);
+ if(voice)show();else if(window.speechSynthesis)speechSynthesis.cancel()});
+$('rs').addEventListener('click',()=>{resetPractice();plan()});
+$('sc').addEventListener('change',()=>{if($('sc').value==='jus')$('gap').value='0.8';if($('sc').value==='suv')$('gap').value='0.9';setup()});
+$('gap').addEventListener('change',setup);
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+ car={...PRESETS[b.dataset.preset]};
+ for(const k of['L','W','B','D','VF','VR'])$(k).value=car[k];
+ setup()}));
+for(const k of['L','W','B','D','VF','VR']){$(k).value=car[k];$(k).addEventListener('change',setup)}
+addEventListener('resize',draw);
+renderHist();steerUi();setup();
+</script>
+</body>
+</html>
