@@ -136,6 +136,41 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--panel2);font-size:13px}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
 .reveal.in{opacity:1;transform:none}
+
+/* ===== Mandos claros v2 ===== */
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:18px 0 10px}
+.step{border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;background:linear-gradient(165deg,rgba(30,41,59,.92),rgba(10,15,24,.92))}
+.step b{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(130deg,var(--am),#f59e0b);color:#081018;font-size:18px}
+.step span{font-weight:850;font-size:14.5px;line-height:1.25;display:block}
+.step small{color:var(--mut);font-size:12px}
+.bigrow{display:flex;gap:10px;margin:10px 0 4px}.bigrow>*{flex:1}
+#practiceNow{min-height:66px;font-size:21px;border-radius:18px}
+#howBtn{min-height:66px;font-size:17px;font-weight:900;border-radius:18px;flex:.62}
+.objective{margin:12px 0 0;padding:13px 16px;border-radius:16px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(140deg,rgba(69,39,4,.7),rgba(20,14,3,.65));font-size:17px;font-weight:850;text-align:center}
+.objective small{display:block;color:var(--mut);font-weight:600;font-size:13px;margin-top:2px}
+.banner{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(3,6,12,.45);pointer-events:none}
+.banner.show{display:flex}
+.banner div{font-size:clamp(38px,11vw,64px);font-weight:950;text-shadow:0 6px 30px rgba(0,0,0,.8);animation:pop .35s cubic-bezier(.2,1.4,.3,1)}
+.banner small{display:block;font-size:17px;font-weight:800;color:#fff}
+.banner.bad div{color:#fda4af}.banner.good div{color:#6ee7b7}
+.toast{display:none;margin-top:10px;padding:12px 15px;border-radius:14px;border:1px solid rgba(34,211,238,.5);background:rgba(8,47,73,.75);font-weight:750}
+.toast.show{display:block}
+.steerRow{display:grid;grid-template-columns:1fr .8fr 1fr;gap:10px;margin:8px 0}
+.steerRow button{min-height:78px;font-size:19px;font-weight:950;border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+.steerRow small,.drive small{display:block;font-size:12.5px;font-weight:700;opacity:.85;margin-top:2px}
+.drive{grid-template-columns:1fr 1fr 1fr!important}
+.drive button{min-height:92px!important;font-size:18px!important;line-height:1.15}
+#brake{background:linear-gradient(150deg,#92400e,#451a03);border-color:rgba(251,191,36,.65);color:#fff}
+.pedalLbl{text-align:center;color:var(--mut);font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 6px}
+.keys{text-align:center;color:var(--mut);font-size:13.5px;margin-top:10px}
+#tutorial{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,5,10,.82);backdrop-filter:blur(6px)}
+#tutorial.show{display:flex}
+.tutCard{max-width:460px;width:100%;border-radius:24px;padding:26px 22px;background:linear-gradient(165deg,#16233a,#0a111e);border:1px solid rgba(34,211,238,.45);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.tutCard h2{margin:0 0 14px;font-size:26px}
+.tutCard p{font-size:17.5px;margin:12px 0}
+.tutCard b.n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--am);color:#081018;margin-right:9px}
+#tutOk{width:100%;min-height:62px;font-size:19px;margin-top:14px}
+@media(max-width:480px){.steps{gap:6px}.step span{font-size:13px}.drive button{font-size:15.5px!important;min-height:88px!important}.steerRow button{font-size:16px}}
 @media(max-width:480px){.chip b{font-size:18px}#txt{font-size:16.5px}.hero{padding:34px 18px 30px}.panel{padding:17px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -154,20 +189,53 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 <a class="cta" href="#sim">▶ Entrar al simulador</a>
 </header>
 
+
+<div class="steps reveal" aria-label="Cómo se usa en 3 pasos">
+<div class="step"><b>1</b><span>Elegí la maniobra</span><small>paralelo, batería…</small></div>
+<div class="step"><b>2</b><span>Mirá la guía</span><small>la línea celeste</small></div>
+<div class="step"><b>3</b><span>Practicá manejando</span><small>con los pedales</small></div>
+</div>
+<div class="bigrow reveal"><button id="practiceNow" class="amber">▶ Practicar ahora</button><button id="howBtn">¿Cómo se usa?</button></div>
+<div class="objective reveal">🎯 Objetivo: meté el coche en la plaza <b>P</b> amarilla<small>Sin tocar los otros coches. Cuando creas que está, tocá «✔ Ya aparqué».</small></div>
 <div class="hud reveal" id="sim">
 <div class="chip" id="chipMargin"><small>Margen libre</small><b id="margin">—</b></div>
 <div class="chip"><small>Volante</small><b id="steerDeg">0°</b></div>
 <div class="chip"><small>Movimientos</small><b id="moves">0</b></div>
+<div class="chip"><small>Marcha</small><b id="gear">N</b></div>
+<div class="chip"><small>Velocidad</small><b id="speedChip">0 km/h</b></div>
 <div class="chip"><small>Tiempo</small><b id="clock">0:00</b></div>
 </div>
 
 <div class="stage reveal">
 <canvas id="c" aria-label="Vista cenital del aparcamiento"></canvas>
-<div class="verdict" id="verdict">Calculando…</div><div class="scan"></div><div class="speedo"><b id="speedo">0.0</b><small>km/h · HUD</small></div>
+<div class="verdict" id="verdict">Calculando…</div><div class="banner" id="banner"><div id="bannerTxt"></div></div><div class="scan"></div><div class="speedo"><b id="speedo">0.0</b><small>km/h · HUD</small></div>
 </div>
 
 <div class="panel reveal">
-<h2>🎯 Escenario</h2>
+<h2>🕹️ Paso 3 · Manejá vos</h2>
+<p class="pedalLbl">1 · Girá el volante</p>
+<div class="steerRow">
+<button id="steerL">◀ Girar<small>a la izquierda</small></button>
+<button id="steerC">Centrar<small>ruedas rectas</small></button>
+<button id="steerR">Girar ▶<small>a la derecha</small></button>
+</div>
+<label>Volante: <b id="stv">recto</b> <span class="note">(también podés deslizar)</span>
+<input type="range" id="st" min="-1" max="1" step="0.05" value="0"></label>
+<p class="pedalLbl">2 · Mantené apretado un pedal para moverte</p>
+<div class="drive">
+<button id="fw">▲ ACELERAR<small>hacia adelante · D</small></button>
+<button id="brake">■ FRENO<small>soltá para seguir</small></button>
+<button id="bk">▼ MARCHA ATRÁS<small>retroceder · R</small></button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<p class="keys">En teclado: <span class="kbd">←</span><span class="kbd">→</span> volante · <span class="kbd">↑</span> acelerar · <span class="kbd">↓</span> marcha atrás · <span class="kbd">Espacio</span> freno. También <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span>.</p>
+<div class="row"><button id="snd">🔕 Sonido: no</button></div>
+<div class="row"><button id="rs">↺ Reiniciar práctica</button><button id="finish" class="p">✔ Ya aparqué</button></div>
+<div class="score" id="score"></div>
+</div>
+
+<div class="panel reveal">
+<h2>🎯 Paso 1 · Elegí la maniobra</h2>
 <select id="sc" aria-label="Escenario">
 <option value="par">Paralelo · marcha atrás</option>
 <option value="parf">Paralelo · de frente</option>
@@ -187,28 +255,15 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 </div>
 
 <div class="panel reveal">
-<h2>🧭 Guía paso a paso</h2>
+<h2>🧭 Paso 2 · Mirá la guía</h2>
 <div id="say">
 <svg id="wheel" viewBox="0 0 80 80" fill="none" aria-hidden="true"><defs><radialGradient id="wg" cx="38%" cy="32%"><stop offset="0%" stop-color="#334155"/><stop offset="70%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient></defs><circle cx="40" cy="40" r="34" fill="url(#wg)" stroke="#e2e8f0" stroke-width="7"/><circle cx="40" cy="40" r="27" stroke="rgba(34,211,238,.5)" stroke-width="1.5"/><path d="M8 40h64M40 40v31" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="40" r="10" fill="#1e293b" stroke="#22d3ee" stroke-width="2"/><circle cx="40" cy="8" r="4.5" fill="#fbbf24"/></svg>
 <div><div id="txt">Calculando la maniobra…</div><div id="ref"></div></div>
 </div>
-<div class="row"><button id="prev">◀ Anterior</button><button id="go" class="p">▶ Ver paso</button><button id="next">Siguiente ▶</button></div>
-<div class="row"><button id="calc" class="amber">📍 Calcular desde donde estoy</button><button id="voice">🔇 Voz: no</button></div>
+<div class="row"><button id="prev">◀ Paso anterior</button><button id="go" class="p">▶ Ver maniobra ideal</button><button id="next">Paso siguiente ▶</button></div>
+<div class="row"><button id="calc" class="amber">📍 Estoy a medias: recalcular</button><button id="voice">🔊 Escuchar guía</button></div>
 <label>¿Te quedaste a medias? Arrastrá el coche en el dibujo hasta donde está de verdad y giralo acá: <b id="angv"></b>
 <input type="range" id="ang" min="-180" max="180" value="0"></label>
-</div>
-
-<div class="panel reveal">
-<h2>🕹️ Practicar: manejás vos</h2>
-<label>Volante <span class="note">(o flechas <span class="kbd">←</span><span class="kbd">→</span> y <span class="kbd">↑</span><span class="kbd">↓</span>)</span>: <b id="stv">recto</b>
-<input type="range" id="st" min="-1" max="1" step="0.05" value="0"></label>
-<div class="drive">
-<button id="fw">▲ Adelante</button>
-<button id="bk">▼ Marcha atrás</button>
-</div>
-<div class="row"><button id="snd">🔕 Sonido: no</button></div>
-<div class="row"><button id="rs">↺ Reiniciar práctica</button><button id="finish" class="p">✔ Ya aparqué</button></div>
-<div class="score" id="score"></div>
 </div>
 
 <div class="panel reveal">
@@ -241,6 +296,13 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 
 <footer>Hecho a mano, sin rastreadores · Fabricio Matías Toso · España</footer>
 </div>
+<div id="tutorial" role="dialog" aria-modal="true" aria-label="Cómo se usa VECTOR"><div class="tutCard">
+<h2>Así se maneja 🚗</h2>
+<p><b class="n">1</b>Elegí la maniobra: paralelo, batería, diagonal…</p>
+<p><b class="n">2</b>Mirá la línea celeste: es el camino ideal hasta la plaza <b>P</b>.</p>
+<p><b class="n">3</b>Girá con los botones ◀ ▶ y mantené apretado <b>ACELERAR</b> o <b>MARCHA ATRÁS</b>. El <b>FRENO</b> te para.</p>
+<button id="tutOk" class="amber">Entendido, a manejar</button>
+</div></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
@@ -248,7 +310,7 @@ const PRESETS={astra:{L:4.37,W:1.81,B:2.66,D:11.05,VF:0.92,VR:0.79},util:{L:4.05
 let car={...PRESETS.astra};
 try{Object.assign(car,JSON.parse(localStorage.vectorCar||'{}'))}catch(e){}
 let obs=[],goal,start,pos,view,steps=[],i=0,anim=null,voice=false,hit=false,R,rRear,idealPath=[];
-let trail=[],moves=0,lastDir=0,crashes=0,t0=null,clockInt=null,practicing=false,confMode=false,diffIdx=1;
+let trail=[],moves=0,lastDir=0,crashes=0,t0=null,clockInt=null,practicing=false,confMode=false,diffIdx=1,gear='N',braking=false,bannerTimer=null;
 const DIFFS=[{n:'fácil',gap:1.8},{n:'normal',gap:1.2},{n:'difícil',gap:0.7},{n:'extremo',gap:0.4}];
 const NAMES={par:'Paralelo marcha atrás',parf:'Paralelo de frente',bat:'Batería marcha atrás',fre:'Batería de frente',dia:'Diagonal de frente',pen:'Paralelo en pendiente',jus:'Espacio justo',suv:'Entre dos SUV'};
 const TIPS={
@@ -314,7 +376,7 @@ function setup(){
 function resetPractice(){
  clearInterval(anim);clearInterval(clockInt);anim=null;
  pos={...start};trail=[{...pos}];moves=0;lastDir=0;crashes=0;t0=null;practicing=false;hit=crash(pos);
- $('moves').textContent='0';$('clock').textContent='0:00';$('score').className='score';
+ $('moves').textContent='0';$('clock').textContent='0:00';setGear('N');braking=false;$('score').className='score';
  $('ang').value=Math.round(start.t*180/Math.PI);$('angv').textContent=Math.round(start.t*180/Math.PI)+'°';
  updateHud();draw();
 }
@@ -351,6 +413,12 @@ function plan(){
   show();
  },30);
 }
+function showBanner(txt,sub,cls,ms){const b=$('banner');b.className='banner show '+cls;
+ $('bannerTxt').innerHTML=txt+(sub?'<small>'+sub+'</small>':'');
+ clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.className='banner',ms||1600)}
+function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');
+ clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),4200)}
+function setGear(gr){gear=gr;const el=$('gear');if(el)el.textContent=gr}
 function speak(t){if(voice&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.02;speechSynthesis.speak(u)}}
 function show(){
  const p=steps[i];
@@ -506,14 +574,14 @@ function draw(now){
  g.fillStyle=vg;g.fillRect(0,0,w,hh);
  // HUD velocidad
  speedKmh+=(((practicing||anim)?4.2:0)-speedKmh)*.06;
- const sp=$('speedo');if(sp)sp.textContent=speedKmh.toFixed(1);
+ const sp=$('speedo');if(sp)sp.textContent=speedKmh.toFixed(1);const scEl=$('speedChip');if(scEl)scEl.textContent=(braking?0:speedKmh).toFixed(0)+' km/h';
 }
 function spawnParts(n,color){for(let k=0;k<n;k++)parts.push({x:pos.x,y:pos.y,
  vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,r:1.6+Math.random()*2.6,t:performance.now(),c:color})}
 (function loop(now){requestAnimationFrame(loop);if(pos&&view)draw(now)})(performance.now());
 
 function manual(){clearInterval(anim);anim=null;steps=[];idealPath=[];hit=crash(pos);
- $('txt').textContent='Posición cambiada. Practicá o tocá «Calcular desde donde estoy».';$('ref').textContent='';
+ $('txt').textContent='Posición cambiada. Practicá con los pedales o tocá «Estoy a medias: recalcular».';$('ref').textContent='';
  updateHud();draw()}
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
@@ -525,14 +593,15 @@ function startClock(){if(t0)return;t0=Date.now();
  clockInt=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);
   $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)}
 function driveStep(dir){
- practicing=true;startClock();
+ if(braking){toast('Estás frenando. Soltá el FRENO para moverte.');return}
+ practicing=true;startClock();setGear(dir>0?'D':'R');
  if(lastDir&&dir!==lastDir){moves++;$('moves').textContent=moves}
  if(!lastDir){moves=1;$('moves').textContent=1}
  lastDir=dir;
  const steer=+$('st').value;
  const q=move(pos,dir*0.055,-steer/R);
  if(crash(q)){if(!hit){crashes++;if(navigator.vibrate)navigator.vibrate([80,40,120])}
-  hit=true;spawnParts(16,'251,113,133');beep(140,.18,'sawtooth');$('txt').textContent='💥 ¡Toque! Cambiá el volante o la dirección.';$('ref').textContent='En la calle eso era chapa. Acá es gratis: aprendé del ángulo.'}
+  hit=true;showBanner('💥 ¡Choque!','Cambiá el volante o la dirección','bad',1500);spawnParts(16,'251,113,133');beep(140,.18,'sawtooth');$('txt').textContent='💥 ¡Toque! Cambiá el volante o la dirección.';$('ref').textContent='En la calle eso era chapa. Acá es gratis: aprendé del ángulo.'}
  else{pos=q;hit=false;trail.push({...pos});if(trail.length>4000)trail.shift()}
  updateHud();draw();
 }
@@ -542,18 +611,45 @@ function hold(b,dir){let t=null;const stop=()=>{clearInterval(t);t=null};
  b.addEventListener('contextmenu',e=>e.preventDefault())}
 hold($('fw'),1);hold($('bk'),-1);
 const keys={};
+const KEYMAP={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'U',w:'U',W:'U',ArrowDown:'D',s:'D',S:'D',' ':'B'};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
- if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=true}});
-addEventListener('keyup',e=>keys[e.key]=false);
-setInterval(()=>{if(keys.ArrowLeft)$('st').value=Math.max(-1,+$('st').value-0.08);
- if(keys.ArrowRight)$('st').value=Math.min(1,+$('st').value+0.08);
- if(keys.ArrowLeft||keys.ArrowRight)steerUi();
- if(keys.ArrowUp)driveStep(1);if(keys.ArrowDown)driveStep(-1)},55);
+ const k=KEYMAP[e.key];if(k){e.preventDefault();keys[k]=true}});
+addEventListener('keyup',e=>{const k=KEYMAP[e.key];if(k)keys[k]=false});
+setInterval(()=>{braking=!!keys.B||brakeHeld;
+ if(keys.L)$('st').value=Math.max(-1,+$('st').value-0.08);
+ if(keys.R)$('st').value=Math.min(1,+$('st').value+0.08);
+ if(keys.L||keys.R)steerUi();
+ if(keys.U)driveStep(1);if(keys.D)driveStep(-1)},55);
 function steerUi(){const v=+$('st').value,deg=Math.round(v*540);
  $('stv').textContent=v===0?'recto':(v<0?'izquierda ':'derecha ')+Math.abs(deg)+'°';
  $('steerDeg').textContent=(deg>0?'+':'')+deg+'°';
  $('wheel').style.transform='rotate('+(v*135)+'deg)'}
 $('st').addEventListener('input',steerUi);
+let brakeHeld=false,steerInt=null;
+function steerHold(btn,delta){const start=e=>{e.preventDefault();clearInterval(steerInt);
+  const step=()=>{$('st').value=Math.max(-1,Math.min(1,+$('st').value+delta));steerUi()};step();steerInt=setInterval(step,60)};
+ const stop=()=>clearInterval(steerInt);
+ btn.addEventListener('pointerdown',start);
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop));
+ btn.addEventListener('contextmenu',e=>e.preventDefault())}
+steerHold($('steerL'),-0.12);steerHold($('steerR'),0.12);
+$('steerC').addEventListener('click',()=>{$('st').value=0;steerUi();toast('Volante centrado: ruedas rectas.')});
+const brakeBtn=$('brake');
+brakeBtn.addEventListener('pointerdown',e=>{e.preventDefault();brakeHeld=true;braking=true;setGear('N');toast('Frenando. Soltá el FRENO y apretá un pedal para moverte.')});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>brakeBtn.addEventListener(ev,()=>{brakeHeld=false;braking=false}));
+brakeBtn.addEventListener('contextmenu',e=>e.preventDefault());
+function openTutorial(){$('tutorial').classList.add('show')}
+function closeTutorial(){$('tutorial').classList.remove('show');try{localStorage.vectorTutorialV1='1'}catch(e){}}
+$('howBtn').addEventListener('click',openTutorial);
+$('tutOk').addEventListener('click',()=>{closeTutorial();
+ document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'center'});
+ toast('Girá con ◀ ▶ y mantené apretado ACELERAR o MARCHA ATRÁS.')});
+$('practiceNow').addEventListener('click',()=>{
+ practicing=true;setGear('N');
+ document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'center'});
+ toast('Objetivo: meté el coche en la plaza P. Girá con ◀ ▶ y mantené apretado un pedal.');
+ if(navigator.vibrate)navigator.vibrate(40)});
+try{if(!localStorage.vectorTutorialV1)setTimeout(openTutorial,600)}catch(e){}
 function hist(){try{return JSON.parse(localStorage.vectorHist||'{}')}catch(e){return{}}}
 function saveHist(h){try{localStorage.vectorHist=JSON.stringify(h)}catch(e){}}
 function renderHist(){
@@ -590,6 +686,7 @@ $('finish').addEventListener('click',()=>{
   '<p>'+(inside?'¡Aparcado!':'Todavía no estás dentro del hueco.')+' Movimientos: <b>'+moves+'</b> · Tiempo: <b>'+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+'</b> · Choques: <b>'+crashes+'</b> · Margen final: <b>'+Math.round(m*100)+' cm</b></p>'+
   '<p>'+analysis+'</p><p><b>'+tip+'</b></p>'+
   '<p class="note">Tu trayectoria es la línea ámbar; la ideal, la punteada celeste. Comparalas en el dibujo.</p>';
+ showBanner(inside?'🎉 ¡Aparcado!':'Todavía no',inside?pts+' / 100 puntos':'Seguí: la plaza es la P amarilla',inside?'good':'bad',2200);
  speak(inside?'Aparcado. '+pts+' de 100.':'Todavía no estás dentro.');if(inside){spawnParts(34,'52,211,153');beep(880,.22,'sine')}
  if(navigator.vibrate)navigator.vibrate(inside?[60,40,60]:120);
  draw();
@@ -611,14 +708,17 @@ $('conf').addEventListener('click',e=>{confMode=!confMode;
  e.target.textContent='Modo confianza: '+(confMode?'sí':'no');e.target.classList.toggle('on',confMode);
  $('txt').textContent=confMode?'Modo confianza: sin trayectoria ideal ni márgenes. Como en la calle.':'Ayudas visibles de nuevo.';
  updateHud();draw()});
-$('go').addEventListener('click',play);
+$('go').addEventListener('click',()=>{if(!steps.length){toast('Esperá a que se calcule la maniobra ideal…');return}
+ i=0;show();const chain=()=>{play();const wait=setInterval(()=>{if(!anim){clearInterval(wait);
+  if(i<steps.length-1){i++;show();chain()}
+  else showBanner('🎉 ¡Aparcado!','Esa es la maniobra ideal. Ahora vos: ▶ Practicar ahora','good',2200)}},120)};chain()});
 $('next').addEventListener('click',()=>{clearInterval(anim);anim=null;
  if(i<steps.length-1){i++;show()}
  else if(steps.length){pos={...steps[i].b};$('txt').textContent='¡Aparcado! 🎉';$('ref').textContent='Ahora practicalo vos abajo.';speak('Aparcado');updateHud();draw()}});
 $('prev').addEventListener('click',()=>{clearInterval(anim);anim=null;if(i>0)i--;if(steps.length)show()});
 $('calc').addEventListener('click',()=>{clearInterval(anim);anim=null;practicing=false;trail=[{...pos}];plan()});
 $('voice').addEventListener('click',e=>{voice=!voice;
- e.target.textContent=voice?'🔊 Voz: sí':'🔇 Voz: no';e.target.classList.toggle('on',voice);
+ e.target.textContent=voice?'🔊 Guía con voz: sí':'🔊 Escuchar guía';e.target.classList.toggle('on',voice);
  if(voice)show();else if(window.speechSynthesis)speechSynthesis.cancel()});
 $('rs').addEventListener('click',()=>{resetPractice();plan()});
 $('sc').addEventListener('change',()=>{if($('sc').value==='jus')$('gap').value='0.8';if($('sc').value==='suv')$('gap').value='0.9';setup()});
