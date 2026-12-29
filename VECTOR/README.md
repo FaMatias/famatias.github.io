@@ -12,7 +12,9 @@ Es un entrenador que vive en el navegador:
 - **Modo práctica jugable**: controles táctiles o teclado, puntuación por movimientos, tiempo, choques y margen final, con análisis de tu error principal.
 - **Entrenamiento**: historial de maestría por maniobra, drill de tu debilidad, niveles de dificultad y modo confianza que te saca las ayudas.
 - **Biblioteca de trucos** para cada caso, incluida pendiente, noche y lluvia.
+- **Medir el hueco con la cámara**: marcás los extremos del hueco y de una referencia de tamaño conocido, estima el largo por proporción y lo carga en el simulador. Es una estimación, no realidad aumentada: depende de la referencia y el ángulo. No se guarda ni se sube ninguna imagen.
+- **App para Android**: APK instalable (versión 1.0, 17 KB, Android 8+) desde la propia página. Carga la web en vivo, así cada mejora llega sola.
 
-Siendo honesto: no ve el espacio real con la cámara ni hace magia con realidad aumentada. Es un simulador para estudiar la maniobra con el coche parado y practicar hasta que salga sola. En la calle, espejos y cabeza girada, y nunca mirar la pantalla mientras el coche se mueve.
+Siendo honesto: el medidor con cámara solo estima por proporción, no hace magia con realidad aumentada ni da precisión centimétrica. Es un simulador para estudiar la maniobra con el coche parado y practicar hasta que salga sola. En la calle, espejos y cabeza girada, y nunca mirar la pantalla mientras el coche se mueve.
 
 Sin registro, sin claves, sin rastreadores. Un solo archivo HTML.

@@ -177,6 +177,15 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 .tiltBar{position:relative;height:18px;border-radius:99px;background:#0d1420;border:1px solid var(--line);margin-top:8px;overflow:hidden}
 .tiltBar i{position:absolute;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;border-radius:99px;background:var(--am);box-shadow:0 0 14px rgba(251,191,36,.9);transition:left .08s linear}
 .tiltBar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+
+.camStage{position:relative;border-radius:16px;overflow:hidden;background:#020617;aspect-ratio:4/3;display:none;margin:10px 0}
+.camStage.on{display:block}
+.camStage video{width:100%;height:100%;object-fit:cover;display:block}
+.camStage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mark{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font-size:12px;font-weight:900;color:#020617;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.mark.hueco{background:#fbbf24}.mark.ref{background:#22d3ee}
+.camStep{font-size:17px;font-weight:800;line-height:1.35;margin:10px 0}
+.camResult{font-size:18px;font-weight:900;margin:10px 0;color:#a5f3fc}
 @media(max-width:480px){.steps{gap:6px}.step span{font-size:13px}.drive button{font-size:15.5px!important;min-height:88px!important}.steerRow button{font-size:16px}}
 @media(max-width:480px){.chip b{font-size:18px}#txt{font-size:16.5px}.hero{padding:34px 18px 30px}.panel{padding:17px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
@@ -193,7 +202,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 <div class="hstat"><b data-count="100">0</b><small>Puntos en juego</small></div>
 <div class="hstat"><b><span data-count="60">0</span> fps</b><small>Simulación</small></div>
 </div>
-<a class="cta" href="#sim">▶ Entrar al simulador</a>
+<a class="cta" href="#sim">▶ Entrar al simulador</a> <a class="cta" href="#descargar-apk">⬇ App Android (APK)</a>
 </header>
 
 
@@ -265,6 +274,33 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 </div>
 </div>
 
+
+<div class="panel reveal" id="medir">
+<h2>📷 Medir el hueco con la cámara</h2>
+<p class="note">Primer paso de la etapa 3, honesto: esto <b>estima</b> el largo del hueco comparándolo en la foto con algo de tamaño conocido. No es realidad aumentada ni precisión centimétrica: depende de la referencia, de que ambos estén a la misma distancia y del ángulo. La cámara solo se abre cuando tocás el botón, y <b>no se guarda ni se sube ninguna imagen</b>.</p>
+<button id="camBtn" class="amber">📷 Abrir cámara y medir</button>
+<div class="camStage" id="camStage">
+<video id="camVideo" playsinline muted autoplay></video>
+<svg id="camSvg" preserveAspectRatio="none"></svg>
+<div id="camMarks"></div>
+</div>
+<p class="camStep" id="camStep">Parate de frente al hueco, con el coche parado. La referencia tiene que estar a la misma distancia que el hueco: por ejemplo, el coche de al lado.</p>
+<label>Referencia de tamaño conocido
+<select id="refKind">
+<option value="4.40">Largo de un coche compacto (4,40 m)</option>
+<option value="4.37">Largo de un Opel Astra K (4,37 m)</option>
+<option value="1.80">Ancho de un coche (1,80 m)</option>
+<option value="1.00">Un metro / baldosa grande (1,00 m)</option>
+<option value="0.75">Un paso tuyo (0,75 m)</option>
+<option value="0.086">Tarjeta bancaria (8,6 cm)</option>
+</select></label>
+<label>O escribí tu referencia exacta (m)<input type="number" id="refMeters" step="0.01" min="0.03" max="10" value="4.40"></label>
+<div class="row"><button id="camReset">↺ Borrar marcas</button><button id="camStop">⏹ Cerrar cámara</button></div>
+<p class="camResult" id="camResult"></p>
+<button id="camApply" class="amber" disabled>✔ Cargar esta medida en el simulador</button>
+<p class="note">Cómo se marca: tocá en la imagen los <b>2 extremos del hueco</b> (amarillo) y después los <b>2 extremos de la referencia</b> (celeste). Con eso calculo la proporción y te digo si tu coche entra.</p>
+</div>
+
 <div class="panel reveal">
 <h2>🧭 Paso 2 · Mirá la guía</h2>
 <div id="say">
@@ -303,7 +339,15 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 <details><summary>📚 Biblioteca de trucos</summary><div id="tips"></div></details>
 </div>
 
-<div class="warnbox reveal">⚠️ <b>Honesto:</b> VECTOR es un entrenador y simulador. No ve el espacio real con la cámara ni promete realidad aumentada: la maniobra se calcula con las medidas de tu coche y el hueco que vos le decís. En la calle, estudiá el paso <b>antes</b> de moverte, usá voz y vibración, y nunca mires la pantalla mientras el coche se mueve. Espejos y cabeza girada, siempre.</div>
+
+<div class="panel reveal" id="descargar-apk">
+<h2>📱 App para Android</h2>
+<p>VECTOR también como app instalable: pantalla completa, inclinación, vibración y voz. <b>Versión 1.0 · 17 KB · Android 8.0 o superior.</b> Carga la web en vivo, así cada mejora llega sola sin reinstalar.</p>
+<button id="apkBtn" class="amber">⬇ Descargar VECTOR.apk</button>
+<p class="note">Al instalarla, Android te va a pedir permitir «instalar apps desconocidas» para tu navegador: es normal fuera de Play Store, aceptalo solo para esto. Si la descarga no arranca, <a href="VECTOR.apk.b64" download>descargá el archivo codificado</a> y avisame.</p>
+</div>
+
+<div class="warnbox reveal">⚠️ <b>Honesto:</b> VECTOR es un entrenador y simulador. El medidor con cámara solo estima el hueco por proporción y no promete realidad aumentada ni precisión centimétrica: la maniobra se calcula con las medidas de tu coche y el hueco que vos le decís. En la calle, estudiá el paso <b>antes</b> de moverte, usá voz y vibración, y nunca mires la pantalla mientras el coche se mueve. Espejos y cabeza girada, siempre.</div>
 
 <footer>Hecho a mano, sin rastreadores · Fabricio Matías Toso · España</footer>
 </div>
@@ -813,6 +857,81 @@ addEventListener('scroll',()=>{const y=scrollY;if(y<520)hero.style.transform='tr
 hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),
  dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
  hero.style.backgroundPosition=(50+dx*8)+'% '+(50+dy*8)+'%'});
+
+
+// ===== Medir el hueco con la cámara (estimación por proporción) + descarga APK =====
+let camStream=null,camPts=[],camMeasured=null;
+const camSteps=['Tocá el extremo 1 del hueco (amarillo).','Tocá el extremo 2 del hueco (amarillo).','Ahora tocá el extremo 1 de la referencia (celeste).','Tocá el extremo 2 de la referencia (celeste).'];
+function camDraw(){
+ const box=$('camMarks'),svg=$('camSvg');box.innerHTML='';
+ camPts.forEach((pt,i)=>{const d=document.createElement('div');d.className='mark '+(i<2?'hueco':'ref');
+  d.style.left=(pt.x*100)+'%';d.style.top=(pt.y*100)+'%';d.textContent=i+1;box.appendChild(d)});
+ const line=(a,b,c)=>a&&b?'<line x1="'+a.x*100+'" y1="'+a.y*100+'" x2="'+b.x*100+'" y2="'+b.y*100+'" stroke="'+c+'" stroke-width="1.2" vector-effect="non-scaling-stroke"/>':'';
+ svg.setAttribute('viewBox','0 0 100 100');
+ svg.innerHTML=line(camPts[0],camPts[1],'#fbbf24')+line(camPts[2],camPts[3],'#22d3ee');
+ $('camStep').textContent=camPts.length<4?camSteps[camPts.length]:'¡Listo! Revisá el resultado y cargalo en el simulador.';
+ if(camPts.length===4){
+  const stage=$('camStage').getBoundingClientRect();
+  const px=(a,b)=>Math.hypot((a.x-b.x)*stage.width,(a.y-b.y)*stage.height);
+  const refM=+$('refMeters').value||0,refPx=px(camPts[2],camPts[3]),gapPx=px(camPts[0],camPts[1]);
+  if(refPx>8&&refM>0){camMeasured=gapPx/refPx*refM;
+   $('camResult').textContent='Hueco estimado: ≈ '+camMeasured.toFixed(2)+' m (tu coche mide '+car.L.toFixed(2)+' m de largo). Es una estimación: si la referencia no estaba a la misma distancia, puede fallar.';
+   $('camApply').disabled=false;
+  }else{$('camResult').textContent='La referencia quedó muy chica en pantalla. Acercate y marcá de nuevo.';camMeasured=null;$('camApply').disabled=true}
+ }else{$('camResult').textContent='';camMeasured=null;$('camApply').disabled=true}
+}
+async function camOpen(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  $('camStep').textContent='Este navegador no da acceso a la cámara. Probá desde Chrome en el móvil, con la página en https.';return}
+ try{
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  $('camVideo').srcObject=camStream;$('camStage').classList.add('on');
+  camPts=[];camDraw();
+ }catch(e){
+  $('camStep').textContent='No pude abrir la cámara: puede que hayas denegado el permiso o que otra app la esté usando. Revisá el permiso de cámara del navegador y probá de nuevo.'}
+}
+function camClose(){
+ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
+ $('camStage').classList.remove('on');
+}
+$('camBtn').addEventListener('click',camOpen);
+$('camStop').addEventListener('click',()=>{camClose();$('camStep').textContent='Cámara cerrada. No se guardó ninguna imagen.'});
+$('camReset').addEventListener('click',()=>{camPts=[];camDraw()});
+$('refKind').addEventListener('change',e=>{$('refMeters').value=e.target.value;camDraw()});
+$('refMeters').addEventListener('change',camDraw);
+$('camStage').addEventListener('pointerdown',e=>{
+ if(camPts.length>=4)return;
+ const r=$('camStage').getBoundingClientRect();
+ camPts.push({x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))});
+ if(navigator.vibrate)navigator.vibrate(30);
+ camDraw();
+});
+$('camApply').addEventListener('click',()=>{
+ if(!camMeasured)return;
+ const s=$('sc').value,side=(s==='bat'||s==='fre'||s==='dia');
+ let extra=side?(camMeasured-car.W)/0.8:camMeasured-car.L;
+ const clamped=Math.min(2.4,Math.max(0.3,extra));
+ $('gap').value=clamped.toFixed(1);setup();
+ $('camResult').textContent='Cargado: hueco ≈ '+camMeasured.toFixed(2)+' m → '+$('verdict').textContent+
+  (extra<0.3?' Ojo: sobra menos de 0,30 m, en la calle es casi imposible.':'')+
+  (extra>2.4?' Sobran más de 2,4 m: entra de sobra.':'');
+ camClose();
+ document.getElementById('sim').scrollIntoView({behavior:'smooth'});
+});
+$('apkBtn').addEventListener('click',async()=>{
+ const btn=$('apkBtn');btn.disabled=true;btn.textContent='Preparando descarga…';
+ try{
+  const t=await (await fetch('VECTOR.apk.b64')).text();
+  const bin=atob(t.replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+  a.download='VECTOR.apk';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  btn.textContent='⬇ Descargar VECTOR.apk';
+ }catch(e){btn.textContent='No se pudo: probá el enlace de abajo'}
+ btn.disabled=false;
+});
 
 renderHist();steerUi();setup();
 </script>
