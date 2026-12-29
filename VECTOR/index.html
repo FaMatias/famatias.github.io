@@ -170,6 +170,13 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 .tutCard p{font-size:17.5px;margin:12px 0}
 .tutCard b.n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--am);color:#081018;margin-right:9px}
 #tutOk{width:100%;min-height:62px;font-size:19px;margin-top:14px}
+#tiltBtn{width:100%;min-height:62px;font-size:18px;font-weight:950;border-radius:18px;margin-top:10px}
+#tiltBtn.on{outline:2px solid var(--gr);outline-offset:1px}
+.tiltMeter{display:none;margin-top:10px;padding:12px 14px;border-radius:16px;border:1px solid rgba(52,211,153,.5);background:rgba(6,40,30,.55);text-align:center;font-weight:850}
+.tiltMeter.show{display:block}
+.tiltBar{position:relative;height:18px;border-radius:99px;background:#0d1420;border:1px solid var(--line);margin-top:8px;overflow:hidden}
+.tiltBar i{position:absolute;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;border-radius:99px;background:var(--am);box-shadow:0 0 14px rgba(251,191,36,.9);transition:left .08s linear}
+.tiltBar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
 @media(max-width:480px){.steps{gap:6px}.step span{font-size:13px}.drive button{font-size:15.5px!important;min-height:88px!important}.steerRow button{font-size:16px}}
 @media(max-width:480px){.chip b{font-size:18px}#txt{font-size:16.5px}.hero{padding:34px 18px 30px}.panel{padding:17px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
@@ -227,6 +234,10 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 <button id="brake">■ FRENO<small>soltá para seguir</small></button>
 <button id="bk">▼ MARCHA ATRÁS<small>retroceder · R</small></button>
 </div>
+<button id="tiltBtn">📱 Activar volante por inclinación</button>
+<div class="tiltMeter" id="tiltMeter">Inclinación: <span id="tiltDeg">0°</span> · Volante: <span id="tiltSteer">recto</span>
+<div class="tiltBar"><i id="tiltNeedle"></i></div>
+<small class="note">Incliná el móvil a izquierda o derecha como un volante. El cero se calibró al activar.</small></div>
 <div class="toast" id="toast" role="status"></div>
 <p class="keys">En teclado: <span class="kbd">←</span><span class="kbd">→</span> volante · <span class="kbd">↑</span> acelerar · <span class="kbd">↓</span> marcha atrás · <span class="kbd">Espacio</span> freno. También <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span>.</p>
 <div class="row"><button id="snd">🔕 Sonido: no</button></div>
@@ -301,6 +312,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
 <p><b class="n">1</b>Elegí la maniobra: paralelo, batería, diagonal…</p>
 <p><b class="n">2</b>Mirá la línea celeste: es el camino ideal hasta la plaza <b>P</b>.</p>
 <p><b class="n">3</b>Girá con los botones ◀ ▶ y mantené apretado <b>ACELERAR</b> o <b>MARCHA ATRÁS</b>. El <b>FRENO</b> te para.</p>
+<p>📱 ¿Querés girar inclinando el móvil como un volante? Tocá <b>«Activar volante por inclinación»</b> bajo los pedales.</p>
 <button id="tutOk" class="amber">Entendido, a manejar</button>
 </div></div>
 <script>
@@ -650,6 +662,57 @@ $('practiceNow').addEventListener('click',()=>{
  toast('Objetivo: meté el coche en la plaza P. Girá con ◀ ▶ y mantené apretado un pedal.');
  if(navigator.vibrate)navigator.vibrate(40)});
 try{if(!localStorage.vectorTutorialV1)setTimeout(openTutorial,600)}catch(e){}
+// ===== Volante por inclinación del móvil =====
+let tiltOn=false,tiltZero=null,tiltSmooth=0,tiltLastGamma=null;
+function tiltAngle(e){
+ // gamma: inclinación izquierda/derecha en vertical; en horizontal manda beta
+ const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+ if(Math.abs(ang)===90&&e.beta!=null)return ang>0?-e.beta:e.beta;
+ return e.gamma;
+}
+function onTilt(e){
+ const g=tiltAngle(e);if(g==null||isNaN(g))return;
+ tiltLastGamma=g;
+ if(tiltZero===null){tiltZero=g;tiltSmooth=0}
+ let d=g-tiltZero;
+ while(d>180)d-=360;while(d<-180)d+=360;
+ if(Math.abs(d)<3)d=0; // zona muerta
+ const target=Math.max(-1,Math.min(1,d/32)); // 32° de inclinación = volante a tope
+ tiltSmooth+=(target-tiltSmooth)*0.22; // suavizado
+ if(Math.abs(tiltSmooth)<0.02)tiltSmooth=0;
+ $('st').value=tiltSmooth.toFixed(3);steerUi();
+ $('tiltDeg').textContent=Math.round(d)+'°';
+ $('tiltSteer').textContent=$('stv').textContent;
+ $('tiltNeedle').style.left=(50+tiltSmooth*48)+'%';
+}
+function tiltOff(msg){
+ tiltOn=false;tiltZero=null;tiltSmooth=0;
+ removeEventListener('deviceorientation',onTilt);
+ const b=$('tiltBtn');b.textContent='📱 Activar volante por inclinación';b.classList.remove('on');
+ $('tiltMeter').classList.remove('show');
+ $('st').value=0;steerUi();
+ if(msg)toast(msg);
+}
+async function tiltToggle(){
+ if(tiltOn){tiltOff('Volante por inclinación apagado. Seguís con los botones ◀ ▶.');return}
+ if(!('DeviceOrientationEvent' in window)){
+  toast('Este navegador no permite usar la inclinación. Seguís con los botones ◀ ▶, que funcionan igual.');return}
+ try{
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+   const r=await DeviceOrientationEvent.requestPermission();
+   if(r!=='granted'){toast('No diste permiso para la inclinación. No pasa nada: seguís con los botones ◀ ▶.');return}
+  }
+ }catch(err){toast('El navegador no dejó activar la inclinación. Seguís con los botones ◀ ▶.');return}
+ tiltOn=true;tiltZero=null;tiltSmooth=0;tiltLastGamma=null;
+ addEventListener('deviceorientation',onTilt);
+ const b=$('tiltBtn');b.textContent='📱 Desactivar volante por inclinación';b.classList.add('on');
+ $('tiltMeter').classList.add('show');
+ toast('Volante por inclinación activado y calibrado: así como tenés el móvil ahora es «recto». Incliná a izquierda o derecha para girar.');
+ setTimeout(()=>{if(tiltOn&&tiltLastGamma===null)
+  tiltOff('No llegan datos de inclinación en este dispositivo. Seguís con los botones ◀ ▶.')},3500);
+ if(navigator.vibrate)navigator.vibrate(50);
+}
+$('tiltBtn').addEventListener('click',tiltToggle);
 function hist(){try{return JSON.parse(localStorage.vectorHist||'{}')}catch(e){return{}}}
 function saveHist(h){try{localStorage.vectorHist=JSON.stringify(h)}catch(e){}}
 function renderHist(){
