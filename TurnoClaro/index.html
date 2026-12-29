@@ -1,54 +1,296 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TurnoClaro — relevos sin papel perdido</title><meta name="description" content="Parte de relevo digital para plantas, almacenes, kioscos y pymes con turnos. Demo local, sin registro."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#123332"><link rel="icon" href="icon.svg"><style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#e8dfc9;color:#17302e;background-image:repeating-linear-gradient(0deg,transparent 0 31px,#00000010 32px)}
-header{background:#123332;color:#fff7df;padding:28px 5vw 70px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
-h1{font-size:clamp(3rem,10vw,7rem);line-height:.85;margin:.1em 0;font-style:italic}h1 span{color:#ffb703}.tag{font-family:Arial;letter-spacing:.18em;text-transform:uppercase}
-main{max-width:1180px;margin:-38px auto 50px;padding:0 16px}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
-.card{background:#fffdf4;border:2px solid #17302e;box-shadow:8px 8px 0 #17302e;padding:22px;border-radius:4px}.stamp{display:inline-block;border:3px double #b33a2b;color:#b33a2b;padding:4px 10px;transform:rotate(-3deg);font-family:Arial;font-weight:900;letter-spacing:.1em}
-label{font-family:Arial;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}input,select,textarea{width:100%;padding:12px;margin:5px 0 14px;border:1.5px solid #17302e;background:#fff;font:16px Arial;border-radius:3px}textarea{min-height:82px}
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TurnoClaro — el relevo firmado, sin papel perdido</title>
+<meta name="description" content="Parte de relevo digital para planta, almacén, kiosco y pymes con turnos: incidencias, caja, faltantes, foto y firmas. Sin registro, datos en tu equipo.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c2422"><link rel="icon" href="icon.svg">
+<style>
+:root{--ink:#10201e;--teal:#0c2422;--teal2:#123332;--paper:#fffdf4;--cream:#f3ead2;--amber:#ffb703;--mint:#2a9d8f;--red:#c0392b;--line:#17302e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--cream);color:var(--ink);background-image:repeating-linear-gradient(0deg,transparent 0 31px,#17302e12 32px)}
+header{background:radial-gradient(900px 420px at 85% -10%,#2a9d8f66,transparent 60%),linear-gradient(160deg,var(--teal),var(--teal2));color:#fff7df;padding:34px 5vw 86px;clip-path:polygon(0 0,100% 0,100% 90%,0 100%);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;inset:auto -10% -46px -10%;height:70px;background:repeating-linear-gradient(90deg,var(--amber) 0 34px,transparent 34px 68px);opacity:.16;transform:rotate(-2deg)}
+.tag{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--amber)}
+h1{font-family:Georgia,serif;font-style:italic;font-size:clamp(3.2rem,11vw,7rem);line-height:.85;margin:.12em 0}h1 span{color:var(--amber)}
+.big{font-size:clamp(1.05rem,2.6vw,1.35rem);line-height:1.45;max-width:640px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+.cta{display:inline-block;background:var(--amber);color:var(--ink);font-weight:900;padding:14px 20px;border-radius:999px;text-decoration:none;border:2px solid #00000033;box-shadow:0 10px 24px #0006}
+.cta.alt{background:transparent;color:#fff7df;border-color:#fff7df88;box-shadow:none}
+main{max-width:1180px;margin:-46px auto 60px;padding:0 14px;position:relative;z-index:3}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}}
+.step{background:var(--teal);color:#fff7df;border-radius:16px;padding:14px 16px;box-shadow:0 12px 26px #0c242244}
+.step b{display:block;font-size:1.5rem;color:var(--amber)}.step span{font-weight:700}
+.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;align-items:start}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:8px 8px 0 var(--line);padding:22px;border-radius:18px;margin-bottom:18px}
+.stamp{display:inline-block;border:3px double var(--red);color:var(--red);padding:4px 12px;transform:rotate(-3deg);font-weight:900;letter-spacing:.12em;border-radius:6px}
+label{display:block;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-top:14px}
+input,select,textarea{width:100%;padding:13px;margin-top:5px;border:1.5px solid var(--line);background:#fff;font:16px system-ui;border-radius:12px;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid #ffb70388;border-color:var(--amber)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
-button{font:800 15px Arial;padding:13px 18px;border:2px solid #17302e;background:#ffb703;cursor:pointer;box-shadow:4px 4px 0 #17302e}button:active{transform:translate(3px,3px);box-shadow:1px 1px 0}.ghost{background:#fff}.modes{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.modes button.on{background:#2a9d8f;color:white}
-canvas.sig{width:100%;height:130px;background:#fff;border:2px dashed #17302e;touch-action:none}.money{font-size:2rem;font-weight:bold}.ok{color:#177245}.bad{color:#b33a2b}
-.hist article{border-top:2px dotted #17302e;padding:12px 0;font-family:Arial}.pill{background:#17302e;color:#fff;padding:3px 8px;border-radius:99px;font-size:.75rem}
-#photoPreview{max-width:100%;display:none;border:2px solid #17302e}.note{font-family:Arial;line-height:1.5}.big{font-size:1.25rem;line-height:1.45}
-@media print{header,.noPrint{display:none}main{margin:0}.card{box-shadow:none}}
+button{font:800 15px system-ui;padding:13px 18px;border:2px solid var(--line);background:var(--amber);color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--line);border-radius:14px;min-height:48px}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0}button:disabled{opacity:.55}
+.ghost{background:#fff}.mint{background:var(--mint);color:#fff}.dark{background:var(--teal);color:#fff7df}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.modes button{background:#fff}.modes button.on{background:var(--mint);color:#fff}
+canvas.sig{width:100%;height:140px;background:#fff;border:2px dashed var(--line);touch-action:none;border-radius:12px}
+.money{font-size:2rem;font-weight:900}.ok{color:#177245}.bad{color:var(--red)}
+.note{line-height:1.55}.small{font-size:.88rem;opacity:.85}
+#photoPreview{max-width:100%;display:none;border:2px solid var(--line);border-radius:12px;margin-top:8px}
+.checks{display:grid;gap:8px;margin-top:8px}.checks label{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:1rem;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin:0}
+.checks input{width:22px;height:22px;margin:0;accent-color:var(--mint)}
+.sev{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sev button{background:#fff;padding:10px 14px;min-height:44px}
+.sev button.on[data-sev="Sin incidencia"]{background:var(--mint);color:#fff}
+.sev button.on[data-sev="Leve"]{background:#f4d35e}.sev button.on[data-sev="Media"]{background:#f08c00;color:#fff}
+.sev button.on[data-sev="Alta — avisar ya"]{background:var(--red);color:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.actions button{flex:1 1 160px}
+#msg{font-weight:700;min-height:1.4em}
+.hist article{border-top:2px dotted var(--line);padding:14px 0}
+.pill{background:var(--teal);color:#fff;padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:800}
+.pill.alta{background:var(--red)}.pill.media{background:#f08c00}.pill.leve{background:#b7950b}
+.hist img{max-width:100%;border-radius:10px;margin-top:8px}
+.hist .mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hist .mini button{padding:8px 12px;min-height:40px;font-size:13px;box-shadow:3px 3px 0 var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats div{background:var(--teal);color:#fff7df;border-radius:14px;padding:14px 6px}.stats b{display:block;font-size:1.7rem;color:var(--amber)}
+#tutorial{position:fixed;inset:0;background:#0c2422d9;display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+#tutorial .box{background:var(--paper);max-width:440px;width:100%;border-radius:22px;padding:28px;border:2px solid var(--line);box-shadow:10px 10px 0 #000;position:relative}
+#tutorial .x{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border-radius:50%}
+#tutorial h2{font-family:Georgia,serif;font-style:italic;margin:.2em 0}
+footer{text-align:center;padding:26px 16px 44px;font-weight:700}
+#printArea{display:none}
+@media print{header,.noPrint,footer,.steps{display:none!important}main{margin:0}.card{box-shadow:none;border:1px solid #999}body{background:#fff}#printArea{display:block}}
 </style></head><body>
-<header><div class="tag">Demo vendible · sin registro · datos en este equipo</div><h1>Turno<span>Claro</span></h1><p class="big">El relevo firmado, con incidencias, caja, faltantes y foto. Para planta, almacén, kiosco o despensa.</p></header>
-<main><div class="grid">
-<section class="card"><span class="stamp">PARTE DE RELEVO</span>
-<div class="modes noPrint"><button data-mode="planta" class="on">🏭 Planta</button><button data-mode="almacen">📦 Almacén</button><button data-mode="kiosco">🧾 Kiosco / despensa</button></div>
-<div class="row"><div><label>Negocio / sector</label><input id="biz" value="Planta — Envasado"></div><div><label>Fecha y turno</label><input id="when" type="datetime-local"></div></div>
-<div class="row"><div><label>Sale</label><input id="outName" placeholder="Nombre de quien entrega"></div><div><label>Entra</label><input id="inName" placeholder="Nombre de quien recibe"></div></div>
-<label id="stateLabel">Estado de la planta / equipo</label><textarea id="state" placeholder="Ej.: línea 2 en marcha, tolva al 60%, sin alarmas…"></textarea>
-<div class="row"><div><label>Incidencia</label><textarea id="incident" placeholder="Qué pasó, dónde y qué queda pendiente"></textarea></div><div><label>Gravedad</label><select id="severity"><option>Sin incidencia</option><option>Leve</option><option>Media</option><option>Alta — avisar ya</option></select></div></div>
-<div class="row"><div><label>Caja esperada €</label><input id="cashExpected" type="number" step="0.01" value="0"></div><div><label>Caja contada €</label><input id="cashCounted" type="number" step="0.01" value="0"></div></div>
+<header>
+<div class="tag">Sin registro · datos en tu equipo · funciona sin conexión</div>
+<h1>Turno<span>Claro</span></h1>
+<p class="big">El relevo firmado, con incidencias, caja, faltantes y foto. Para planta, almacén, kiosco o despensa: quien sale deja todo claro y quien entra firma que lo recibió.</p>
+<div class="ctas"><a class="cta" href="#parte">▶ Hacer un relevo</a><a class="cta alt" href="#descargar-apk">⬇ App Android (APK)</a><a class="cta alt" href="#" id="howBtn">¿Cómo se usa?</a></div>
+</header>
+<main>
+<div class="steps noPrint">
+<div class="step"><b>1</b><span>Elegí el modo</span></div>
+<div class="step"><b>2</b><span>Completá el parte</span></div>
+<div class="step"><b>3</b><span>Firman los dos</span></div>
+<div class="step"><b>4</b><span>Guardá y compartí</span></div>
+</div>
+<div class="grid">
+<section class="card" id="parte"><span class="stamp">PARTE DE RELEVO</span>
+<div class="modes noPrint" role="tablist">
+<button data-mode="planta" class="on">🏭 Planta</button><button data-mode="almacen">📦 Almacén</button><button data-mode="kiosco">🧾 Kiosco / despensa</button>
+</div>
+<div class="row"><div><label for="biz">Negocio / sector</label><input id="biz" value="Planta — Envasado" autocomplete="organization"></div>
+<div><label for="when">Fecha y hora del relevo</label><input id="when" type="datetime-local"></div></div>
+<div class="row"><div><label for="outName">Sale (entrega)</label><input id="outName" placeholder="Nombre de quien entrega" autocomplete="off"></div>
+<div><label for="inName">Entra (recibe)</label><input id="inName" placeholder="Nombre de quien recibe" autocomplete="off"></div></div>
+<label id="stateLabel" for="state">Estado de la planta / equipo</label>
+<textarea id="state" placeholder="Ej.: línea 2 en marcha, tolva al 60%, sin alarmas…"></textarea>
+<label>Control rápido</label><div class="checks" id="checks"></div>
+<div class="row"><div><label for="incident">Incidencia</label><textarea id="incident" placeholder="Qué pasó, dónde y qué queda pendiente"></textarea></div>
+<div><label>Gravedad</label><div class="sev" id="sev">
+<button data-sev="Sin incidencia" class="on">✅ Sin incidencia</button><button data-sev="Leve">Leve</button><button data-sev="Media">Media</button><button data-sev="Alta — avisar ya">🚨 Alta</button>
+</div></div></div>
+<div class="row"><div><label for="cashExpected">Caja esperada €</label><input id="cashExpected" type="number" inputmode="decimal" step="0.01" value="0"></div>
+<div><label for="cashCounted">Caja contada €</label><input id="cashCounted" type="number" inputmode="decimal" step="0.01" value="0"></div></div>
 <p class="note">Diferencia de caja: <span class="money ok" id="cashDiff">0,00 €</span></p>
-<label>Faltantes / pedidos pendientes</label><textarea id="shortages" placeholder="Uno por línea: producto — cantidad"></textarea>
-<label>Foto del estado (queda local)</label><input id="photo" type="file" accept="image/*" capture="environment"><img id="photoPreview" alt="Foto del relevo">
-<div class="row"><div><label>Firma de quien sale</label><canvas class="sig" id="sigOut" width="600" height="220"></canvas><button class="ghost noPrint" onclick="clearSig('sigOut')">Borrar</button></div>
-<div><label>Firma de quien entra</label><canvas class="sig" id="sigIn" width="600" height="220"></canvas><button class="ghost noPrint" onclick="clearSig('sigIn')">Borrar</button></div></div>
-<p class="noPrint"><button onclick="save()">✓ Guardar relevo firmado</button> <button class="ghost" onclick="window.print()">Imprimir / PDF</button> <button class="ghost" id="installBtn" hidden>Instalar app</button></p>
-<p id="msg" class="note"></p></section>
-<aside><section class="card"><h2>Cómo se vende</h2><p class="note"><b>Demo gratis</b> en el móvil del cliente → piloto de 14 días con su equipo → instalación + cuota mensual por empresa. En producción: cuentas por empleado, copia en servidor, avisos al encargado y exportación para auditoría.</p><p class="note">Esta demo guarda todo en este navegador. Nada sale del equipo.</p></section>
-<section class="card hist" style="margin-top:18px"><h2>Historial</h2><div id="history"></div><p class="noPrint"><button class="ghost" onclick="exportJson()">Exportar JSON</button> <button class="ghost" onclick="seed()">Cargar ejemplo</button></p></section></aside>
-</div></main>
+<label for="shortages">Faltantes / pedidos pendientes</label>
+<textarea id="shortages" placeholder="Uno por línea: producto — cantidad"></textarea>
+<label for="photo">📷 Foto del estado (queda en este equipo)</label>
+<input id="photo" type="file" accept="image/*" capture="environment"><img id="photoPreview" alt="Foto del relevo">
+<div class="row">
+<div><label>Firma de quien sale</label><canvas class="sig" id="sigOut" width="640" height="280"></canvas>
+<p class="noPrint"><button class="ghost" data-clear="sigOut">Borrar firma</button></p></div>
+<div><label>Firma de quien entra</label><canvas class="sig" id="sigIn" width="640" height="280"></canvas>
+<p class="noPrint"><button class="ghost" data-clear="sigIn">Borrar firma</button></p></div>
+</div>
+<div class="actions noPrint">
+<button id="saveBtn" class="mint">✓ Guardar relevo firmado</button>
+<button id="shareWa" class="ghost">💬 WhatsApp</button>
+<button id="shareMail" class="ghost">✉️ Email</button>
+<button id="copyBtn" class="ghost">📋 Copiar resumen</button>
+<button id="printBtn" class="ghost">🖨 Imprimir / PDF</button>
+<button id="newBtn" class="ghost">🧹 Parte nuevo</button>
+</div>
+<p id="msg" class="note" role="status"></p>
+<p class="note small">Se guarda solo mientras escribís: si cerrás y volvés, el parte sigue acá.</p>
+</section>
+<aside>
+<section class="card noPrint"><h2>Resumen</h2><div class="stats">
+<div><b id="stTotal">0</b>relevos</div><div><b id="stAlta">0</b>incid. altas</div><div><b id="stCaja">0 €</b>dif. caja total</div>
+</div>
+<p class="note"><b>Cómo se vende:</b> demo gratis en el móvil del cliente → piloto de 14 días con su equipo → instalación + cuota mensual por empresa. En producción: cuentas por empleado, copia en servidor, avisos al encargado y exportación para auditoría.</p>
+<p class="note">Esta demo guarda todo en este navegador. Nada sale del equipo.</p>
+<p><button class="ghost" id="installBtn" hidden>📲 Instalar app</button></p></section>
+<section class="card hist"><h2>Historial</h2>
+<div class="noPrint"><label for="search">Buscar en el historial</label><input id="search" placeholder="Nombre, negocio, incidencia…"></div>
+<div id="history"></div>
+<div class="actions noPrint">
+<button class="ghost" id="exportBtn">Exportar JSON</button>
+<button class="ghost" id="importBtn">Importar JSON</button>
+<input type="file" id="importFile" accept="application/json" hidden>
+<button class="ghost" id="seedBtn">Cargar ejemplo</button>
+</div></section>
+<section class="card noPrint" id="descargar-apk"><h2>📱 TurnoClaro para Android</h2>
+<p class="note">La misma app, instalada en el móvil a pantalla completa y sin depender del navegador. Versión 1.0 · Android 8.0 o superior · gratis.</p>
+<p><button id="apkBtn" class="dark">⬇ Descargar TurnoClaro.apk</button></p>
+<p class="note small">Al instalarla, Android pide permitir «instalar apps desconocidas» para tu navegador: es normal fuera de Play Store, aceptalo solo para esto. Si la descarga no arranca, <a href="TurnoClaro.apk.b64" download>descargá el archivo codificado</a>.</p>
+</section>
+</aside>
+</div>
+<div id="printArea"></div>
+</main>
+<footer>TurnoClaro · relevos sin papel perdido · hecho a mano, sin rastreadores</footer>
+<div id="tutorial" role="dialog" aria-modal="true"><div class="box">
+<button class="x ghost" id="tutClose" aria-label="Cerrar">✕</button>
+<h2>En 10 segundos</h2>
+<p class="note"><b>1.</b> Elegí planta, almacén o kiosco.<br>
+<b>2.</b> Completá estado, incidencia, caja y faltantes. Se guarda solo.<br>
+<b>3.</b> Firman los dos con el dedo.<br>
+<b>4.</b> Guardá y compartí por WhatsApp, email o PDF.</p>
+<p><button id="tutOk" class="mint" style="width:100%">Entendido, a relevar</button></p>
+</div></div>
 <script>
-const $=id=>document.getElementById(id);let mode='planta',photoData='';
-const labels={planta:'Estado de la planta / equipo',almacen:'Estado del almacén / pedidos',kiosco:'Estado del local / mercadería'};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));$('stateLabel').textContent=labels[mode];$('biz').value={planta:'Planta — Envasado',almacen:'Almacén — Expedición',kiosco:'Kiosco — Turno tarde'}[mode]});
-$('when').value=new Date().toISOString().slice(0,16);
-function diff(){let d=(+$('cashCounted').value||0)-(+$('cashExpected').value||0);$('cashDiff').textContent=d.toLocaleString('es-ES',{style:'currency',currency:'EUR'});$('cashDiff').className='money '+(Math.abs(d)<.005?'ok':'bad')}
-['cashExpected','cashCounted'].forEach(id=>$(id).oninput=diff);diff();
-$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas'),s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.72);$('photoPreview').src=photoData;$('photoPreview').style.display='block'};img.src=URL.createObjectURL(f)};
-function setupSig(id){let c=$(id),x=c.getContext('2d'),down=false;x.lineWidth=4;x.lineCap='round';x.strokeStyle='#17302e';let pos=e=>{let r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{down=true;x.beginPath();x.moveTo(...pos(e))};c.onpointermove=e=>{if(down)x.lineTo(...pos(e)),x.stroke()};c.onpointerup=()=>down=false}
-setupSig('sigOut');setupSig('sigIn');function clearSig(id){let c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}
-const load=()=>JSON.parse(localStorage.getItem('turnoclaro')||'[]');
-function render(){let h=load();$('history').innerHTML=h.length?h.map(r=>`<article><span class="pill">${r.mode}</span> <b>${r.biz}</b><br>${new Date(r.when).toLocaleString('es-ES')}<br>${r.outName} → ${r.inName}<br>${r.incident||'Sin incidencias'} · Caja ${r.diff.toFixed(2)} €${r.photo?'<br><img src="'+r.photo+'" style="max-width:100%;margin-top:8px">':''}</article>`).join(''):'<p class="note">Todavía no hay relevos guardados.</p>'}
-function save(){if(!$('outName').value||!$('inName').value){$('msg').textContent='Faltan los nombres de quien sale y quien entra.';return}
-let r={mode,biz:$('biz').value,when:$('when').value,outName:$('outName').value,inName:$('inName').value,state:$('state').value,incident:$('incident').value,severity:$('severity').value,diff:(+$('cashCounted').value||0)-(+$('cashExpected').value||0),shortages:$('shortages').value,photo:photoData,sigOut:$('sigOut').toDataURL(),sigIn:$('sigIn').toDataURL()};
-let h=load();h.unshift(r);try{localStorage.setItem('turnoclaro',JSON.stringify(h))}catch(e){r.photo='';h[0]=r;localStorage.setItem('turnoclaro',JSON.stringify(h));$('msg').textContent='Guardado sin foto: el navegador se quedó sin espacio local.';render();return}
-$('msg').textContent='Relevo guardado y firmado en este equipo.';render()}
-function seed(){$('outName').value='Marina';$('inName').value='Diego';$('state').value='Todo en marcha. Queda preparar pedido de las 18:00.';$('incident').value='Falta film de embalar; pedido hecho.';$('severity').value='Leve';$('cashExpected').value=240;$('cashCounted').value=238.5;$('shortages').value='Film de embalar — 2 rollos\nBolsas medianas — 1 caja';diff()}
-function exportJson(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));a.download='turnoclaro-historial.json';a.click()}
-render();let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});$('installBtn').onclick=()=>deferred&&deferred.prompt();
+'use strict';
+const $=id=>document.getElementById(id);
+const MODES={
+ planta:{label:'Estado de la planta / equipo',biz:'Planta — Envasado',checks:['Equipo en marcha','Sin alarmas activas','Zona limpia y ordenada','EPP y seguridad OK']},
+ almacen:{label:'Estado del almacén / pedidos',biz:'Almacén — Expedición',checks:['Pedidos del turno cerrados','Carretilla cargada y OK','Muelles despejados','Stock crítico revisado']},
+ kiosco:{label:'Estado del local / mercadería',biz:'Kiosco — Turno tarde',checks:['Caja contada','Heladera / frío OK','Góndolas repuestas','Local limpio y cerrado OK']}
+};
+let mode='planta',severity='Sin incidencia',photoData='';
+const FIELDS=['biz','when','outName','inName','state','incident','cashExpected','cashCounted','shortages'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const load=()=>{try{return JSON.parse(localStorage.getItem('turnoclaro')||'[]')}catch(e){return[]}};
+function store(h){localStorage.setItem('turnoclaro',JSON.stringify(h))}
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function buildChecks(){ $('checks').innerHTML=MODES[mode].checks.map((c,i)=>`<label><input type="checkbox" data-check="${esc(c)}"> ${esc(c)}</label>`).join('');
+ document.querySelectorAll('[data-check]').forEach(x=>x.onchange=autosave); }
+function setMode(m,keepBiz){mode=m;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode===m));
+ $('stateLabel').textContent=MODES[m].label;if(!keepBiz)$('biz').value=MODES[m].biz;buildChecks()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode);autosave()});
+$('sev').querySelectorAll('button').forEach(b=>b.onclick=()=>{severity=b.dataset.sev;
+ $('sev').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));autosave();
+ if(severity.startsWith('Alta')&&navigator.vibrate)navigator.vibrate([80,40,80])});
+function diffVal(){return (+$('cashCounted').value||0)-(+$('cashExpected').value||0)}
+function diff(){const d=diffVal();$('cashDiff').textContent=eur(d);$('cashDiff').className='money '+(Math.abs(d)<.005?'ok':'bad')}
+function draft(){const d={mode,severity,photo:photoData,checks:[...document.querySelectorAll('[data-check]:checked')].map(x=>x.dataset.check)};
+ FIELDS.forEach(f=>d[f]=$(f).value);return d}
+let saveT;function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('turnoclaro-draft',JSON.stringify(draft()))}catch(e){}},250)}
+FIELDS.forEach(f=>$(f).addEventListener('input',()=>{diff();autosave()}));
+function restore(){let d=null;try{d=JSON.parse(localStorage.getItem('turnoclaro-draft')||'null')}catch(e){}
+ if(!d){$('when').value=nowLocal();buildChecks();diff();return}
+ setMode(d.mode||'planta',true);severity=d.severity||'Sin incidencia';
+ $('sev').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.sev===severity));
+ FIELDS.forEach(f=>{if(d[f]!==undefined)$(f).value=d[f]});
+ if(!$('when').value)$('when').value=nowLocal();
+ (d.checks||[]).forEach(c=>{const x=document.querySelector(`[data-check="${CSS.escape(c)}"]`);if(x)x.checked=true});
+ if(d.photo){photoData=d.photo;$('photoPreview').src=photoData;$('photoPreview').style.display='block'}
+ diff()}
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  photoData=c.toDataURL('image/jpeg',.72);$('photoPreview').src=photoData;$('photoPreview').style.display='block';autosave();URL.revokeObjectURL(img.src)};
+ img.onerror=()=>{$('msg').textContent='Esa foto no se pudo leer. Probá con otra.'};img.src=URL.createObjectURL(f)};
+const sigDrawn={};
+function setupSig(id){const c=$(id),x=c.getContext('2d');let down=false,last=null;
+ x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#10201e';
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.addEventListener('pointerdown',e=>{down=true;last=pos(e);c.setPointerCapture(e.pointerId);e.preventDefault()});
+ c.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;sigDrawn[id]=true});
+ const end=()=>{down=false};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+setupSig('sigOut');setupSig('sigIn');
+function clearSig(id){const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height);sigDrawn[id]=false}
+document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>clearSig(b.dataset.clear));
+function current(){const d=draft();return{...d,diff:diffVal(),
+ cashExpected:+$('cashExpected').value||0,cashCounted:+$('cashCounted').value||0,
+ sigOut:sigDrawn.sigOut?$('sigOut').toDataURL():'',sigIn:sigDrawn.sigIn?$('sigIn').toDataURL():'',
+ id:Date.now().toString(36)}}
+function summary(r){const L=[`🧾 *Parte de relevo — ${r.biz}*`,
+ `📅 ${new Date(r.when).toLocaleString('es-ES')}`,
+ `👤 Sale: ${r.outName} → Entra: ${r.inName}`];
+ if(r.state)L.push(`📌 Estado: ${r.state}`);
+ if(r.checks&&r.checks.length)L.push(`✅ Control: ${r.checks.join(' · ')}`);
+ L.push(`⚠️ Incidencia (${r.severity}): ${r.incident||'sin detalle'}`);
+ L.push(`💶 Caja esperada ${eur(r.cashExpected??0)} · contada ${eur(r.cashCounted??0)} · diferencia ${eur(r.diff)}`);
+ if(r.shortages)L.push(`📦 Faltantes:\n${r.shortages}`);
+ L.push('✍️ Firmado por ambos en TurnoClaro');return L.join('\n')}
+function render(){const h=load(),q=($('search').value||'').toLowerCase();
+ $('stTotal').textContent=h.length;
+ $('stAlta').textContent=h.filter(r=>String(r.severity).startsWith('Alta')).length;
+ $('stCaja').textContent=eur(h.reduce((a,r)=>a+(+r.diff||0),0));
+ const list=h.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q));
+ $('history').innerHTML=list.length?list.map(r=>{const sev=String(r.severity||'');
+  const cls=sev.startsWith('Alta')?'alta':sev==='Media'?'media':sev==='Leve'?'leve':'';
+  return `<article><span class="pill">${esc(r.mode)}</span> <span class="pill ${cls}">${esc(sev)}</span> <b>${esc(r.biz)}</b><br>
+  ${esc(new Date(r.when).toLocaleString('es-ES'))}<br>${esc(r.outName)} → ${esc(r.inName)}<br>
+  ${esc(r.incident||'Sin incidencias')} · Caja ${eur(+r.diff||0)}
+  ${r.photo?`<img src="${r.photo}" alt="Foto del relevo">`:''}
+  <div class="mini noPrint"><button class="ghost" data-share="${r.id}">💬 Compartir</button>
+  <button class="ghost" data-del="${r.id}">🗑 Borrar</button></div></article>`}).join('')
+  :'<p class="note">Todavía no hay relevos guardados.</p>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('¿Borrar este relevo del historial?')){store(load().filter(r=>r.id!==b.dataset.del));render()}});
+ document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{const r=load().find(x=>x.id===b.dataset.share);
+  if(r)open('https://wa.me/?text='+encodeURIComponent(summary(r)),'_blank')})}
+$('search').addEventListener('input',render);
+$('saveBtn').onclick=()=>{if(!$('outName').value.trim()||!$('inName').value.trim()){
+  $('msg').textContent='Faltan los nombres de quien sale y quien entra.';$('outName').focus();return}
+ if(!sigDrawn.sigOut||!sigDrawn.sigIn){$('msg').textContent='Faltan las dos firmas: firman quien sale y quien entra.';return}
+ const r=current(),h=load();h.unshift(r);
+ try{store(h)}catch(e){r.photo='';h[0]=r;try{store(h);$('msg').textContent='Guardado sin foto: el equipo se quedó sin espacio local.'}
+  catch(e2){$('msg').textContent='No se pudo guardar: historial lleno. Exportá el JSON y borrá relevos viejos.';return}render();return}
+ localStorage.removeItem('turnoclaro-draft');
+ $('msg').textContent='✓ Relevo guardado y firmado en este equipo.';
+ if(navigator.vibrate)navigator.vibrate(60);render()};
+$('shareWa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(summary(current())),'_blank');
+$('shareMail').onclick=()=>{const r=current();location.href='mailto:?subject='+encodeURIComponent('Parte de relevo — '+r.biz)+'&body='+encodeURIComponent(summary(r).replace(/\*/g,''))};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summary(current()).replace(/\*/g,''));
+ $('msg').textContent='Resumen copiado. Pegalo donde quieras.'}catch(e){$('msg').textContent='No se pudo copiar en este navegador.'}};
+$('printBtn').onclick=()=>{const r=current();
+ $('printArea').innerHTML=`<h1 style="font-size:28px">Parte de relevo — ${esc(r.biz)}</h1><pre style="font:15px/1.6 system-ui;white-space:pre-wrap">${esc(summary(r).replace(/\*/g,''))}</pre>
+ ${r.photo?`<img src="${r.photo}" style="max-width:100%">`:''}
+ <div style="display:flex;gap:30px;margin-top:20px">
+ <div>Firma sale (${esc(r.outName)})<br>${r.sigOut?`<img src="${r.sigOut}" style="width:240px">`:'—'}</div>
+ <div>Firma entra (${esc(r.inName)})<br>${r.sigIn?`<img src="${r.sigIn}" style="width:240px">`:'—'}</div></div>`;
+ print()};
+$('newBtn').onclick=()=>{if(!confirm('¿Empezar un parte nuevo? Se limpia el formulario.'))return;
+ localStorage.removeItem('turnoclaro-draft');photoData='';$('photoPreview').style.display='none';$('photo').value='';
+ ['outName','inName','state','incident','shortages'].forEach(f=>$(f).value='');
+ $('cashExpected').value=0;$('cashCounted').value=0;$('when').value=nowLocal();
+ clearSig('sigOut');clearSig('sigIn');severity='Sin incidencia';
+ $('sev').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.sev===severity));
+ buildChecks();diff();$('msg').textContent='Parte nuevo listo.'};
+$('exportBtn').onclick=()=>{const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));
+ a.download='turnoclaro-historial.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+ try{const arr=JSON.parse(t);if(!Array.isArray(arr))throw 0;
+  const ids=new Set(load().map(r=>r.id));const add=arr.filter(r=>r&&r.id&&!ids.has(r.id));
+  store([...add,...load()]);render();$('msg').textContent=`Importados ${add.length} relevos.`}
+ catch(err){$('msg').textContent='Ese archivo no es un historial válido de TurnoClaro.'}})};
+$('seedBtn').onclick=()=>{$('outName').value='Marina';$('inName').value='Diego';
+ $('state').value='Todo en marcha. Queda preparar el pedido de las 18:00.';
+ $('incident').value='Falta film de embalar; pedido hecho.';
+ severity='Leve';$('sev').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.sev===severity));
+ $('cashExpected').value=240;$('cashCounted').value=238.5;
+ $('shortages').value='Film de embalar — 2 rollos\nBolsas medianas — 1 caja';diff();autosave();
+ $('msg').textContent='Ejemplo cargado. Firmá y guardá para probarlo.'};
+const tut=$('tutorial');
+function showTut(){tut.style.display='flex'}function hideTut(){tut.style.display='none';localStorage.setItem('turnoclaro-tut','1')}
+$('howBtn').onclick=e=>{e.preventDefault();showTut()};
+$('tutOk').onclick=hideTut;$('tutClose').onclick=hideTut;
+tut.addEventListener('click',e=>{if(e.target===tut)hideTut()});
+addEventListener('keydown',e=>{if(e.key==='Escape')hideTut()});
+if(!localStorage.getItem('turnoclaro-tut'))showTut();
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
+$('installBtn').onclick=()=>deferred&&deferred.prompt();
+$('apkBtn').onclick=async()=>{const btn=$('apkBtn');btn.disabled=true;btn.textContent='Preparando descarga…';
+ try{const t=await(await fetch('TurnoClaro.apk.b64')).text();
+  const bin=atob(t.replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+  a.download='TurnoClaro.apk';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);btn.textContent='⬇ Descargar TurnoClaro.apk'}
+ catch(e){btn.textContent='No se pudo: probá el enlace de abajo'}btn.disabled=false};
+restore();render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
