@@ -4,23 +4,24 @@ Mi tarjeta de presentación en la web: quién soy y, sobre todo, los enlaces a l
 
 **En vivo:** https://famatias.github.io
 
-Soy Técnico Superior en Biotecnología y Desarrollo Web, operador de planta química, con más de 8 años en planta potabilizadora: SCADA, laboratorio y automatización. Vivo en Zaragoza y estoy cursando ASIR.
+Soy Técnico Superior en Biotecnología y Desarrollo Web, con más de 8 años en potabilización: SCADA, laboratorio y procesos. Operador de Planta Química como contexto, cordobés viviendo en España, y estoy cursando ASIR.
 
 ## Qué hay en la página
 
-- **Proyectos estrella:** la simulación SCADA de planta potabilizadora y AquaTwin, el gemelo de cloración.
-- **Simulaciones de planta:** módulos SCADA, PLC Lab, Lab de Bolsillo, DoseCalc, PlantShift, Cuaderno de Planta y la calculadora de apilamiento de palés.
-- **Herramientas sin registro:** tablero Kanban, temporizador Pomodoro, editor de fotos, clima, recomendadores de libros y de películas, entre otras.
+- **Destacados:** trece proyectos para mirar primero si entrás por primera vez: AquaFlow, PlantShift, DoseCalc, la simulación SCADA, Vinos de Argentina, TurnoClaro y más.
+- **Simulaciones de planta:** SCADA, PLC Lab, LadderBeat, Lab de Bolsillo, Cuaderno de Planta y la calculadora de apilamiento de palés.
+- **Herramientas sin registro:** VECTOR para aprender a aparcar, KmsConMate para armar vídeos de ruta, tablero Kanban, temporizador Pomodoro, editor de fotos y clima, entre otras.
+- **Apps para Android:** APK directas de VECTOR, KmsConMate, TurnoClaro y DoseCalc.
 - **Herramientas con IA:** asistentes con ejemplos listos para probar, sin clave o con la tuya.
 - **Perfiles:** Instagram, LinkedIn, GitHub, TikTok, correo y mi playlist.
 
-Arriba hay filtros por tema (planta, productividad, ocio, IA) y un botón para cambiar el tema claro/oscuro. La idea es que cualquiera entre, pruebe algo en el momento y no tenga que registrarse ni pagar nada.
+Arriba hay filtros por tema (planta, productividad, ocio, IA), botón de tema claro/oscuro y selector de idioma: la página principal está en español, inglés e italiano. Las apps, de momento, en español. La idea es que cualquiera entre, pruebe algo en el momento y no tenga que registrarse ni pagar nada.
 
 ## Cómo está hecha
 
 Un solo `index.html` con HTML, CSS y JavaScript sin frameworks, publicado en GitHub Pages. La foto va en `avatar.jpg` y la imagen para compartir en redes en `og-image.jpg`.
 
-La dejé en un archivo a propósito: no tiene build, no depende de nadie y la puedo tocar desde cualquier lado. Si querés verla en tu equipo, abrí `index.html` en el navegador.
+La dejé en un archivo a propósito: no tiene build, no depende de nadie y la puedo tocar desde cualquier lado. Sin rastreadores: no cuento clics ni sigo a nadie. Si querés verla en tu equipo, abrí `index.html` en el navegador.
 
 ## Estado
 
