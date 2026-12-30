@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noche en Verde — El peligro no es la alarma. Es el dato perfecto.</title>
+<meta name="description" content="Juego diario de atención y memoria: turno de noche en una planta potabilizadora. Todo está en verde. Algo puede estar mintiendo. Una partida por día, sin reintento.">
+<style>
+:root{--bg:#04070d;--panel:rgba(10,18,28,.82);--line:rgba(120,200,160,.18);--green:#57d992;--green2:#2e9e63;--txt:#dcebe2;--mut:#8aa79a;--amber:#e0a458;--red:#e06c5a;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 46%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 18%,transparent 82%,rgba(0,0,0,.5))}
+#app{position:relative;z-index:2;height:100dvh;display:flex;flex-direction:column;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:2px 2px 8px}
+.logo{font-weight:800;letter-spacing:.22em;font-size:13px;color:var(--txt)}
+.logo b{color:var(--green)}
+.logo small{display:block;letter-spacing:.08em;font-weight:500;color:var(--mut);font-size:10.5px;margin-top:2px}
+#clock{font-family:var(--mono);font-size:30px;font-weight:700;color:#eafff2;text-shadow:0 0 18px rgba(87,217,146,.45);line-height:1;text-align:right}
+#clock small{display:block;font-size:10px;letter-spacing:.18em;color:var(--mut);font-weight:500;margin-top:3px}
+#phase{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--green);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--panel);white-space:nowrap}
+main{flex:1;display:grid;grid-template-columns:1fr 300px;gap:12px;min-height:0}
+#stage{position:relative;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(8,16,26,.9),rgba(4,9,15,.94));overflow:hidden;box-shadow:inset 0 0 80px rgba(0,0,0,.6),0 18px 50px rgba(0,0,0,.5)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#log{position:absolute;left:12px;bottom:10px;max-width:62%;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#b9d6c6;text-shadow:0 1px 6px #000}
+#log div{opacity:.95;animation:login .5s ease}
+#log .lab{color:#ffe1ae}
+@keyframes login{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+#marks{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:11px;color:var(--amber);text-align:right;text-shadow:0 1px 6px #000}
+aside{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.var{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:9px 12px;backdrop-filter:blur(6px)}
+.var .n{font-size:10px;letter-spacing:.16em;color:var(--mut);text-transform:uppercase;display:flex;justify-content:space-between}
+.var .v{font-family:var(--mono);font-size:24px;font-weight:700;color:#eafff2;line-height:1.15}
+.var .v small{font-size:12px;color:var(--mut);font-weight:500}
+.var canvas{width:100%;height:26px;display:block;margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);display:inline-block;animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+footer{display:flex;gap:10px;padding-top:10px}
+button{font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--line);background:rgba(12,22,34,.9);color:var(--txt);padding:14px 16px;font-weight:700;font-size:15px;transition:.15s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.38;cursor:default;transform:none}
+#btnMark{flex:1.2;border-color:rgba(224,164,88,.45);color:#ffd9a3}
+#btnNote{flex:1}
+#btnAccuse{flex:1.4;background:linear-gradient(180deg,#1d5c39,#123d26);border-color:rgba(87,217,146,.55);color:#eafff2;box-shadow:0 0 24px rgba(46,158,99,.35)}
+.overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,5,9,.72);backdrop-filter:blur(7px)}
+.overlay.on{display:flex;animation:fadein .45s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{width:min(640px,100%);max-height:92dvh;overflow:auto;border:1px solid rgba(120,200,160,.3);border-radius:22px;background:linear-gradient(180deg,rgba(10,20,32,.97),rgba(5,10,17,.98));padding:26px 24px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--green);text-transform:uppercase}
+h1{font-size:clamp(38px,9vw,64px);line-height:.98;letter-spacing:.01em;margin:10px 0 6px;font-weight:900}
+h1 .g{color:var(--green);text-shadow:0 0 30px rgba(87,217,146,.5)}
+.tag{font-size:clamp(16px,4vw,20px);color:#cfe6d8;font-style:italic}
+.rules{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0}
+.rule{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03);font-size:13px;line-height:1.45;color:#c4dccf}
+.rule b{display:block;color:#fff;font-size:14px;margin-bottom:4px}
+.big{width:100%;padding:17px;font-size:17px;background:linear-gradient(180deg,#22744a,#14452c);border-color:rgba(87,217,146,.6);color:#eafff2;box-shadow:0 0 30px rgba(46,158,99,.4)}
+.ghost{width:100%;margin-top:10px;background:transparent;color:var(--mut);font-weight:600}
+.fine{font-size:12px;color:var(--mut);line-height:1.55;margin-top:14px;text-align:center}
+.note{background:linear-gradient(180deg,#16222e,#0d1620);border:1px solid rgba(224,164,88,.28);border-left:4px solid var(--amber);border-radius:10px;padding:13px 15px;margin:10px 0;font-size:15px;line-height:1.5;animation:login .6s ease}
+.note b{color:#ffd9a3}
+#relevoBar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:16px 0 4px}
+#relevoFill{height:100%;width:100%;background:var(--amber);border-radius:99px}
+.dissolve{animation:dissolve 1.6s ease forwards}
+@keyframes dissolve{to{opacity:0;filter:blur(9px);transform:translateY(-8px)}}
+.opt{display:block;width:100%;text-align:left;margin:9px 0;padding:15px;font-size:15.5px;line-height:1.4}
+.opt.sel{border-color:var(--green);background:rgba(46,158,99,.22);color:#fff;box-shadow:0 0 18px rgba(46,158,99,.3)}
+input[type=range]{width:100%;accent-color:var(--green);height:34px}
+#confVal{font-family:var(--mono);font-size:44px;font-weight:800;text-align:center;color:#eafff2}
+.phone{border-color:rgba(224,164,88,.55);animation:ring .5s ease 3}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(.6deg)}75%{transform:rotate(-.6deg)}}
+#phoneTimer{font-family:var(--mono);color:var(--amber);font-size:13px;letter-spacing:.14em}
+.score{font-family:var(--mono);font-size:64px;font-weight:900;text-align:center;line-height:1;margin:8px 0}
+.score small{font-size:16px;color:var(--mut)}
+.verdict{text-align:center;font-size:19px;line-height:1.5}
+.tl{margin:18px 0}
+.tl input{width:100%}
+.tlmarks{font-family:var(--mono);font-size:11.5px;line-height:1.7;color:#b9d6c6}
+.tlmarks .clue{color:#ffd9a3}
+.stats{display:flex;gap:8px;margin:14px 0}
+.stat{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:rgba(255,255,255,.03)}
+.stat b{display:block;font-family:var(--mono);font-size:20px;color:#fff}
+.stat span{font-size:10.5px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:760px){
+ main{grid-template-columns:1fr;grid-template-rows:1fr auto}
+ aside{flex-direction:row;overflow-x:auto;padding-bottom:2px}
+ .var{min-width:128px;padding:7px 10px}.var .v{font-size:19px}.var canvas{height:18px}
+ #clock{font-size:22px}.logo small{display:none}#phase{display:none}
+ #log{max-width:88%;font-size:10.5px}
+ .rules{grid-template-columns:1fr}
+ footer button{padding:13px 8px;font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="vignette"></div>
+<div id="app">
+ <header>
+  <div class="logo">NOCHE EN <b>VERDE</b><small>El peligro no es la alarma. Es el dato perfecto.</small></div>
+  <div id="phase">SALA DE CONTROL · TURNO NOCHE</div>
+  <div id="clock">02:47<small id="clockSub">HORA DE PLANTA</small></div>
+ </header>
+ <main>
+  <section id="stage" aria-label="Planta potabilizadora">
+   <svg id="scene" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+     <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa9ff" stop-opacity=".85"/><stop offset="1" stop-color="#14507e" stop-opacity=".95"/></linearGradient>
+     <linearGradient id="liq2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57d992" stop-opacity=".8"/><stop offset="1" stop-color="#14532e" stop-opacity=".95"/></linearGradient>
+     <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22384c"/><stop offset=".5" stop-color="#3d5a73"/><stop offset="1" stop-color="#16242f"/></linearGradient>
+     <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g stroke="#2c4a5e" stroke-width="10" fill="none" stroke-linecap="round">
+     <path d="M40 300 H150"/><path d="M330 300 H470"/><path d="M650 300 H790"/><path d="M560 170 V235"/><path d="M790 300 V430 H860"/>
+    </g>
+    <g stroke="#57d992" stroke-width="3" fill="none" stroke-dasharray="10 14" opacity=".75">
+     <path id="flow1" d="M40 300 H150"/><path id="flow2" d="M330 300 H470"/><path id="flow3" d="M650 300 H790"/>
+    </g>
+    <!-- TK-01 -->
+    <g>
+     <rect x="150" y="150" width="180" height="300" rx="14" fill="url(#steel)" opacity=".55"/>
+     <clipPath id="clip1"><rect x="156" y="156" width="168" height="288" rx="10"/></clipPath>
+     <g clip-path="url(#clip1)"><rect id="liq1" x="156" y="240" width="168" height="204" fill="url(#liq)"/><path id="wave1" d="M156 240 q21-8 42 0 t42 0 t42 0 t42 0 V450 H156Z" fill="#7cc7ff" opacity=".35"/></g>
+     <rect x="150" y="150" width="180" height="300" rx="14" fill="none" stroke="#6f93a8" stroke-width="2.5"/>
+     <text x="240" y="132" fill="#dcebe2" font-family="monospace" font-size="17" font-weight="bold" text-anchor="middle">TK-01 · AGUA CRUDA</text>
+     <text id="svgN1" x="240" y="492" fill="#7cc7ff" font-family="monospace" font-size="21" font-weight="bold" text-anchor="middle">— %</text>
+    </g>
+    <!-- bomba + dosificación -->
+    <g>
+     <circle cx="400" cy="300" r="34" fill="#10202e" stroke="#6f93a8" stroke-width="2.5"/>
+     <path id="pump" d="M400 278 v44 M378 300 h44 M384 284 l32 32 M416 284 l-32 32" stroke="#57d992" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+     <text x="400" y="362" fill="#8aa79a" font-family="monospace" font-size="13" text-anchor="middle">B-01</text>
+     <rect x="505" y="70" width="110" height="100" rx="10" fill="url(#steel)" opacity=".6"/>
+     <rect id="liqD" x="511" y="105" width="98" height="59" fill="#e0a458" opacity=".55"/>
+     <rect x="505" y="70" width="110" height="100" rx="10" fill="none" stroke="#a8895a" stroke-width="2.5"/>
+     <text x="560" y="54" fill="#ffd9a3" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">CLORO</text>
+     <text id="svgDose" x="560" y="196" fill="#ffd9a3" font-family="monospace" font-size="15" text-anchor="middle">— mg/L</text>
+    </g>
+    <!-- TK-02 -->
+    <g>
+     <rect x="470" y="150" width="180" height="300" rx="14" fill="url(#steel)" opacity=".55"/>
+     <clipPath id="clip2"><rect x="476" y="156" width="168" height="288" rx="10"/></clipPath>
+     <g clip-path="url(#clip2)"><rect id="liq2r" x="476" y="265" width="168" height="179" fill="url(#liq2)"/><path id="wave2" d="M476 265 q21-8 42 0 t42 0 t42 0 t42 0 V450 H476Z" fill="#9df0bd" opacity=".3"/></g>
+     <rect x="470" y="150" width="180" height="300" rx="14" fill="none" stroke="#6f93a8" stroke-width="2.5"/>
+     <text x="560" y="132" fill="#dcebe2" font-family="monospace" font-size="17" font-weight="bold" text-anchor="middle">TK-02 · TRATADA</text>
+     <text id="svgN2" x="560" y="492" fill="#57d992" font-family="monospace" font-size="21" font-weight="bold" text-anchor="middle">— %</text>
+    </g>
+    <!-- válvula salida + analizador -->
+    <g>
+     <path d="M700 278 l40 44 M740 278 l-40 44" stroke="#e0a458" stroke-width="5" stroke-linecap="round"/>
+     <circle cx="720" cy="300" r="30" fill="none" stroke="#a8895a" stroke-width="2.5"/>
+     <text x="720" y="362" fill="#8aa79a" font-family="monospace" font-size="13" text-anchor="middle">V-SALIDA</text>
+     <text id="svgValve" x="720" y="384" fill="#ffd9a3" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle">CERRADA</text>
+     <rect x="742" y="90" width="128" height="86" rx="12" fill="#0a1a14" stroke="#2e9e63" stroke-width="2"/>
+     <text x="806" y="116" fill="#8aa79a" font-family="monospace" font-size="12" text-anchor="middle">CLORO RESIDUAL</text>
+     <text id="svgCl" x="806" y="152" fill="#57d992" font-family="monospace" font-size="27" font-weight="bold" text-anchor="middle" filter="url(#glow)">—</text>
+     <text x="806" y="196" fill="#8aa79a" font-family="monospace" font-size="12" text-anchor="middle">ANALIZADOR A-01</text>
+    </g>
+    <g font-family="monospace" font-size="14" fill="#8aa79a">
+     <text id="svgQin" x="95" y="272" text-anchor="middle">Q ent —</text>
+     <text id="svgQout" x="820" y="272" text-anchor="middle">Q sal —</text>
+    </g>
+   </svg>
+   <div id="marks"></div>
+   <div id="log" aria-live="polite"></div>
+  </section>
+  <aside id="vars"></aside>
+ </main>
+ <footer>
+  <button id="btnMark" disabled>◎ Marcar sospecha</button>
+  <button id="btnNote" disabled>✎ Libreta · 0/3</button>
+  <button id="btnAccuse" disabled>Acusar →</button>
+ </footer>
+</div>
+
+<div class="overlay on" id="ovIntro"><div class="sheet">
+ <div class="kicker" id="introKick">Una partida por día · Sin reintento</div>
+ <h1>NOCHE<br>EN <span class="g">VERDE</span></h1>
+ <p class="tag">El peligro no es la alarma. Es el dato perfecto.</p>
+ <div class="rules">
+  <div class="rule"><b>1 · El relevo</b>Leés las notas del turno saliente. Después desaparecen. Para siempre.</div>
+  <div class="rule"><b>2 · La vigilancia</b>Todo está en verde. Algo puede estar mintiendo… o nadie. Marcá sospechas, anotá solo 3 datos.</div>
+  <div class="rule"><b>3 · La acusación</b>Decís qué miente y cuánta seguridad tenés. Puntúa tu duda calibrada, no tu velocidad.</div>
+ </div>
+ <div id="introResult"></div>
+ <button class="big" id="btnPlay">Entrar al turno</button>
+ <button class="ghost" id="btnPractice">Modo práctica (no cuenta para la noche oficial)</button>
+ <p class="fine">Sin rachas, sin notificaciones, sin premios por volver. Un juego de atención no debería pelear por la tuya.<br>Hecho a mano, sin registro ni rastreadores. Tus estadísticas quedan en tu navegador.</p>
+</div></div>
+
+<div class="overlay" id="ovRelevo"><div class="sheet">
+ <div class="kicker">Relevo · Turno saliente</div>
+ <h1 style="font-size:34px">Esto te dejaron dicho.</h1>
+ <div id="notes"></div>
+ <div id="relevoBar"><div id="relevoFill"></div></div>
+ <p class="fine">Cuando la barra se acabe, las notas desaparecen. Tu libreta tiene 3 renglones: elegí bien qué guardar.</p>
+ <button class="big" id="btnRelevoOk">Ya lo leí. A vigilar.</button>
+</div></div>
+
+<div class="overlay" id="ovPhone"><div class="sheet phone">
+ <div class="kicker" style="color:var(--amber)">☎ Interrupción · Teléfono de planta</div>
+ <h1 style="font-size:30px" id="phoneQ">—</h1>
+ <p id="phoneTimer"></p>
+ <div id="phoneOpts"></div>
+ <p class="fine">Mientras tanto, la planta sigue viviendo. Y vos no la estás mirando.</p>
+</div></div>
+
+<div class="overlay" id="ovNote"><div class="sheet">
+ <div class="kicker">Libreta del operador</div>
+ <h1 style="font-size:30px">Anotar un dato</h1>
+ <p class="tag" style="font-size:15px">Te quedan <b id="noteLeft">3</b> renglones. Lo anotado queda; lo demás, memoria.</p>
+ <div id="noteOpts"></div>
+ <button class="ghost" id="btnNoteCancel">Volver sin anotar</button>
+</div></div>
+
+<div class="overlay" id="ovAccuse"><div class="sheet">
+ <div class="kicker">La acusación · Momento de verdad</div>
+ <h1 style="font-size:34px">¿Qué está mintiendo?</h1>
+ <div id="accOpts"></div>
+ <h1 style="font-size:22px;margin-top:18px">¿Cuál es tu prueba principal?</h1>
+ <div id="evOpts"></div>
+ <h1 style="font-size:22px;margin-top:18px">¿Cuánta seguridad tenés?</h1>
+ <div id="confVal">50%</div>
+ <input type="range" id="conf" min="5" max="100" value="50" step="5" aria-label="Confianza">
+ <p class="fine">Acertar adivinando casi no puntúa. Equivocarte muy seguro resta mucho.<br>Inventar una falla en una noche sana es el peor error de un operador.</p>
+ <button class="big" id="btnConfirm" disabled>Firmar la acusación</button>
+ <button class="ghost" id="btnAccCancel">Todavía no. Seguir vigilando.</button>
+</div></div>
+
+<div class="overlay" id="ovEnd"><div class="sheet">
+ <div class="kicker">Autopsia · La noche, rebobinada</div>
+ <div class="score" id="score">0<small> pts</small></div>
+ <p class="verdict" id="verdict"></p>
+ <div class="stats" id="stats"></div>
+ <div class="tl">
+  <input type="range" id="tlRange" min="0" max="100" value="100" aria-label="Línea de tiempo">
+  <div class="tlmarks" id="tlMarks"></div>
+ </div>
+ <button class="big" id="btnShare">Copiar mi noche</button>
+ <button class="ghost" id="btnAgain">Jugar una práctica</button>
+ <p class="fine" id="endFine"></p>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const TRUTHS={
+ none:{label:"Nada miente. La noche está sana.",ev:"Todo cierra: balances, ruido y laboratorio coinciden."},
+ frozen:{label:"El analizador de cloro está congelado.",ev:"El cloro no tiene ruido: repite el mismo valor exacto."},
+ drift:{label:"El sensor de nivel del TK-02 está desviado.",ev:"El nivel cae aunque entrada y salida están balanceadas."},
+ balance:{label:"Hay una pérdida real: el TK-02 se vacía.",ev:"El nivel baja con la válvula de salida cerrada y caudal cero."}
+};
+const EVS=["El cloro no tiene ruido: repite el mismo valor exacto.","El nivel cae aunque entrada y salida están balanceadas.","El nivel baja con la válvula de salida cerrada y caudal cero.","Todo cierra: balances, ruido y laboratorio coinciden.","El laboratorio no coincide con la pantalla."];
+let G=null,timer=null,raf=null;
+const VARS=[
+ {k:"qin",n:"Caudal entrada",u:"m³/h",d:0},{k:"n1",n:"Nivel TK-01",u:"%",d:1},
+ {k:"n2",n:"Nivel TK-02",u:"%",d:1},{k:"dose",n:"Dosificación cloro",u:"mg/L",d:2},
+ {k:"cl",n:"Cloro residual",u:"mg/L",d:2},{k:"turb",n:"Turbidez",u:"NTU",d:2},
+ {k:"ph",n:"pH",u:"",d:2},{k:"pres",n:"Presión red",u:"bar",d:2}
+];
+function buildVars(){$("vars").innerHTML=VARS.map(v=>`<div class="var"><div class="n"><span>${v.n}</span><span class="dot"></span></div><div class="v" id="v_${v.k}">—</div><canvas id="s_${v.k}" width="260" height="26"></canvas></div>`).join("")}
+buildVars();
+function log(msg,cls){const el=document.createElement("div");if(cls)el.className=cls;el.textContent=msg;const L=$("log");L.appendChild(el);while(L.children.length>4)L.removeChild(L.firstChild)}
+function fmtClock(min){const h=Math.floor(min/60)%24,m=min%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+function newGame(practice){
+ const seedStr=practice?("practica-"+Date.now()):("noche-"+todayKey());
+ const R=rng(hashSeed(seedStr));
+ const keys=["none","frozen","drift","balance"];
+ const truth=keys[Math.floor(R()*4)];
+ G={practice,seedStr,R,truth,t:0,clock:2*60+47,marks:[],notes:[],hist:[],phoneAt:65+Math.floor(R()*45),phoneDone:false,phoneOk:null,
+    labAt:45+Math.floor(R()*30),lab2At:130+Math.floor(R()*40),clueAt:null,accused:false,
+    s:{qin:118+R()*10,n1:71+R()*4,n2real:62+R()*3,n2off:0,dose:1.15+R()*.15,clReal:.78+R()*.08,clFrozen:null,turb:.32+R()*.1,ph:7.25+R()*.15,pres:3.4+R()*.2}};
+ G.s.clFrozen=+(G.s.clReal.toFixed(2));
+ G.notesRelevo=relevoNotes();
+ $("log").innerHTML="";$("marks").textContent="";
+ showRelevo();
+}
+function relevoNotes(){
+ const s=G.s,f=(v,d)=>v.toFixed(d);
+ const base=[
+  G.truth==="drift"
+   ? `TK-02 quedó en <b>${f(s.n2real,0)}%</b> en paso continuo: entra lo mismo que sale, así que el nivel debería quedar <b>clavado</b> toda la noche.`
+   : `TK-02 quedó en <b>${f(s.n2real,0)}%</b> y estable. La válvula de salida sigue <b>cerrada</b> hasta las 04:00; no debería entrar ni salir nada raro.`,
+  `Cloro residual objetivo <b>0,80 mg/L</b>. Dosificación en <b>${f(s.dose,2)} mg/L</b>, sin tocar desde el turno tarde.`,
+  `Caudal de entrada rondando <b>${f(s.qin,0)} m³/h</b>. Turbidez tranquila, pH sin novedades.`,
+  `Si algo te hace ruido, marcalo antes de acusar. Acá el que grita «falla» sin prueba, paga el café.`
+ ];
+ return base;
+}
+function showRelevo(){
+ $("ovIntro").classList.remove("on");$("ovEnd").classList.remove("on");
+ $("notes").innerHTML=G.notesRelevo.map(n=>`<div class="note">${n}</div>`).join("");
+ $("ovRelevo").classList.add("on");
+ $("phase").textContent="RELEVO · MEMORIZÁ";
+ let left=100;const fill=$("relevoFill");fill.style.width="100%";
+ clearInterval(G.relevoTimer);
+ G.relevoTimer=setInterval(()=>{left-=100/45;fill.style.width=Math.max(0,left)+"%";if(left<=0)startWatch()},100);
+}
+$("btnRelevoOk").onclick=()=>startWatch();
+function startWatch(){
+ if(G.started)return;G.started=true;clearInterval(G.relevoTimer);
+ document.querySelectorAll("#notes .note").forEach(n=>n.classList.add("dissolve"));
+ setTimeout(()=>{$("ovRelevo").classList.remove("on");
+  $("phase").textContent=G.practice?"PRÁCTICA · VIGILANCIA":"NOCHE OFICIAL · VIGILANCIA";
+  $("btnMark").disabled=false;$("btnNote").disabled=false;$("btnAccuse").disabled=false;
+  log(fmtClock(G.clock)+" · Empieza tu vigilancia. Todo en verde.");
+  tick();timer=setInterval(tick,1500);
+ },900);
+}
+function tick(){
+ if(!G||G.accused)return;
+ G.t+=1.5;G.clock+=1;const s=G.s,R=G.R;
+ const nz=a=>(R()-.5)*2*a;
+ s.qin=clamp(s.qin+nz(1.6),104,134);
+ s.n1=clamp(s.n1+(s.qin-118)*.004+nz(.05),55,88);
+ s.dose=clamp(s.dose+nz(.012),1.0,1.4);
+ s.clReal=clamp(s.clReal+(s.dose-1.22)*.01+nz(.012),.55,1.05);
+ s.turb=clamp(s.turb+nz(.02),.18,.6);s.ph=clamp(s.ph+nz(.015),7.0,7.6);s.pres=clamp(s.pres+nz(.03),3.1,3.8);
+ let qout=0;
+ if(G.truth==="drift"){qout=s.qin;s.n2off-=.055;if(G.clueAt===null&&G.t>40)G.clueAt=G.t}
+ else if(G.truth==="balance"){qout=0;s.n2real-=.06;if(G.clueAt===null&&G.t>35)G.clueAt=G.t}
+ else{s.n2real=clamp(s.n2real+nz(.03),58,67)}
+ if(G.truth==="frozen"&&G.clueAt===null&&G.t>45)G.clueAt=G.t;
+ const disp={qin:s.qin,n1:s.n1,n2:s.n2real+s.n2off,dose:s.dose,
+   cl:G.truth==="frozen"?s.clFrozen:+(s.clReal+nz(.008)).toFixed(2),
+   turb:s.turb,ph:s.ph,pres:s.pres,qout};
+ G.disp=disp;
+ G.hist.push({t:G.t,clock:G.clock,...disp});
+ if(G.hist.length>400)G.hist.shift();
+ render(disp);
+ if(!G.labDone&&G.t>=G.labAt){G.labDone=true;log(fmtClock(G.clock)+` · Laboratorio: cloro ${s.clReal.toFixed(2)} mg/L · turbidez ${s.turb.toFixed(2)} NTU`,"lab")}
+ if(!G.lab2Done&&G.t>=G.lab2At){G.lab2Done=true;log(fmtClock(G.clock)+` · Laboratorio: cloro ${s.clReal.toFixed(2)} mg/L · pH ${s.ph.toFixed(2)}`,"lab")}
+ if(!G.phoneDone&&G.t>=G.phoneAt)phone();
+ if(G.t>=300&&!G.accused){log(fmtClock(G.clock)+" · Amanece. Tenés que decidir.");openAccuse()}
+}
+function render(d){
+ $("clock").firstChild.textContent=fmtClock(G.clock);
+ VARS.forEach(v=>{const el=$("v_"+v.k);if(el)el.innerHTML=d[v.k].toFixed(v.d)+` <small>${v.u}</small>`;spark(v.k)});
+ const setTank=(liq,wave,val)=>{const y=444-clamp(val,0,100)/100*288;$(liq).setAttribute("y",y);$(liq).setAttribute("height",444-y);
+   $(wave).setAttribute("d",`M${liq==="liq1"?156:476} ${y} q21-8 42 0 t42 0 t42 0 t42 0 V450 H${liq==="liq1"?156:476}Z`)};
+ setTank("liq1","wave1",d.n1);setTank("liq2r","wave2",d.n2);
+ $("svgN1").textContent=d.n1.toFixed(1)+" %";$("svgN2").textContent=d.n2.toFixed(1)+" %";
+ $("svgCl").textContent=d.cl.toFixed(2);$("svgDose").textContent=d.dose.toFixed(2)+" mg/L";
+ $("svgQin").textContent="Q ent "+d.qin.toFixed(0);$("svgQout").textContent="Q sal "+d.qout.toFixed(0);
+ $("svgValve").textContent=G.truth==="drift"?"ABIERTA":"CERRADA";
+ $("flow3").style.opacity=G.truth==="drift"?.75:.12;
+}
+function spark(k){
+ const c=$("s_"+k);if(!c)return;const x=c.getContext("2d");const h=G.hist.slice(-60);if(h.length<2)return;
+ const vals=h.map(p=>p[k]);let mn=Math.min(...vals),mx=Math.max(...vals);if(mx-mn<1e-6){mx+=.01;mn-=.01}
+ x.clearRect(0,0,260,26);x.beginPath();x.strokeStyle="#57d992";x.lineWidth=1.6;
+ vals.forEach((v,i)=>{const px=i/(vals.length-1)*256+2,py=23-(v-mn)/(mx-mn)*20;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+}
+$("btnMark").onclick=()=>{if(!G||G.accused)return;G.marks.push(G.t);
+ $("marks").innerHTML=G.marks.map(t=>"◎ sospecha "+fmtClock(167+Math.round(t/1.5))).join("<br>");
+ log(fmtClock(G.clock)+" · Sospecha marcada. Todavía no es acusación.")};
+$("btnNote").onclick=()=>{if(!G||G.notes.length>=3)return;
+ $("noteLeft").textContent=3-G.notes.length;
+ $("noteOpts").innerHTML=VARS.map(v=>`<button class="opt" data-k="${v.k}">${v.n}: <b>${G.disp[v.k].toFixed(v.d)} ${v.u}</b> · ${fmtClock(G.clock)}</button>`).join("");
+ $("ovNote").classList.add("on");
+ document.querySelectorAll("#noteOpts .opt").forEach(b=>b.onclick=()=>{
+  const v=VARS.find(x=>x.k===b.dataset.k);
+  G.notes.push({k:v.k,n:v.n,val:G.disp[v.k],u:v.u,d:v.d,clock:G.clock});
+  $("btnNote").textContent=`✎ Libreta · ${G.notes.length}/3`;
+  if(G.notes.length>=3)$("btnNote").disabled=true;
+  $("ovNote").classList.remove("on");log(fmtClock(G.clock)+` · Anotado: ${v.n} ${G.disp[v.k].toFixed(v.d)} ${v.u}`)});
+};
+$("btnNoteCancel").onclick=()=>$("ovNote").classList.remove("on");
+function phone(){
+ G.phoneDone=true;const R=G.R;
+ const q=Math.round(G.s.qin),dose=+G.s.dose.toFixed(1);
+ const ans=q*dose/1000; // kg/h aprox
+ const opts=[ans,ans*2,ans/2,ans*10].sort(()=>R()-.5);
+ $("phoneQ").textContent=`«Che, rápido: con caudal ${q} m³/h y dosis ${dose} mg/L, ¿cuánto cloro por hora estamos gastando?»`;
+ $("phoneOpts").innerHTML=opts.map(o=>`<button class="opt" data-v="${o}">${o.toFixed(3)} kg/h</button>`).join("");
+ $("ovPhone").classList.add("on");let left=25;
+ const show=()=>$("phoneTimer").textContent="LA PLANTA SIGUE SIN VOS · "+left+"s";show();
+ G.phoneTimer=setInterval(()=>{left--;show();if(left<=0)closePhone(null)},1000);
+ document.querySelectorAll("#phoneOpts .opt").forEach(b=>b.onclick=()=>closePhone(Math.abs(+b.dataset.v-ans)<.001));
+ function closePhone(ok){clearInterval(G.phoneTimer);G.phoneOk=ok;$("ovPhone").classList.remove("on");
+  log(fmtClock(G.clock)+(ok===null?" · Colgaron. Volvés a la pantalla.":ok?" · Bien calculado. Volvés a la pantalla.":" · Dudaron de tu cálculo. Volvés a la pantalla."))}
+}
+let selAcc=null,selEv=null;
+function openAccuse(){
+ selAcc=null;selEv=null;$("btnConfirm").disabled=true;
+ $("accOpts").innerHTML=Object.entries(TRUTHS).map(([k,v])=>`<button class="opt" data-k="${k}">${v.label}</button>`).join("");
+ $("evOpts").innerHTML=EVS.map(e=>`<button class="opt" data-e="${e}">${e}</button>`).join("");
+ document.querySelectorAll("#accOpts .opt").forEach(b=>b.onclick=()=>{selAcc=b.dataset.k;
+  document.querySelectorAll("#accOpts .opt").forEach(x=>x.classList.toggle("sel",x===b));checkConfirm()});
+ document.querySelectorAll("#evOpts .opt").forEach(b=>b.onclick=()=>{selEv=b.dataset.e;
+  document.querySelectorAll("#evOpts .opt").forEach(x=>x.classList.toggle("sel",x===b));checkConfirm()});
+ $("ovAccuse").classList.add("on");
+}
+function checkConfirm(){$("btnConfirm").disabled=!(selAcc&&selEv)}
+$("btnAccuse").onclick=openAccuse;
+$("btnAccCancel").onclick=()=>$("ovAccuse").classList.remove("on");
+$("conf").oninput=e=>$("confVal").textContent=e.target.value+"%";
+$("btnConfirm").onclick=()=>{
+ G.accused=true;clearInterval(timer);$("ovAccuse").classList.remove("on");
+ const conf=+$("conf").value,p=conf/100,correct=selAcc===G.truth;
+ const evOk=selEv===TRUTHS[G.truth].ev||(G.truth==="frozen"&&selEv==="El laboratorio no coincide con la pantalla.");
+ let score=correct?Math.round(100*Math.pow(p,1.5)):-Math.round(120*p*p);
+ if(!correct&&G.truth==="none")score-=30;
+ if(evOk)score+=15;else if(correct)score-=10;
+ const markBonus=(G.clueAt!==null&&G.marks.some(t=>t>=G.clueAt-20))?10:0;score+=markBonus;
+ G.result={score,correct,conf,selAcc,evOk,markBonus,truth:G.truth,marks:G.marks.length};
+ if(!G.practice){try{localStorage.setItem("nev-"+todayKey(),JSON.stringify(G.result));
+  const st=JSON.parse(localStorage.getItem("nev-stats")||'{"n":0,"ok":0,"fa":0,"pts":0}');
+  st.n++;if(correct)st.ok++;if(!correct&&G.truth==="none")st.fa++;st.pts+=score;
+  localStorage.setItem("nev-stats",JSON.stringify(st));G.stats=st}catch(e){}}
+ showEnd();
+};
+function showEnd(){
+ const r=G.result;
+ $("score").innerHTML=r.score+"<small> pts</small>";
+ $("score").style.color=r.score>=60?"var(--green)":r.score>=0?"#ffd9a3":"var(--red)";
+ const truthTxt={none:"Nadie mentía. Era una noche sana.",frozen:"El analizador de cloro estaba congelado: mismo valor, cero ruido.",drift:"El sensor de nivel del TK-02 derivaba: caía con entrada y salida balanceadas.",balance:"Había una pérdida real: el TK-02 se vaciaba con la salida cerrada."}[G.truth];
+ $("verdict").innerHTML=(r.correct?"<b>Acusación correcta.</b> ":"<b>Acusación equivocada.</b> ")+truthTxt+
+  `<br><span style="color:var(--mut);font-size:15px">Dijiste «${TRUTHS[r.selAcc].label}» con ${r.conf}% de seguridad.${r.evOk?" Prueba principal: correcta.":" Prueba principal: no era esa."}${r.markBonus?" Tu marca de sospecha cayó sobre la pista: +10.":""}</span>`;
+ const st=G.stats;
+ $("stats").innerHTML=`<div class="stat"><b>${r.marks}</b><span>sospechas</span></div>
+  <div class="stat"><b>${G.notes.length}/3</b><span>libreta</span></div>
+  <div class="stat"><b>${G.phoneOk===null?"—":G.phoneOk?"✓":"✗"}</b><span>teléfono</span></div>`+
+  (st?`<div class="stat"><b>${st.ok}/${st.n}</b><span>noches acertadas</span></div>`:`<div class="stat"><b>práctica</b><span>no cuenta</span></div>`);
+ const tl=$("tlRange");tl.max=Math.max(1,G.hist.length-1);tl.value=tl.max;
+ const marks=[];
+ if(G.clueAt!==null)marks.push(`<div class="clue">◆ ${fmtClock(167+Math.round(G.clueAt/1.5))} · la pista ya estaba delante tuyo</div>`);
+ G.marks.forEach(t=>marks.push(`<div>◎ ${fmtClock(167+Math.round(t/1.5))} · marcaste sospecha</div>`));
+ if(G.phoneDone)marks.push(`<div>☎ ${fmtClock(167+Math.round(G.phoneAt/1.5))} · interrupción telefónica</div>`);
+ G.notes.forEach(n=>marks.push(`<div>✎ ${fmtClock(n.clock)} · anotaste ${n.n} ${n.val.toFixed(n.d)} ${n.u}</div>`));
+ $("tlMarks").innerHTML=marks.join("")||"<div>Sin marcas. La noche pasó sin que señalaras nada.</div>";
+ tl.oninput=()=>{const snap=G.hist[+tl.value];if(snap){const keep=G.clock;G.clock=snap.clock;render(snap);G.clock=keep}};
+ $("endFine").textContent=G.practice?"Esto fue práctica. La noche oficial es una por día, sin reintento.":
+  "Esa fue tu noche oficial. Mañana, otra planta, otra verdad. Sin rachas: si volvés, que sea porque querés mirar mejor.";
+ $("ovEnd").classList.add("on");$("phase").textContent="AUTOPSIA";
+}
+$("btnShare").onclick=async()=>{
+ const r=G.result,txt=`🌙 Noche en Verde · ${todayKey()}\n${r.correct?"✅":"❌"} ${r.score} pts · confianza ${r.conf}% · ${r.marks} sospecha(s)\nEl peligro no es la alarma. Es el dato perfecto.\nhttps://famatias.github.io/NocheEnVerde/`;
+ try{await navigator.clipboard.writeText(txt);$("btnShare").textContent="Copiado ✓"}catch(e){$("btnShare").textContent=txt}
+};
+$("btnAgain").onclick=()=>{G=null;newGame(true)};
+$("btnPlay").onclick=()=>newGame(false);
+$("btnPractice").onclick=()=>newGame(true);
+(function introState(){
+ try{const prev=JSON.parse(localStorage.getItem("nev-"+todayKey())||"null");
+  if(prev){$("introKick").textContent="Ya jugaste la noche de hoy";
+   $("introResult").innerHTML=`<div class="note">Tu noche oficial de hoy: <b>${prev.score} pts</b> · ${prev.correct?"acusación correcta":"acusación equivocada"} con ${prev.conf}% de seguridad. No hay reintento: mañana, otra verdad.</div>`;
+   $("btnPlay").disabled=true;$("btnPlay").textContent="Noche oficial ya jugada";
+   $("btnPractice").textContent="Jugar una práctica mientras tanto";}
+ }catch(e){}
+})();
+/* fondo: polvo de luz + grano sutil */
+(function(){
+ const c=$("bg"),x=c.getContext("2d");let W,H,parts=[];
+ function size(){W=c.width=innerWidth;H=c.height=innerHeight;
+  parts=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,s:Math.random()*.14+.03,o:Math.random()*.5+.12}))}
+ size();addEventListener("resize",size);
+ (function loop(){const g=x.createRadialGradient(W*.5,H*.38,80,W*.5,H*.5,Math.max(W,H)*.75);
+  g.addColorStop(0,"#0a1622");g.addColorStop(.55,"#060d16");g.addColorStop(1,"#02040a");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  parts.forEach(p=>{p.y-=p.s;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}
+   x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle=`rgba(150,230,185,${p.o})`;x.fill()});
+  requestAnimationFrame(loop)})();
+ /* flujo de cañerías + bomba */
+ let off=0;setInterval(()=>{off-=2;["flow1","flow2","flow3"].forEach(id=>{const el=$(id);if(el)el.setAttribute("stroke-dashoffset",off)});
+  const p=$("pump");if(p)p.setAttribute("transform",`rotate(${off*3} 400 300)`)},90);
+})();
+</script>
+</body>
+</html>
