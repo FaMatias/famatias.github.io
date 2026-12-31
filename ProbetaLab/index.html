@@ -9,7 +9,9 @@
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at 50% -10%,#0e3a50 0%,var(--bg) 55%);color:var(--tx);padding-bottom:92px}
 #burbujas{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0}
 header,main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 16px}
-header{padding-top:26px;text-align:center}
+header{padding-top:72px;text-align:center}
+.btn-atras{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:50;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:999px;background:rgba(6,32,46,.92);border:1px solid var(--cy);color:var(--cy);font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.btn-atras:active{transform:scale(.97)}
 .kicker{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:var(--cy)}
 h1{font-size:clamp(44px,11vw,76px);margin:4px 0 2px;font-weight:900;letter-spacing:.02em}
 h1 span{color:var(--cy)}
@@ -66,6 +68,7 @@ footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:
 footer a{color:var(--cy)}
 </style></head><body>
 <canvas id="burbujas" aria-hidden="true"></canvas>
+<a class="btn-atras" href="https://famatias.github.io/" aria-label="Volver atrás, a la página principal">← Atrás</a>
 <header>
 <div class="kicker">🧪 LABORATORIO DE PLANTA · SIMULADOR</div>
 <h1>PRO<span>BETA</span></h1>
