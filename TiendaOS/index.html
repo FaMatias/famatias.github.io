@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIENDA/OS — Terminal de tienda</title><meta name="description" content="Simulador ERP de tienda en terminal: artículos, stock, pedidos, inventarios, mermas, etiquetas y transformación. Sin registro.">
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:"Courier New",ui-monospace,monospace}
+body{display:grid;place-items:center;padding:14px;background:radial-gradient(ellipse at center,#0a0a0a 0,#000 70%)}
+#term{width:min(760px,100%);border:2px solid #ddd;padding:22px 20px;text-align:center;box-shadow:0 0 0 4px #000,0 0 40px rgba(255,255,255,.15);max-height:94vh;overflow:auto}
+h1{margin:0;font-size:clamp(26px,6vw,42px);letter-spacing:.18em}.sub{opacity:.75;font-size:12px;letter-spacing:.2em;margin:6px 0 16px}
+pre{white-space:pre-wrap;text-align:left;display:inline-block;margin:8px auto;line-height:1.55;font-size:clamp(13px,3.4vw,16px)}
+button{display:block;width:min(520px,100%);margin:7px auto;background:#000;color:#fff;border:1px solid #888;padding:11px;font:inherit;text-align:left;cursor:pointer}
+button:hover,button:focus{background:#fff;color:#000;outline:none}
+input{width:min(520px,100%);background:#000;color:#fff;border:1px solid #fff;padding:12px;font:inherit;text-align:center;margin:8px auto;display:block}
+.msg{min-height:22px;color:#ffe27a}.foot{opacity:.6;font-size:11px;margin-top:14px}
+#gate{display:none}#gate h1{font-size:clamp(30px,8vw,54px)}
+</style></head><body>
+<div id="gate"><div id="term"><div style="font-size:40px">▦</div><h1>TIENDA/OS</h1><p><b>Próximamente.</b><br>La terminal abre el <b>15 de enero a las 12:00</b>.<br>Menús por números, como en la tienda real.</p></div></div>
+<main id="term" aria-live="polite"></main>
+<script>
+var APERTURA=new Date("2027-01-15T12:00:00+01:00").getTime();
+var preview=location.protocol==="file:"||/[?&]preview=1/.test(location.search);
+if(Date.now()<APERTURA&&!preview){document.getElementById("gate").style.display="block";document.querySelector("main").style.display="none";throw new Error("gate");}
+var seed=[
+{id:"1001",ean:"8410001001",nom:"Leche entera 1L",fam:"Lácteos",sec:"Cocina",ubi:"P03-M02-N2",precio:0.99,stock:42,min:24,rot:38},
+{id:"1002",ean:"8410001002",nom:"Pan de molde",fam:"Panadería",sec:"Panadería",ubi:"P01-M01-N3",precio:1.35,stock:18,min:20,rot:31},
+{id:"2001",ean:"8410002001",nom:"Manzana Golden kg",fam:"Fruta",sec:"Fruta",ubi:"F01-M03",precio:2.49,stock:36,min:30,rot:44},
+{id:"2002",ean:"8410002002",nom:"Plátano Canarias kg",fam:"Fruta",sec:"Fruta",ubi:"F01-M01",precio:1.89,stock:12,min:25,rot:52},
+{id:"3001",ean:"8410003001",nom:"Atún en aceite",fam:"Conservas",sec:"Salado",ubi:"P05-M04-N1",precio:1.15,stock:67,min:30,rot:22},
+{id:"3002",ean:"8410003002",nom:"Detergente líquido",fam:"Limpieza",sec:"Droguería",ubi:"P08-M02-N2",precio:6.99,stock:9,min:12,rot:8},
+{id:"4001",ean:"8410004001",nom:"Jamón cocido 200g",fam:"Charcutería",sec:"Charcu",ubi:"C01-M02",precio:2.75,stock:21,min:18,rot:27},
+{id:"4002",ean:"8410004002",nom:"Merluza fresca kg",fam:"Pescadería",sec:"Pescadería",ubi:"PE01-M01",precio:9.95,stock:7,min:10,rot:14}];
+var db;try{db=JSON.parse(localStorage.getItem("tiendaos")||"null")}catch(e){}
+if(!db||!db.items)db={items:JSON.parse(JSON.stringify(seed)),mov:[],pedidos:[],rol:"REPOSITOR"};
+function save(){try{localStorage.setItem("tiendaos",JSON.stringify(db))}catch(e){}}
+var T=document.getElementById("term"),msg="";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function head(t){return "<h1>TIENDA/OS</h1><div class=sub>TERMINAL DE TIENDA · "+esc(db.rol)+" · "+new Date().toLocaleDateString("es-ES")+"</div><pre>════════════════════════════════════\n"+esc(t)+"\n════════════════════════════════════</pre><div class=msg>"+esc(msg)+"</div>";msg="";}
+function menu(t,opts){T.innerHTML=head(t)+opts.map(function(o,i){return "<button data-i="+i+">"+o[0]+"</button>"}).join("")+"<div class=foot>Teclado: números · 0 volver · datos ficticios en tu navegador</div>";
+T.querySelectorAll("button").forEach(function(b){b.onclick=function(){opts[+b.dataset.i][1]()}});
+document.onkeydown=function(e){var n=parseInt(e.key);if(!isNaN(n)){var o=opts.find(function(x){return x[0].trim().startsWith(n+" ")});if(o)o[1]();}}}
+function ask(t,label,cb){T.innerHTML=head(t)+"<input id=q placeholder='"+esc(label)+"' autocomplete=off><button id=ok>ENTER · Aceptar</button><button id=back>0 · Volver</button>";
+var q=document.getElementById("q");q.focus();document.getElementById("ok").onclick=function(){cb(q.value.trim())};document.getElementById("back").onclick=main;
+q.onkeydown=function(e){if(e.key==="Enter")cb(q.value.trim())};document.onkeydown=null;}
+function find(code){return db.items.find(function(x){return x.id===code||x.ean===code})}
+function ficha(x){return x.id+" "+x.nom+"\nFamilia: "+x.fam+" · Sección: "+x.sec+"\nUbicación: "+x.ubi+"\nPrecio: "+x.precio.toFixed(2)+" €\nStock: "+x.stock+" (mínimo "+x.min+")\nRotación/semana: "+x.rot}
+function mov(x,d,tipo){x.stock+=d;db.mov.unshift({f:new Date().toLocaleString("es-ES"),id:x.id,d:d,tipo:tipo});save()}
+function main(){menu("MENÚ PRINCIPAL",[
+["1 · Artículos / stock / ubicación",articulos],["2 · Pedidos y reposición",pedidos],["3 · Inventarios y conteos",inventario],
+["4 · Precios y etiquetas",precios],["5 · Mermas de fruta / bajas",mermas],["6 · Movimientos internos",movimientos],
+["7 · Ventas y rotación",rotacion],["8 · Transformación / planograma",transforma],["9 · Cambiar rol",rol],
+["0 · Reiniciar tienda ficticia",function(){db={items:JSON.parse(JSON.stringify(seed)),mov:[],pedidos:[],rol:db.rol};save();msg="Tienda reiniciada.";main()}]])}
+function articulos(){menu("1 · ARTÍCULOS",[["1 · Consultar por código / escáner",function(){ask("ESCÁNER SIMULADO","Código 1001, 2002…",function(c){var x=find(c);if(!x){msg="Artículo no encontrado.";return articulos()}menu("FICHA ARTÍCULO\n"+ficha(x),[["1 · Vender 1 (caja)",function(){if(x.stock>0)mov(x,-1,"VENTA");msg="Venta registrada. Stock "+x.stock;articulos()}],["2 · Recibir mercancía",function(){ask("RECEPCIÓN","Cantidad",function(n){mov(x,parseInt(n)||0,"ENTRADA");msg="Entrada registrada.";articulos()})}],["0 · Volver",main]])})}],
+["2 · Listar artículos",function(){menu("ARTÍCULOS\n"+db.items.map(function(x){return x.id+" "+x.nom+" · stock "+x.stock+" · "+x.ubi}).join("\n"),[["0 · Volver",main]])}],
+["3 · Stock bajo mínimo",function(){var l=db.items.filter(function(x){return x.stock<x.min});menu("BAJO MÍNIMO\n"+(l.length?l.map(function(x){return x.id+" "+x.nom+" "+x.stock+"/"+x.min}).join("\n"):"Nada bajo mínimo."),[["0 · Volver",main]])}],["0 · Volver",main]])}
+function pedidos(){menu("2 · PEDIDOS",[["1 · Sugerido automático",function(){var l=db.items.filter(function(x){return x.stock<x.min});menu("PEDIDO SUGERIDO\n"+(l.length?l.map(function(x){return x.id+" "+x.nom+" pedir "+(x.min*2-x.stock)}).join("\n"):"Sin necesidad."),[["1 · Confirmar pedido",function(){l.forEach(function(x){var q=x.min*2-x.stock;db.pedidos.push({id:x.id,q:q});mov(x,q,"PEDIDO RECIBIDO")});msg="Pedido confirmado y recibido.";main()}],["0 · Volver",main]])}],
+["2 · Pedido manual por código",function(){ask("PEDIDO","Código artículo",function(c){var x=find(c);if(!x){msg="No existe.";return pedidos()}ask("PEDIDO "+x.nom,"Cantidad",function(n){mov(x,parseInt(n)||0,"PEDIDO");msg="Stock actualizado a "+x.stock;main()})})}],["0 · Volver",main]])}
+function inventario(){ask("3 · INVENTARIO","Código a contar",function(c){var x=find(c);if(!x){msg="No existe.";return main()}ask("CONTEO "+x.nom+"\nTeórico: "+x.stock,"Cantidad real contada",function(n){var real=parseInt(n);if(isNaN(real))return inventario();var d=real-x.stock;mov(x,d,"AJUSTE INVENTARIO");msg="Diferencia "+(d>=0?"+":"")+d+". Stock real "+x.stock;main()})})}
+function precios(){menu("4 · PRECIOS / ETIQUETAS",[["1 · Cambiar precio",function(){ask("PRECIO","Código",function(c){var x=find(c);if(!x)return precios();ask(x.nom+" · actual "+x.precio.toFixed(2)+" €","Nuevo precio",function(p){x.precio=parseFloat(String(p).replace(",","."))||x.precio;save();msg="Precio actualizado. Etiqueta pendiente.";main()})})}],
+["2 · Cola de etiquetas",function(){menu("ETIQUETAS\n"+db.items.map(function(x){return "▦ "+x.nom+"  "+x.precio.toFixed(2)+" €  "+x.ubi}).join("\n"),[["0 · Volver",main]])}],["0 · Volver",main]])}
+function mermas(){ask("5 · MERMAS / BAJAS","Código fruta o artículo",function(c){var x=find(c);if(!x){msg="No existe.";return main()}menu("BAJA "+x.nom+"\nStock "+x.stock,[["1 · Caducidad",function(){baja(x,"MERMA CADUCIDAD")}],["2 · Rotura / calidad",function(){baja(x,"MERMA CALIDAD")}],["3 · Consumo interno",function(){baja(x,"CONSUMO INTERNO")}],["0 · Volver",main]])})}
+function baja(x,tipo){ask(tipo+" "+x.nom,"Cantidad",function(n){var q=Math.min(x.stock,parseInt(n)||0);mov(x,-q,tipo);msg="Baja "+q+". Stock "+x.stock;main()})}
+function movimientos(){menu("6 · MOVIMIENTOS\n"+(db.mov.length?db.mov.slice(0,12).map(function(m){return m.f+" "+m.id+" "+(m.d>=0?"+":"")+m.d+" "+m.tipo}).join("\n"):"Sin movimientos todavía."),[["0 · Volver",main]])}
+function rotacion(){var l=[].concat(db.items).sort(function(a,b){return b.rot-a.rot});menu("7 · ROTACIÓN SEMANAL\n"+l.map(function(x,i){return (i+1)+". "+x.nom+" · "+x.rot+"/sem · stock "+x.stock}).join("\n"),[["0 · Volver",main]])}
+function transforma(){menu("8 · TRANSFORMACIÓN",[["1 · Reasignar ubicación",function(){ask("PLANOGRAMA","Código",function(c){var x=find(c);if(!x)return transforma();ask(x.nom+" · ahora "+x.ubi,"Nueva ubicación P06-M01-N2",function(u){if(u)x.ubi=u.toUpperCase();save();msg="Ubicación actualizada a "+x.ubi;main()})})}],
+["2 · Artículos sin rotación",function(){var l=db.items.filter(function(x){return x.rot<10});menu("BAJA ROTACIÓN\n"+l.map(function(x){return x.nom+" · "+x.rot+"/sem"}).join("\n"),[["0 · Volver",main]])}],
+["3 · Orden de implantación",function(){menu("IMPLANTACIÓN\n1 Vaciar módulo\n2 Mover baldas\n3 Colocar familias\n4 Frentes según planograma\n5 Etiquetas\n6 Foto final y conteo",[["0 · Volver",main]])}],["0 · Volver",main]])}
+function rol(){menu("9 · ROL",["CAJERO","REPOSITOR","FRUTA","TRANSFORMACIÓN"].map(function(r,i){return [(i+1)+" · "+r,function(){db.rol=r;save();msg="Rol "+r;main()}]}).concat([["0 · Volver",main]]))}
+main();
+</script></body></html>
