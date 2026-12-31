@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PROBETA — Laboratorio de potabilización</title>
+<meta name="description" content="Simulador de laboratorio de planta potabilizadora: fichas de determinaciones, calculadoras de dosis, ensayo de jarras, registro de turno y entrenamiento. Sin registro.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#04141c;--panel:#0a2432;--panel2:#0d2f42;--line:#17506b;--tx:#e6f4f8;--mut:#9fc4d4;--cy:#2fd4e8;--gr:#3fe08c;--am:#ffb703;--rd:#ff5d6c;--vi:#b388ff}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at 50% -10%,#0e3a50 0%,var(--bg) 55%);color:var(--tx);padding-bottom:92px}
+#burbujas{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0}
+header,main{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 16px}
+header{padding-top:26px;text-align:center}
+.kicker{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:var(--cy)}
+h1{font-size:clamp(44px,11vw,76px);margin:4px 0 2px;font-weight:900;letter-spacing:.02em}
+h1 span{color:var(--cy)}
+.sub{color:var(--mut);margin:0 auto;max-width:560px;line-height:1.5}
+.aviso{margin:14px auto 0;max-width:620px;font-size:12.5px;color:#cfe9f2;background:rgba(47,212,232,.08);border:1px dashed var(--line);border-radius:12px;padding:9px 12px;line-height:1.45}
+.banco{display:flex;justify-content:center;gap:10px;margin:18px 0 4px}
+.matraz{width:54px;height:74px}
+section.vista{display:none;padding-top:18px}
+section.vista.activa{display:block}
+h2{font-size:22px;margin:6px 0 4px}
+.ayuda{color:var(--mut);line-height:1.5;margin:0 0 14px;font-size:14.5px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#06202e;color:var(--tx);font-size:16px}
+label{font-size:13px;color:var(--mut);display:block;margin:0 0 5px}
+button{cursor:pointer;border:0;border-radius:999px;padding:13px 20px;font-weight:800;font-size:15px;background:var(--cy);color:#03222b}
+button.sec{background:transparent;color:var(--cy);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.ficha{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--tx);font-weight:400}
+.ficha .ic{font-size:26px}.ficha .t{display:block;font-weight:800;font-size:16px;margin:6px 0 3px}
+.ficha .d{color:var(--mut);font-size:12.5px;line-height:1.4}
+.ficha .ref{display:block;margin-top:8px;font-family:ui-monospace,monospace;font-size:11px;color:var(--gr)}
+.detalle{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--cy);border-radius:18px;padding:18px;margin-top:14px;line-height:1.55}
+.detalle h3{margin:0 0 8px;font-size:20px}
+.detalle dt{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.18em;color:var(--cy);margin-top:12px}
+.detalle dd{margin:3px 0 0;color:#d8edf5}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:17px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.fila{grid-template-columns:1fr 1fr}}
+.salida{margin-top:12px;background:#05202c;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,monospace;font-size:14px;line-height:1.7;white-space:pre-line}
+.salida b{color:var(--gr)}
+input[type=range]{padding:0;accent-color:var(--cy)}
+.vasos{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:16px 0 6px}
+.vaso{background:linear-gradient(180deg,rgba(47,212,232,.05),rgba(47,212,232,.14));border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;height:150px;position:relative;overflow:hidden;cursor:pointer;padding:0;color:var(--tx)}
+.vaso .agua{position:absolute;left:0;right:0;bottom:0;transition:height .6s,background .6s}
+.vaso .floc{position:absolute;border-radius:50%;background:#e8dcc0;opacity:.85}
+.vaso .et{position:absolute;top:5px;left:0;right:0;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--mut);text-align:center;z-index:2}
+.vaso.elegido{outline:2px solid var(--gr)}
+.vaso .res{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-family:ui-monospace,monospace;font-size:11px;z-index:2;text-shadow:0 1px 3px #000}
+.semaforo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.punto{border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;border:1px solid var(--line)}
+.ok{background:rgba(63,224,140,.15);color:var(--gr)}.warn{background:rgba(255,183,3,.15);color:var(--am)}.bad{background:rgba(255,93,108,.15);color:var(--rd)}
+.reg{background:#06202e;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;font-size:13.5px;line-height:1.6}
+.reg b{color:var(--cy)}
+.opcion{display:block;width:100%;text-align:left;margin:8px 0;background:#06202e;color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600;line-height:1.45}
+.opcion.bien{border-color:var(--gr);background:rgba(63,224,140,.12)}
+.opcion.mal{border-color:var(--rd);background:rgba(255,93,108,.12)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(4,20,28,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--mut);font-size:11px;padding:6px 8px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+nav button .ic{font-size:21px}
+nav button.activa{color:var(--cy);background:rgba(47,212,232,.1)}
+canvas#tend{width:100%;height:130px;background:#05202c;border:1px solid var(--line);border-radius:12px}
+footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:12px;padding:26px 16px 6px;line-height:1.6;max-width:700px;margin:0 auto}
+footer a{color:var(--cy)}
+</style></head><body>
+<canvas id="burbujas" aria-hidden="true"></canvas>
+<header>
+<div class="kicker">🧪 LABORATORIO DE PLANTA · SIMULADOR</div>
+<h1>PRO<span>BETA</span></h1>
+<p class="sub">El cuaderno de laboratorio de una potabilizadora, convertido en herramienta: determinaciones, dosis, ensayo de jarras, registro de turno y casos para entrenar el criterio.</p>
+<div class="banco" aria-hidden="true">
+<svg class="matraz" viewBox="0 0 54 74"><path d="M22 4h10v18l14 34a8 8 0 0 1-7 12H15a8 8 0 0 1-7-12l14-34z" fill="none" stroke="#2fd4e8" stroke-width="2.5"/><path d="M15 52h24l5 10a6 6 0 0 1-5 8H15a6 6 0 0 1-5-8z" fill="rgba(47,212,232,.35)"/><circle cx="24" cy="60" r="2.4" fill="#bff3fb"/><circle cx="31" cy="55" r="1.8" fill="#bff3fb"/></svg>
+<svg class="matraz" viewBox="0 0 54 74"><path d="M18 4h18l-3 62a5 5 0 0 1-5 4h-2a5 5 0 0 1-5-4z" fill="none" stroke="#3fe08c" stroke-width="2.5"/><path d="M20 34h14l-1.6 32a4 4 0 0 1-4 3.6h-2.8a4 4 0 0 1-4-3.6z" fill="rgba(63,224,140,.3)"/><path d="M19 14h16M19.6 24h14.8" stroke="#3fe08c" stroke-width="1.6"/></svg>
+<svg class="matraz" viewBox="0 0 54 74"><circle cx="27" cy="50" r="20" fill="none" stroke="#ffb703" stroke-width="2.5"/><path d="M22 4h10v16h-10z" fill="none" stroke="#ffb703" stroke-width="2.5"/><path d="M9 54a20 20 0 0 0 36 0z" fill="rgba(255,183,3,.3)"/><circle cx="22" cy="60" r="2.2" fill="#ffe3a3"/><circle cx="32" cy="64" r="1.7" fill="#ffe3a3"/></svg>
+</div>
+<p class="aviso">Simulador genérico de formación. Métodos estándar del sector y referencias públicas orientativas; datos ficticios, sin marca ni procedimientos de ninguna empresa. No sustituye el instructivo ni los límites de tu planta.</p>
+</header>
+<main>
+<section class="vista activa" id="v-fichas">
+<h2>📋 Fichas de determinación</h2>
+<p class="ayuda">Tocá una ficha: qué mide, método estándar, equipo, referencia pública orientativa y qué revisar si se sale de rango.</p>
+<input id="busca" type="search" placeholder="Buscar: cloro, pH, jarras…" aria-label="Buscar determinación">
+<div class="grid" id="grid"></div>
+<div id="detalle"></div>
+</section>
+
+<section class="vista" id="v-calc">
+<h2>🧮 Calculadoras de banco</h2>
+<p class="ayuda">Las cuentas de todos los días, con unidades y sin calculadora a las 3 de la mañana.</p>
+
+<div class="card"><h3>💧 Dosis de producto (coagulante, cloro…)</h3>
+<div class="fila">
+<div><label>Dosis objetivo (mg/L)</label><input id="d-dosis" type="number" value="30" min="0" step="any"></div>
+<div><label>Caudal (m³/h)</label><input id="d-caudal" type="number" value="500" min="0" step="any"></div>
+<div><label>Concentración del producto (%)</label><input id="d-conc" type="number" value="10" min="0.1" step="any"></div>
+<div><label>Densidad aprox. (kg/L)</label><input id="d-dens" type="number" value="1.1" min="0.5" step="any"></div>
+</div><div class="salida" id="d-out"></div></div>
+
+<div class="card"><h3>⚗️ Dilución C₁·V₁ = C₂·V₂</h3>
+<div class="fila">
+<div><label>Concentración inicial C₁</label><input id="di-c1" type="number" value="1000" step="any"></div>
+<div><label>Concentración final C₂</label><input id="di-c2" type="number" value="10" step="any"></div>
+<div><label>Volumen final V₂ (mL)</label><input id="di-v2" type="number" value="1000" step="any"></div>
+</div><div class="salida" id="di-out"></div></div>
+
+<div class="card"><h3>🧪 Alcalinidad por titulación</h3>
+<div class="fila">
+<div><label>Ácido gastado (mL)</label><input id="al-v" type="number" value="8.4" step="any"></div>
+<div><label>Normalidad del ácido (N)</label><input id="al-n" type="number" value="0.02" step="any"></div>
+<div><label>Volumen de muestra (mL)</label><input id="al-m" type="number" value="100" step="any"></div>
+</div><div class="salida" id="al-out"></div></div>
+
+<div class="card"><h3>⚡ Residuo disuelto desde conductividad</h3>
+<div class="fila">
+<div><label>Conductividad (µS/cm)</label><input id="co-ec" type="number" value="650" step="any"></div>
+<div><label>Factor k (0,55–0,70)</label><input id="co-k" type="number" value="0.65" step="0.01"></div>
+</div><div class="salida" id="co-out"></div></div>
+
+<div class="card"><h3>🫙 Solución madre para jarras</h3>
+<div class="fila">
+<div><label>Dosis buscada en el vaso (mg/L)</label><input id="jm-d" type="number" value="40" step="any"></div>
+<div><label>Concentración madre (%)</label><input id="jm-c" type="number" value="1" step="any"></div>
+<div><label>Volumen del vaso (L)</label><input id="jm-v" type="number" value="1" step="any"></div>
+</div><div class="salida" id="jm-out"></div></div>
+</section>
+
+<section class="vista" id="v-jarras">
+<h2>🫙 Ensayo de jarras</h2>
+<p class="ayuda">Seis vasos, dosis crecientes. Mezcla rápida ~1 min, lenta 15–20 min, sedimentación 15–30 min y lectura del sobrenadante. Elegí el vaso que llevarías a planta: gana la <b>menor dosis que alcanza el objetivo</b>, no el flóculo más lindo.</p>
+<div class="card">
+<label>Turbiedad de entrada: <b id="j-turb-v">60</b> NTU</label><input id="j-turb" type="range" min="5" max="300" value="60">
+<label>pH del agua cruda: <b id="j-ph-v">7.4</b></label><input id="j-ph" type="range" min="5.5" max="9" step="0.1" value="7.4">
+<label>Alcalinidad: <b id="j-alk-v">90</b> mg/L CaCO₃</label><input id="j-alk" type="range" min="10" max="250" value="90">
+<div class="vasos" id="vasos"></div>
+<div class="salida" id="j-out">Tocá un vaso para elegir dosis.</div>
+<p style="margin:12px 0 0"><button class="sec" id="j-nuevo">🔀 Nuevo agua cruda</button></p>
+</div>
+</section>
+
+<section class="vista" id="v-turno">
+<h2>📒 Registro de turno</h2>
+<p class="ayuda">Cargá la ronda del laboratorio. Semáforo contra referencias públicas orientativas, tendencia e historial guardado solo en tu navegador.</p>
+<div class="card">
+<div class="fila">
+<div><label>Turno</label><select id="t-turno"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>
+<div><label>Turbiedad salida (NTU)</label><input id="t-turb" type="number" step="any" placeholder="0,4"></div>
+<div><label>pH salida</label><input id="t-ph" type="number" step="any" placeholder="7,3"></div>
+<div><label>Cloro libre (mg/L)</label><input id="t-cl" type="number" step="any" placeholder="0,6"></div>
+<div><label>Color (mg/L Pt/Co)</label><input id="t-col" type="number" step="any" placeholder="5"></div>
+<div><label>Conductividad (µS/cm)</label><input id="t-cond" type="number" step="any" placeholder="650"></div>
+<div><label>Aluminio (µg/L)</label><input id="t-al" type="number" step="any" placeholder="80"></div>
+<div><label>Amonio (mg/L)</label><input id="t-nh" type="number" step="any" placeholder="0,05"></div>
+</div>
+<p style="margin:14px 0 0"><button id="t-guardar">Guardar ronda</button> <button class="sec" id="t-demo">Cargar ejemplo</button></p>
+<div class="semaforo" id="t-sem"></div>
+</div>
+<div class="card"><h3>📈 Tendencia (turbiedad y cloro)</h3><canvas id="tend" width="760" height="260"></canvas>
+<p style="margin:12px 0 0"><button class="sec" id="t-copiar">Copiar historial</button> <button class="sec" id="t-borrar">Borrar historial</button></p></div>
+<div id="t-lista"></div>
+</section>
+
+<section class="vista" id="v-casos">
+<h2>🎯 Entrenamiento de criterio</h2>
+<p class="ayuda">Llega este resultado… ¿qué hacés? Casos de banco con la lógica de planta de siempre.</p>
+<div class="card" id="caso"></div>
+</section>
+</main>
+<footer>PROBETA · Simulador genérico, sin registro ni rastreadores. Todo queda en tu navegador.<br>
+Referencias públicas: OMS, <i>Guidelines for Drinking-water Quality</i>; Real Decreto 3/2023 (España), anexo I; método DPD ISO 7393-2; ensayo de jarras ASTM D2035. Detalle y enlaces en el README del repositorio.<br>
+<a href="https://famatias.github.io/">← Volver a la página principal</a></footer>
+<nav aria-label="Secciones">
+<button data-v="v-fichas" class="activa"><span class="ic">📋</span>Fichas</button>
+<button data-v="v-calc"><span class="ic">🧮</span>Cuentas</button>
+<button data-v="v-jarras"><span class="ic">🫙</span>Jarras</button>
+<button data-v="v-turno"><span class="ic">📒</span>Turno</button>
+<button data-v="v-casos"><span class="ic">🎯</span>Casos</button>
+</nav>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>isFinite(n)?n.toLocaleString("es-ES",{maximumFractionDigits:d,minimumFractionDigits:0}):"—";
+/* navegación */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("activa",x===b));
+ document.querySelectorAll("section.vista").forEach(s=>s.classList.toggle("activa",s.id===b.dataset.v));
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+/* burbujas */
+(()=>{const c=$("burbujas"),x=c.getContext("2d");let W,H,bs=[];
+ const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener("resize",rs);
+ for(let i=0;i<36;i++)bs.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3.2,s:.12+Math.random()*.35});
+ (function loop(){x.clearRect(0,0,W,H);x.fillStyle="rgba(120,220,240,.5)";
+  bs.forEach(b=>{b.y-=b.s/H*2;if(b.y<-.02){b.y=1.02;b.x=Math.random()}
+   x.beginPath();x.arc(b.x*W+Math.sin(b.y*22)*6,b.y*H,b.r,0,7);x.fill()});
+  requestAnimationFrame(loop)})();})();
+/* ===== FICHAS ===== */
+const FICHAS=[
+{ic:"🌫️",t:"Turbiedad",d:"Partículas en suspensión: el termómetro de la clarificación.",ref:"Salida ETAP ≤ 0,8 UNF · red ≤ 4 UNF (RD 3/2023)",
+ mide:"La luz que dispersan las partículas. Alta turbiedad protege microorganismos y consume desinfectante: es el parámetro que manda en coagulación y filtración.",
+ metodo:"Nefelometría: luz dispersada a 90°, patrones de formazina para calibrar (p. ej. 20 / 200 / 1000 / 4000 NTU según rango). Cubeta limpia, sin burbujas ni huellas; leer pronto, la muestra sedimenta.",
+ equipo:"Turbidímetro de banco o portátil, cubetas ópticas, patrones de formazina.",
+ fuera:"Sube en salida: revisar dosis de coagulante (jarras), pH de coagulación, manto de lodos, carrera y lavado de filtros. Antes de tocar la planta, repetir la lectura con cubeta limpia."},
+{ic:"🧭",t:"pH",d:"Acidez/alcalinidad: manda en coagulación y en el cloro.",ref:"6,5 – 9,5 (RD 3/2023) · operativo OMS 6,5–8,5",
+ mide:"Concentración de H⁺ en escala logarítmica. Condiciona la ventana óptima del coagulante, la fracción activa del cloro (HOCl) y la corrosión/incrustación en red.",
+ metodo:"Electrodo de vidrio con compensación de temperatura. Calibrar con tampones (p. ej. 4, 7 y 10), verificar pendiente/asimetría, enjuagar entre muestras y medir sin demora (el CO₂ se escapa y el pH deriva).",
+ equipo:"pH-metro de banco o portátil, electrodo, tampones de calibración.",
+ fuera:"Fuera de ventana: el coagulante rinde mal y el aluminio residual sube. Revisar alcalinidad, dosis de álcali/ácido y estado del electrodo antes de corregir a ciegas."},
+{ic:"🟣",t:"Cloro libre y total",d:"El guardián microbiológico… y el sabor si te pasás.",ref:"Libre ≤ 1,0 mg/L (RD 3/2023) · OMS: ≥0,5 tras 30 min, ≥0,2 en entrega",
+ mide:"Cloro libre = HOCl + OCl⁻ disponible para desinfectar. Total = libre + combinado (cloraminas). La diferencia cuenta cuánto cloro se gastó reaccionando con amonio y materia orgánica.",
+ metodo:"DPD colorimétrico (ISO 7393-2): a pH 6,2–6,5 el DPD forma un complejo rosa proporcional al cloro libre; con yoduro potásico se obtiene el total. Leer enseguida, proteger de la luz, blanco si hay color/turbiedad.",
+ equipo:"Fotómetro o comparador DPD, reactivos DPD y tampón, cubetas.",
+ fuera:"Bajo: demanda de cloro alta (amonio, materia orgánica, turbiedad) o dosificación corta. Alto: sabor, subproductos y quejas. Mirar pH: a pH alto el mismo cloro desinfecta menos."},
+{ic:"🎨",t:"Color",d:"Materia orgánica disuelta que tiñe el agua.",ref:"≤ 15 mg/L Pt/Co (RD 3/2023 y OMS)",
+ mide:"Color verdadero (tras filtrar) de sustancias húmicas y de hierro/manganeso. Avisa carga orgánica: más coagulante, más demanda de cloro, más subproductos.",
+ metodo:"Comparación visual o fotométrica contra escala platino-cobalto. Filtrar la muestra para separar color verdadero del aparente por turbiedad.",
+ equipo:"Comparador de color o espectrofotómetro, filtros de membrana.",
+ fuera:"Sube con crecidas y materia orgánica: reforzar coagulación (a veces manda el color, no la turbiedad) y vigilar cloro y aluminio residual."},
+{ic:"⚡",t:"Conductividad y residuo",d:"Sales disueltas en un número rápido.",ref:"≤ 2.500 µS/cm a 20 °C (RD 3/2023)",
+ mide:"Capacidad de conducir corriente: proxy de sales disueltas. El residuo/TDS se estima con un factor k ≈ 0,55–0,70 según el tipo de agua (calibrar k con un residuo gravimétrico propio).",
+ metodo:"Celda conductimétrica con compensación a 20/25 °C, verificada con patrón de KCl. TDS ≈ k × conductividad; el método de referencia es evaporar y pesar a 180 °C.",
+ equipo:"Conductímetro, celda, patrón KCl, estufa y balanza para el gravimétrico.",
+ fuera:"Salto brusco: cambio de fuente, intrusión salina o vertido. No se corrige en planta convencional: se detecta, se registra y se avisa."},
+{ic:"🫧",t:"Alcalinidad",d:"El colchón que sostiene la coagulación.",ref:"Sin valor paramétrico: manda el proceso",
+ mide:"Capacidad de neutralizar ácido (bicarbonatos, carbonatos, hidróxidos), expresada como mg/L de CaCO₃. El coagulante consume alcalinidad: si falta, el pH se desploma.",
+ metodo:"Titulación con ácido valorado hasta pH ≈ 8,3 (fenolftaleína, P) y ≈ 4,5 (total, T). Alcalinidad = mL ácido × N × 50.000 / mL muestra. Con P y T se reparte entre OH⁻, CO₃²⁻ y HCO₃⁻.",
+ equipo:"Bureta, ácido valorado, indicadores o pH-metro.",
+ fuera:"Baja con coagulante alto: flóculo pobre y aluminio residual. Se corrige con cal, soda o bicarbonato según la planta; recalcular en jarras."},
+{ic:"🥫",t:"Aluminio soluble y total",d:"La firma del coagulante en el agua tratada.",ref:"≤ 200 µg/L (RD 3/2023) · OMS practicable ≤ 0,1–0,2 mg/L",
+ mide:"Aluminio residual tras coagular con sales de aluminio. Soluble (filtrado) vs total: si el total ≫ soluble, hay flóculo escapando; si el soluble sube, sobra dosis o el pH está fuera de ventana.",
+ metodo:"Colorimetría fotométrica con reactivo específico sobre muestra filtrada (soluble) y sin filtrar/digerida (total), contra curva de patrones.",
+ equipo:"Espectrofotómetro, reactivos de aluminio, filtros de membrana.",
+ fuera:"Alto: bajar dosis si las jarras lo permiten, centrar el pH de coagulación, revisar sedimentación y filtros. Es el control de calidad de la dosis."},
+{ic:"🐟",t:"Amonio",d:"Contaminación reciente y ladrón de cloro.",ref:"≤ 0,50 mg/L (RD 3/2023)",
+ mide:"Nitrógeno amoniacal: indica contaminación orgánica reciente y consume cloro formando cloraminas (cloro combinado). En cruda alta, la cloración se complica.",
+ metodo:"Colorimetría tipo indofenol (fenol + oxidante, catalizador nitroprusiato) con lectura fotométrica; destilación previa si hay interferencias.",
+ equipo:"Espectrofotómetro, reactivos de amonio, campana para fenol.",
+ fuera:"Sube: revisar fuente y precloración, esperar mayor demanda de cloro y vigilar nitritos en red. Nunca taparlo solo con más cloro sin mirar el total."},
+{ic:"🔥",t:"Oxidabilidad",d:"Materia orgánica oxidable en un índice.",ref:"≤ 5,0 mg/L O₂ (RD 3/2023)",
+ mide:"Oxígeno consumido por permanganato en medio ácido: índice global de materia orgánica. Sube con crecidas, algas y vertidos; anticipa demanda de coagulante y de cloro.",
+ metodo:"Oxidación con permanganato potásico en caliente y ácido sulfúrico, retrovaloración con sal de Mohr (o ácido oxálico) hasta decoloración.",
+ equipo:"Baño maría, bureta, permanganato, sal de Mohr, ácido sulfúrico.",
+ fuera:"Alta: reforzar coagulación, vigilar color, cloro y subproductos. Tendencia al alza en cruda = preparar dosis antes de que pegue en salida."},
+{ic:"🫙",t:"Coagulación y jarras",d:"La planta en miniatura, seis vasos.",ref:"ASTM D2035 · menor dosis que cumple objetivo",
+ mide:"Dosis óptima de coagulante (y pH) para el agua cruda de hoy: turbiedad, color y aluminio residual del sobrenadante contra dosis.",
+ metodo:"Seis vasos de 1 L, dosis crecientes desde solución madre (1 mL de madre al 1 % en 1 L = 10 mg/L). Mezcla rápida ~1 min (100–120 rpm), lenta 15–20 min (20–40 rpm), sedimentar 15–30 min y leer sobrenadante a la misma profundidad. Curva dosis-respuesta: se elige el codo, no el mínimo absoluto; sobredosis reestabiliza y empeora.",
+ equipo:"Equipo de jarras de 6 paletas, vasos de 1 L, solución madre, turbidímetro, pH-metro.",
+ fuera:"Flóculo fino que no sedimenta: falta dosis, falta alcalinidad o pH fuera de ventana. Flóculo grande pero agua turbia: sobredosis. Repetir acotando el rango."},
+{ic:"🧫",t:"Filtración de muestras",d:"Separar lo disuelto de lo suspendido.",ref:"Membrana 0,45 µm como corte clásico",
+ mide:"Define qué es «soluble» en aluminio, color verdadero, hierro… Filtrar mal contamina o retiene analito y arruina la determinación.",
+ metodo:"Filtrar al vacío o con jeringa por membrana adecuada, descartar los primeros mL, enjuagar el recipiente con el filtrado y analizar pronto. Blanco de filtro si el resultado importa.",
+ equipo:"Equipo de filtración al vacío o jeringas, membranas, frascos limpios.",
+ fuera:"Resultados raros entre soluble y total: sospechar del filtro (colmatado, roto, contaminado) antes que de la planta."},
+{ic:"🚰",t:"Muestreo",d:"La mitad del análisis es tomar bien la muestra.",ref:"Punto, hora y envase correctos o no vale",
+ mide:"Representatividad: una muestra mal tomada invalida el mejor laboratorio. Cloro y pH se miden en el momento; turbiedad, el mismo día en frío y oscuridad.",
+ metodo:"Dejar correr el grifo/punto, enjuagar el envase (salvo microbiología), llenar sin burbujas según parámetro, etiquetar punto-hora-operador y cadena de frío si viaja.",
+ equipo:"Envases adecuados por parámetro, etiquetas, conservadora.",
+ fuera:"Valor imposible: primero repetir muestreo y lectura; recién después tocar el proceso. Registrar siempre punto y hora."},
+{ic:"🔢",t:"Redondeo y registro",d:"Cifras honestas: ni de más ni de menos.",ref:"Redondear al final, una sola vez",
+ mide:"La precisión real del método. Anotar 7,483 de pH con un equipo de ±0,05 es inventar; redondear en cada paso acumula error.",
+ metodo:"Calcular con todas las cifras y redondear solo el resultado a la resolución del equipo/método (p. ej. pH a 0,01–0,1, cloro a 0,01–0,1 mg/L). Empate en 5: criterio fijo y documentado.",
+ equipo:"Planilla o registro digital con unidades siempre.",
+ fuera:"Tendencias que saltan de a 0,01 sin sentido: revisar redondeo y resolución antes de buscar fantasmas en planta."}
+];
+function pintarFichas(q=""){
+ const g=$("grid");g.innerHTML="";
+ FICHAS.filter(f=>(f.t+" "+f.d).toLowerCase().includes(q.toLowerCase())).forEach(f=>{
+  const b=document.createElement("button");b.className="ficha";
+  b.innerHTML=`<span class="ic">${f.ic}</span><span class="t">${f.t}</span><span class="d">${f.d}</span><span class="ref">${f.ref}</span>`;
+  b.onclick=()=>{ $("detalle").innerHTML=`<div class="detalle"><h3>${f.ic} ${f.t}</h3>
+   <dl><dt>QUÉ MIDE</dt><dd>${f.mide}</dd><dt>MÉTODO ESTÁNDAR</dt><dd>${f.metodo}</dd>
+   <dt>EQUIPO</dt><dd>${f.equipo}</dd><dt>REFERENCIA PÚBLICA ORIENTATIVA</dt><dd>${f.ref}</dd>
+   <dt>SI SE SALE DE RANGO</dt><dd>${f.fuera}</dd></dl></div>`;
+   $("detalle").scrollIntoView({behavior:"smooth",block:"nearest"});};
+  g.appendChild(b);});
+ if(!g.children.length)g.innerHTML='<p class="ayuda">Nada con ese nombre. Probá «cloro», «jarras», «pH»…</p>';
+}
+pintarFichas();
+$("busca").addEventListener("input",e=>pintarFichas(e.target.value));
+/* ===== CALCULADORAS ===== */
+const num=id=>parseFloat($(id).value)||0;
+function calc(){
+ const dosis=num("d-dosis"),caudal=num("d-caudal"),conc=num("d-conc"),dens=num("d-dens");
+ const kgDia=dosis*caudal*24/1000, kgProd=conc>0?kgDia/(conc/100):NaN, lHora=kgProd/24/dens;
+ $("d-out").innerHTML=`Producto puro: <b>${fmt(kgDia,1)} kg/día</b>\nProducto comercial al ${fmt(conc,1)} %: <b>${fmt(kgProd,1)} kg/día</b>\nCaudal de dosificación: <b>${fmt(lHora,2)} L/h</b> (${fmt(lHora*1000/60,0)} mL/min)`;
+ const c1=num("di-c1"),c2=num("di-c2"),v2=num("di-v2"),v1=c1>0?c2*v2/c1:NaN;
+ $("di-out").innerHTML=`Tomar <b>${fmt(v1,2)} mL</b> de la solución inicial y llevar a <b>${fmt(v2,0)} mL</b> con agua destilada.\nFactor de dilución: <b>${c2>0?fmt(c1/c2,1):"—"}×</b>`;
+ const alk=num("al-m")>0?num("al-v")*num("al-n")*50000/num("al-m"):NaN;
+ $("al-out").innerHTML=`Alcalinidad total: <b>${fmt(alk,0)} mg/L como CaCO₃</b>\n(${fmt(alk/50,2)} meq/L)`;
+ const tds=num("co-ec")*num("co-k");
+ $("co-out").innerHTML=`Residuo disuelto estimado: <b>${fmt(tds,0)} mg/L</b>\nCon k entre 0,55 y 0,70: ${fmt(num("co-ec")*.55,0)}–${fmt(num("co-ec")*.70,0)} mg/L. Calibrá k con un gravimétrico de tu agua.`;
+ const ml=num("jm-c")>0?num("jm-d")*num("jm-v")/(num("jm-c")*10):NaN;
+ $("jm-out").innerHTML=`Pipetear <b>${fmt(ml,2)} mL</b> de solución madre al ${fmt(num("jm-c"),2)} % en el vaso de ${fmt(num("jm-v"),2)} L.\n(1 mL de madre al 1 % en 1 L = 10 mg/L)`;
+}
+["d-dosis","d-caudal","d-conc","d-dens","di-c1","di-c2","di-v2","al-v","al-n","al-m","co-ec","co-k","jm-d","jm-c","jm-v"]
+ .forEach(id=>$(id).addEventListener("input",calc));
+calc();
+
+/* ===== JARRAS ===== */
+const DOSIS=[10,20,30,45,65,90];
+function optimo(turb,ph,alk){
+ let o=8+turb*0.42;                       // más turbiedad, más dosis
+ o*=1+Math.abs(ph-7.0)*0.22;              // fuera de ventana de pH rinde peor
+ if(alk<50)o*=1.25; if(alk>160)o*=0.92;   // poca alcalinidad castiga
+ return o;
+}
+function residual(turb,dosis,opt){
+ const base=Math.max(0.35,turb*0.008);
+ const dif=(dosis-opt)/Math.max(opt,1);
+ return Math.min(turb*1.02,base+turb*0.55*Math.pow(Math.max(0,-dif),1.7)+turb*0.045*Math.pow(Math.max(0,dif),2));
+}
+function pintarJarras(elegido=-1){
+ const turb=num("j-turb"),ph=num("j-ph"),alk=num("j-alk");
+ $("j-turb-v").textContent=turb;$("j-ph-v").textContent=fmt(ph,1);$("j-alk-v").textContent=alk;
+ const opt=optimo(turb,ph,alk),cont=$("vasos");cont.innerHTML="";
+ DOSIS.forEach((d,i)=>{
+  const r=residual(turb,d,opt);
+  const b=document.createElement("button");b.className="vaso"+(i===elegido?" elegido":"");
+  const turbio=Math.min(1,r/Math.max(turb,1));
+  const col=`rgba(${140+turbio*90|0},${120+turbio*60|0},70,${0.25+turbio*0.65})`;
+  let flocs="";const n=Math.round(4+Math.min(26,d*0.35));
+  for(let k=0;k<n;k++){const s=2+Math.random()*5;
+   flocs+=`<span class="floc" style="left:${6+Math.random()*84}%;bottom:${3+Math.random()*30}%;width:${s}px;height:${s}px"></span>`}
+  b.innerHTML=`<span class="et">${d} mg/L</span><span class="agua" style="height:82%;background:${col}"></span>${flocs}<span class="res">${fmt(r,1)} NTU</span>`;
+  b.onclick=()=>{pintarJarras(i);veredicto(i,turb,ph,alk,opt,r)};
+  cont.appendChild(b);});
+}
+function veredicto(i,turb,ph,alk,opt,r){
+ const d=DOSIS[i];
+ const res=DOSIS.map(x=>residual(turb,x,opt));
+ const cumple=res.map((x,j)=>x<=2?j:-1).filter(j=>j>=0);
+ const mejor=cumple.length?cumple[0]:res.indexOf(Math.min(...res));
+ let txt;
+ if(i===mejor)txt=`✅ <b>${d} mg/L: la dosis de planta.</b> Menor dosis que deja el sobrenadante en objetivo (${fmt(r,1)} NTU). Más producto solo compra lodos y aluminio residual.`;
+ else if(d<DOSIS[mejor])txt=`⚠️ <b>${d} mg/L se queda corta:</b> sobrenadante ${fmt(r,1)} NTU. Flóculo fino, filtros que se colmatan. El codo de la curva está en ${DOSIS[mejor]} mg/L.`;
+ else txt=`⚠️ <b>${d} mg/L es sobredosis:</b> ${fmt(r,1)} NTU y empeorando por reestabilización. Gastás producto, generás lodos y sube el aluminio. Con ${DOSIS[mejor]} mg/L alcanza.`;
+ if(alk<50)txt+=`\nOjo: alcalinidad baja (${alk} mg/L). Sin colchón, el pH se cae al coagular: en planta real, corregir alcalinidad o bajar dosis.`;
+ if(ph<6.3||ph>8.2)txt+=`\nOjo: pH ${fmt(ph,1)} fuera de la ventana cómoda del coagulante: la dosis óptima se corre y el aluminio soluble sube.`;
+ $("j-out").innerHTML=txt;
+}
+["j-turb","j-ph","j-alk"].forEach(id=>$(id).addEventListener("input",()=>pintarJarras()));
+$("j-nuevo").onclick=()=>{
+ $("j-turb").value=10+Math.round(Math.random()*240);
+ $("j-ph").value=(6+Math.random()*2.6).toFixed(1);
+ $("j-alk").value=20+Math.round(Math.random()*200);
+ pintarJarras();$("j-out").textContent="Agua cruda nueva. Tocá un vaso para elegir dosis.";};
+pintarJarras();
+
+/* ===== REGISTRO DE TURNO ===== */
+const REFS=[["turb","Turbiedad",v=>v<=0.8?"ok":v<=4?"warn":"bad",v=>fmt(v,2)+" NTU"],
+ ["ph","pH",v=>v>=6.5&&v<=9.5?"ok":"bad",v=>fmt(v,2)],
+ ["cl","Cloro libre",v=>v>=0.2&&v<=1?"ok":v>1?"warn":"bad",v=>fmt(v,2)+" mg/L"],
+ ["col","Color",v=>v<=15?"ok":"bad",v=>fmt(v,0)+" Pt/Co"],
+ ["cond","Conductividad",v=>v<=2500?"ok":"bad",v=>fmt(v,0)+" µS/cm"],
+ ["al","Aluminio",v=>v<=200?"ok":"bad",v=>fmt(v,0)+" µg/L"],
+ ["nh","Amonio",v=>v<=0.5?"ok":"bad",v=>fmt(v,2)+" mg/L"]];
+const leer=()=>{try{return JSON.parse(localStorage.getItem("probeta-turno")||"[]")}catch(e){return[]}};
+const guardar=a=>localStorage.setItem("probeta-turno",JSON.stringify(a.slice(-60)));
+function pintarTurno(){
+ const a=leer(),lista=$("t-lista");lista.innerHTML="";
+ [...a].reverse().forEach(r=>{
+  const div=document.createElement("div");div.className="reg";
+  div.innerHTML=`<b>${r.fecha} · Turno ${r.turno}</b><br>`+
+   REFS.filter(([k])=>r[k]!=null&&r[k]!=="").map(([k,n,cls,f])=>`${n}: ${f(+r[k])}`).join(" · ");
+  lista.appendChild(div);});
+ if(!a.length)lista.innerHTML='<p class="ayuda">Todavía no hay rondas. Cargá la primera o tocá «Cargar ejemplo».</p>';
+ const c=$("tend"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ const serie=(k,col,max)=>{const pts=a.filter(r=>r[k]!=null&&r[k]!=="");
+  if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=3;x.beginPath();
+  pts.forEach((r,i)=>{const px=30+i*(c.width-60)/(pts.length-1),py=c.height-25-Math.min(1,+r[k]/max)*(c.height-55);
+   i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+  pts.forEach((r,i)=>{const px=30+i*(c.width-60)/(pts.length-1),py=c.height-25-Math.min(1,+r[k]/max)*(c.height-55);
+   x.fillStyle=col;x.beginPath();x.arc(px,py,4.5,0,7);x.fill()});};
+ serie("turb","#2fd4e8",4);serie("cl","#3fe08c",1.5);
+ x.fillStyle="#9fc4d4";x.font="15px system-ui";
+ x.fillText("— turbiedad (0–4 NTU)",30,22);x.fillStyle="#3fe08c";x.fillText("— cloro libre (0–1,5 mg/L)",300,22);
+}
+$("t-guardar").onclick=()=>{
+ const r={fecha:new Date().toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),turno:$("t-turno").value};
+ let alguno=false;
+ REFS.forEach(([k])=>{const v=$("t-"+k).value;r[k]=v===""?null:+v;if(v!=="")alguno=true});
+ if(!alguno){$("t-sem").innerHTML='<span class="punto warn">Cargá al menos un valor.</span>';return}
+ const a=leer();a.push(r);guardar(a);
+ $("t-sem").innerHTML=REFS.filter(([k])=>r[k]!=null).map(([k,n,cls,f])=>
+  `<span class="punto ${cls(r[k])}">${cls(r[k])==="ok"?"🟢":cls(r[k])==="warn"?"🟠":"🔴"} ${n} ${f(r[k])}</span>`).join("");
+ pintarTurno();};
+$("t-demo").onclick=()=>{
+ const hoy=new Date(),a=leer();
+ [[0.42,7.3,0.62,6,640,85,0.04],[0.55,7.4,0.55,7,655,95,0.05],[0.9,7.2,0.41,9,648,130,0.07],[0.48,7.35,0.68,6,642,88,0.04]]
+ .forEach((v,i)=>{const f=new Date(hoy-(3-i)*864e5);
+  a.push({fecha:f.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"})+" 06:10",turno:"Mañana",
+   turb:v[0],ph:v[1],cl:v[2],col:v[3],cond:v[4],al:v[5],nh:v[6]})});
+ guardar(a);pintarTurno();};
+$("t-borrar").onclick=()=>{localStorage.removeItem("probeta-turno");$("t-sem").innerHTML="";pintarTurno()};
+$("t-copiar").onclick=async()=>{
+ const txt=leer().map(r=>`${r.fecha} Turno ${r.turno}: `+REFS.filter(([k])=>r[k]!=null).map(([k,n,cls,f])=>`${n} ${f(+r[k])}`).join(", ")).join("\n");
+ try{await navigator.clipboard.writeText(txt||"Sin rondas");$("t-copiar").textContent="¡Copiado!"}catch(e){$("t-copiar").textContent="No se pudo copiar"}
+ setTimeout(()=>$("t-copiar").textContent="Copiar historial",1800);};
+pintarTurno();
+
+/* ===== CASOS ===== */
+const CASOS=[
+{q:"Salida de filtros: turbiedad 2,8 NTU y subiendo. Ayer 0,4. El agua cruda viene turbia por crecida. ¿Primer movimiento?",
+ o:["Subir el cloro para compensar","Ensayo de jarras con el agua cruda de hoy y revisar dosis/pH de coagulación","Lavar todos los filtros a la vez"],
+ ok:1,e:"La turbiedad se corrige en clarificación, no con cloro: el cloro con turbiedad alta rinde menos y genera subproductos. Jarras con el agua de hoy, porque la dosis de ayer ya no sirve."},
+{q:"Cloro libre en salida 0,08 mg/L, cloro total 0,85 mg/L. ¿Qué te está diciendo el agua?",
+ o:["El fotómetro está roto","Hay amonio/materia orgánica: casi todo el cloro está combinado como cloraminas","Sobra cloro, bajar dosis"],
+ ok:1,e:"Libre bajo + total alto = demanda de cloro. Revisar amonio en cruda y el punto de cloración antes de dosificar a ciegas."},
+{q:"Aluminio total 320 µg/L, aluminio soluble 60 µg/L. ¿Diagnóstico?",
+ o:["Sobredosis de coagulante","Flóculo escapando: problema de sedimentación o filtros","pH demasiado bajo"],
+ ok:1,e:"Total ≫ soluble significa partículas de flóculo en el agua tratada. El soluble está bien: mirar manto de lodos, caudal por filtro y lavados."},
+{q:"Aluminio soluble 260 µg/L con dosis alta y pH de coagulación 5,6. ¿Qué tocás?",
+ o:["Más coagulante","Centrar el pH en la ventana del coagulante y revisar dosis en jarras","Más cloro"],
+ ok:1,e:"Fuera de ventana de pH el aluminio queda soluble. La dosis se decide en jarras con pH controlado, no a pulso en planta."},
+{q:"pH-metro: calibra con tampón 7 perfecto, pero el tampón 4 lee 4,6. ¿Qué hacés?",
+ o:["Usarlo igual, el 7 es lo que importa","Electrodo cansado: pendiente mala. Limpiar/reactivar o cambiar electrodo y recalibrar","Anotar y corregir a mano"],
+ ok:1,e:"Pendiente fuera de rango = electrodo agotado o sucio. Medir con eso es inventar números con decimales."},
+{q:"En jarras, el vaso de 90 mg/L tiene el flóculo más grande pero el sobrenadante más turbio que el de 45. ¿Dosis?",
+ o:["90: flóculo grande, planta contenta","45: manda el sobrenadante, 90 ya reestabilizó","Promedio: 65"],
+ ok:1,e:"Se elige por claridad del sobrenadante y menor dosis que cumple. Sobredosis reestabiliza partículas y empeora el agua."},
+{q:"Amonio en cruda salta de 0,05 a 0,9 mg/L. ¿Qué esperás en planta?",
+ o:["Nada, el amonio no afecta","Demanda de cloro alta, cloraminas y posible nitrito en red: avisar y ajustar cloración con criterio","Bajar el coagulante"],
+ ok:1,e:"El amonio consume cloro y forma combinado. Es señal de contaminación reciente: se registra, se avisa y se vigila la red."},
+{q:"Conductividad pasa de 650 a 1.400 µS/cm en una hora, resto normal. ¿Primer paso?",
+ o:["Subir coagulante","Repetir medición y verificar celda/patrón; si confirma, cambio de fuente o intrusión: registrar y avisar","Bajar el cloro"],
+ ok:1,e:"La conductividad no se corrige con coagulante. Primero descartar error de medición; si es real, es un cambio de agua cruda que hay que escalar."},
+{q:"Oxidabilidad y color de cruda se duplican tras la lluvia, turbiedad parecida. ¿Qué manda la dosis hoy?",
+ o:["La turbiedad, como siempre","La materia orgánica: jarras mirando color residual, no solo turbiedad","Nada, esperar a que pase"],
+ ok:1,e:"Con carga orgánica alta, el color/oxidabilidad puede mandar la dosis aunque la turbiedad no grite. Por eso las jarras se leen completas."},
+{q:"DPD rosa intensísimo, fuera de escala, en una muestra que debería tener 0,5 mg/L. ¿Qué sospechás?",
+ o:["Cloro altísimo seguro","Interferencia: manganeso oxidado, color/turbiedad o reactivo vencido. Blanco, dilución y repetir","Anotar el máximo de la escala"],
+ ok:1,e:"El DPD tiene interferencias conocidas. Blanco de muestra, diluir con agua sin cloro y repetir antes de tocar la dosificación."}
+];
+let casoI=0,casoScore=0,casoResp=0;
+function pintarCaso(){
+ const c=CASOS[casoI%CASOS.length];
+ $("caso").innerHTML=`<p class="ayuda" style="margin:0 0 6px">Caso ${casoI%CASOS.length+1} de ${CASOS.length} · Aciertos ${casoScore}/${casoResp}</p>
+ <h3 style="line-height:1.45">${c.q}</h3>`+
+ c.o.map((o,i)=>`<button class="opcion" data-i="${i}">${o}</button>`).join("")+
+ `<div id="caso-e"></div>`;
+ document.querySelectorAll("#caso .opcion").forEach(b=>b.onclick=()=>{
+  if(b.disabled)return;
+  document.querySelectorAll("#caso .opcion").forEach(x=>x.disabled=true);
+  const i=+b.dataset.i;casoResp++;
+  if(i===c.ok){casoScore++;b.classList.add("bien")}else{b.classList.add("mal");
+   document.querySelectorAll("#caso .opcion")[c.ok].classList.add("bien")}
+  $("caso-e").innerHTML=`<div class="salida" style="white-space:normal">${i===c.ok?"✅":"❌"} ${c.e}</div>
+   <p style="margin:12px 0 0"><button id="caso-sig">Siguiente caso →</button></p>`;
+  $("caso-sig").onclick=()=>{casoI++;pintarCaso()};});
+}
+pintarCaso();
+</script></body></html>
