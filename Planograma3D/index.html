@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PLANOGRAMA 3D — Transformá la góndola módulo a módulo</title>
+<meta name="description" content="Simulador 3D de planogramas: módulos, niveles, familias, frentes, capacidad, huecos y orden de implantación. Sin registro.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#060a12;color:#eef4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#scene{position:fixed;inset:0;touch-action:none}canvas{display:block}
+.hud{position:fixed;top:0;left:0;right:0;padding:calc(9px + env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:5}
+.logo{font-weight:900;letter-spacing:.12em;font-size:21px;line-height:1;text-shadow:0 2px 18px #000}.logo span{color:#38e1c6}
+.tag{font-size:10px;opacity:.8;letter-spacing:.07em;margin-top:4px;text-transform:uppercase;max-width:40vw}
+.stats{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+.chip{background:rgba(8,14,24,.76);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);border-radius:11px;padding:5px 8px;text-align:center;min-width:56px}
+.chip b{display:block;font-size:15px;color:#7ef0d4}.chip.bad b{color:#ff6b6b}.chip i{font-style:normal;font-size:8px;letter-spacing:.09em;text-transform:uppercase;opacity:.72}
+#step{position:fixed;top:calc(78px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;background:rgba(56,225,198,.95);color:#04231c;font-weight:900;font-size:13px;padding:9px 15px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.5);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.modes{position:fixed;left:0;right:0;bottom:calc(252px + env(safe-area-inset-bottom));display:flex;gap:7px;justify-content:center;z-index:5;padding:0 8px}
+.modes button,.tabs button{border:1px solid rgba(255,255,255,.18);background:rgba(10,16,28,.82);color:#eef4ff;border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;backdrop-filter:blur(8px)}
+.modes button.on{background:#38e1c6;color:#04231c;border-color:#38e1c6}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(180deg,rgba(10,16,28,.88),rgba(6,10,18,.97));border-top:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);padding:8px 12px calc(10px + env(safe-area-inset-bottom));height:252px;display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}.tabs button.on{background:#ffd54f;color:#241a00;border-color:#ffd54f}
+.body{overflow-y:auto;flex:1;scrollbar-width:none}.body::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+.prod{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;border-radius:13px;padding:8px;text-align:left;font-size:12px;line-height:1.25}
+.prod b{display:block;font-size:13px}.prod small{opacity:.75}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.row{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:13px}.row label{width:118px;opacity:.88}.row output{width:64px;text-align:right;font-weight:900;color:#7ef0d4}
+input[type=range]{flex:1;accent-color:#38e1c6}
+.big{width:100%;border:0;border-radius:15px;padding:13px;font-weight:900;font-size:15px;background:#38e1c6;color:#04231c;margin:6px 0}
+.ghost{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.sel{background:rgba(56,225,198,.12);border:1px solid rgba(56,225,198,.45);border-radius:14px;padding:9px;margin-bottom:8px;font-size:13px;line-height:1.45}
+.sel .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sel .acts button{flex:1;min-width:62px;border:0;border-radius:10px;padding:9px 4px;font-weight:900;background:#eef4ff;color:#0a1424}
+.warn{color:#ffb3b3;font-weight:800}.ok{color:#7ef0d4;font-weight:800}
+ol.lista{margin:4px 0;padding-left:22px;line-height:1.55;font-size:13px}ol.lista li{margin:5px 0}
+#gate{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:radial-gradient(ellipse at 50% 20%,rgba(56,225,198,.25),transparent 55%),linear-gradient(180deg,#07131c,#04070d);text-align:center;padding:24px}
+#gate h1{font-size:clamp(34px,9vw,64px);margin:8px 0;letter-spacing:.04em}#gate h1 span{color:#38e1c6}
+#gate p{opacity:.85;line-height:1.6;max-width:520px;margin:auto}
+@media(max-height:640px){.panel{height:218px}.modes{bottom:calc(218px + env(safe-area-inset-bottom))}#step{top:calc(68px + env(safe-area-inset-top))}}
+</style></head><body>
+<div id="scene"></div>
+<div class="hud"><div><div class="logo">PLANOGRAMA <span>3D</span></div><div class="tag">Módulos · familias · frentes · implantación</div></div>
+<div class="stats" id="stats"></div></div>
+<div id="step">① Tocá un producto de la góndola</div>
+<div class="modes" id="modes">
+<button data-m="antes">◀ ANTES</button><button data-m="despues" class="on">DESPUÉS ▶</button><button data-m="pasillo">🏪 Pasillo entero</button><button data-m="auto">✨ Auto-implantar</button>
+</div>
+<div class="panel"><div class="tabs" id="tabs">
+<button data-t="prod" class="on">🧺 Productos</button><button data-t="med">📐 Medidas</button><button data-t="lista">📋 Implantación</button>
+</div><div class="body" id="body"></div></div>
+<div id="gate"><div><div style="font-size:44px">🧭</div><h1>PLANOGRAMA <span>3D</span></h1><p><b>Próximamente.</b><br>La góndola se transforma el <b>2 de enero a las 12:00</b>.<br>Módulos, familias, frentes y capacidad, como en una implantación real.</p></div></div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+"use strict";
+var APERTURA=new Date("2027-01-02T12:00:00+01:00").getTime();
+var preview=/[?&]preview=1/.test(location.search)||location.protocol==="file:";
+if(Date.now()<APERTURA&&!preview){document.getElementById("gate").style.display="grid";throw new Error("gate");}
+
+/* ---------- datos retail genéricos ---------- */
+var FAM={Conservas:0xe4572e,Pasta:0xf2c14e,Aceites:0x7fb069,Bebidas:0x3fa9ff,Limpieza:0x38e1c6,Dulces:0xe879a6};
+var CAT=[
+["Tomate triturado","Conservas",8,12,8,1.15,42],["Atún en aceite","Conservas",9,5,9,1.85,68],["Garbanzos cocidos","Conservas",8,12,8,0.95,35],["Maíz dulce","Conservas",8,9,8,1.05,30],
+["Espagueti 500g","Pasta",7,30,5,0.99,55],["Macarrones 500g","Pasta",10,22,7,0.95,48],["Arroz largo 1kg","Pasta",12,20,6,1.35,40],["Fideos finos","Pasta",7,28,5,0.89,33],
+["Aceite oliva 1L","Aceites",9,29,9,8.95,22],["Aceite girasol 1L","Aceites",9,28,9,2.15,26],["Vinagre 75cl","Aceites",8,26,8,1.25,18],
+["Cola 1,5L","Bebidas",10,32,10,1.45,60],["Zumo naranja 1L","Bebidas",8,24,8,1.65,44],["Agua mineral 1,5L","Bebidas",9,33,9,0.55,70],["Cerveza 33cl","Bebidas",7,23,7,0.85,90],
+["Detergente 3L","Limpieza",16,30,11,9.95,16],["Lavavajillas 1L","Limpieza",9,26,7,2.45,28],["Lejía 2L","Limpieza",11,28,9,1.35,20],
+["Galletas chocolate","Dulces",22,8,6,1.95,38],["Chocolate con leche","Dulces",16,8,2,1.25,75],["Cereales miel","Dulces",20,30,6,3.25,24]
+].map(function(a,i){return{id:i,nombre:a[0],fam:a[1],w:a[2],h:a[3],d:a[4],precio:a[5],rot:a[6]};});
+
+/* estado: niveles de abajo a arriba, cada uno lista de {cat,frentes} */
+function P(n,f){return{cat:CAT.findIndex(function(c){return c.nombre===n;}),frentes:f};}
+var ANTES=[
+[P("Detergente 3L",3),P("Lejía 2L",4),P("Cola 1,5L",5),P("Agua mineral 1,5L",5)],
+[P("Tomate triturado",6),P("Garbanzos cocidos",5),P("Maíz dulce",5),P("Atún en aceite",7)],
+[P("Espagueti 500g",6),P("Macarrones 500g",5),P("Arroz largo 1kg",5),P("Fideos finos",5)],
+[P("Aceite oliva 1L",5),P("Aceite girasol 1L",5),P("Vinagre 75cl",4),P("Zumo naranja 1L",6)],
+[P("Galletas chocolate",4),P("Cereales miel",4),P("Chocolate con leche",8),P("Lavavajillas 1L",5)]
+];
+var estado=JSON.parse(JSON.stringify(ANTES));
+var cfg={modulos:4,anchoModulo:100,fondo:40,niveles:5};
+var sel=null, nivelSel=2, tab="prod", vista="despues", pasillo=false;
+var ALTURAS=[0,42,82,124,168]; /* cm base de cada nivel */
+var ALTO_TOTAL=210;
+
+function nivelData(){return vista==="antes"?ANTES:estado;}
+function anchoTotal(){return cfg.modulos*cfg.anchoModulo;}
+function usado(niv){return niv.reduce(function(s,p){return s+CAT[p.cat].w*p.frentes;},0);}
+function huecoNivel(i){return anchoTotal()-usado(nivelData()[i]);}
+function capacidad(p){return p.frentes*Math.max(1,Math.floor(cfg.fondo/CAT[p.cat].d));}
+function gapNivel(i){var top=i+1<ALTURAS.length?ALTURAS[i+1]:ALTO_TOTAL;return top-ALTURAS[i]-3;}
+function noEntra(){var r=[];nivelData().forEach(function(niv,i){if(huecoNivel(i)<0)r.push("Nivel "+(i+1)+" se pasa "+Math.abs(huecoNivel(i))+" cm");
+ niv.forEach(function(p){if(CAT[p.cat].h>gapNivel(i))r.push(CAT[p.cat].nombre+" no entra en nivel "+(i+1)+" ("+CAT[p.cat].h+" cm > "+gapNivel(i)+" cm)");});});return r;}
+
+/* ---------- three ---------- */
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x0a101c);scene.fog=new THREE.Fog(0x0a101c,900,2200);
+var camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,1,4000);
+var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.getElementById("scene").appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdfeaff,0x1a2436,.95));
+var sol=new THREE.DirectionalLight(0xffffff,1.6);sol.position.set(260,420,520);sol.castShadow=true;
+sol.shadow.mapSize.set(2048,2048);sol.shadow.camera.left=-520;sol.shadow.camera.right=520;sol.shadow.camera.top=420;sol.shadow.camera.bottom=-80;
+scene.add(sol);
+var foco=new THREE.PointLight(0x38e1c6,.7,900);foco.position.set(0,300,320);scene.add(foco);
+
+/* suelo tienda */
+(function(){var c=document.createElement("canvas");c.width=c.height=256;var g=c.getContext("2d");
+g.fillStyle="#141c2a";g.fillRect(0,0,256,256);g.strokeStyle="rgba(255,255,255,.13)";g.lineWidth=3;
+g.strokeRect(0,0,256,256);g.beginPath();g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();
+var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(18,18);
+var suelo=new THREE.Mesh(new THREE.PlaneGeometry(2600,1600),new THREE.MeshStandardMaterial({map:t,roughness:.35,metalness:.1}));
+suelo.rotation.x=-Math.PI/2;suelo.position.set(0,0,260);suelo.receiveShadow=true;scene.add(suelo);
+/* techo luces */
+for(var i=-3;i<=3;i++){var luz=new THREE.Mesh(new THREE.BoxGeometry(150,4,18),new THREE.MeshBasicMaterial({color:0xeaf6ff}));
+luz.position.set(i*210,330,180);scene.add(luz);}})();
+
+var grupo=new THREE.Group();scene.add(grupo);
+var pickables=[];
+function etiqueta(texto,color,precio){var c=document.createElement("canvas");c.width=256;c.height=256;var g=c.getContext("2d");
+var col="#"+color.toString(16).padStart(6,"0");g.fillStyle=col;g.fillRect(0,0,256,256);
+g.fillStyle="rgba(255,255,255,.92)";g.fillRect(14,54,228,118);
+g.fillStyle="#14202e";g.font="bold 30px system-ui";g.textAlign="center";
+var palabras=texto.split(" "),lineas=[],l="";
+palabras.forEach(function(w){if((l+" "+w).trim().length>13){lineas.push(l.trim());l=w;}else l+=" "+w;});lineas.push(l.trim());
+lineas.slice(0,3).forEach(function(s,i){g.fillText(s,128,98+i*34);});
+g.fillStyle="#fff";g.font="900 34px system-ui";g.fillText(precio.toFixed(2).replace(".",",")+" €",128,222);
+var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+var texCache={};
+function materialProducto(cat){if(!texCache[cat.id]){var frente=new THREE.MeshStandardMaterial({map:etiqueta(cat.nombre,FAM[cat.fam],cat.precio),roughness:.55});
+var lado=new THREE.MeshStandardMaterial({color:FAM[cat.fam],roughness:.7});
+texCache[cat.id]=[lado,lado,lado,lado,frente,lado];}return texCache[cat.id];}
+
+function construir(){
+ while(grupo.children.length){var o=grupo.children.pop();grupo.remove(o);}
+ pickables=[];
+ var W=anchoTotal(),x0=-W/2;
+ var metal=new THREE.MeshStandardMaterial({color:0x9fb4c8,roughness:.35,metalness:.75});
+ var oscuro=new THREE.MeshStandardMaterial({color:0x223149,roughness:.6,metalness:.3});
+ /* fondo y montantes */
+ var fondo=new THREE.Mesh(new THREE.BoxGeometry(W+16,ALTO_TOTAL+26,4),oscuro);
+ fondo.position.set(0,(ALTO_TOTAL+26)/2,-cfg.fondo/2-4);fondo.receiveShadow=true;grupo.add(fondo);
+ for(var m=0;m<=cfg.modulos;m++){var mont=new THREE.Mesh(new THREE.BoxGeometry(5,ALTO_TOTAL+26,7),metal);
+  mont.position.set(x0+m*cfg.anchoModulo,(ALTO_TOTAL+26)/2,cfg.fondo/2);mont.castShadow=true;grupo.add(mont);
+  var cartel=new THREE.Mesh(new THREE.BoxGeometry(cfg.anchoModulo-8,16,3),
+   new THREE.MeshStandardMaterial({color:m%2?0x38e1c6:0xffd54f,roughness:.4,emissive:m%2?0x0a3a32:0x3a2c00}));
+  if(m<cfg.modulos){cartel.position.set(x0+m*cfg.anchoModulo+cfg.anchoModulo/2,ALTO_TOTAL+17,cfg.fondo/2+2);grupo.add(cartel);}}
+ /* niveles + productos */
+ nivelData().forEach(function(niv,i){
+  var y=ALTURAS[i];
+  var balda=new THREE.Mesh(new THREE.BoxGeometry(W,3,cfg.fondo+6),metal);
+  balda.position.set(0,y-1.5,0);balda.castShadow=balda.receiveShadow=true;grupo.add(balda);
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(W,5,1.6),new THREE.MeshStandardMaterial({color:i===nivelSel?0xffd54f:0xe8eef7,roughness:.4}));
+  rail.position.set(0,y+2.5,cfg.fondo/2+3.4);grupo.add(rail);
+  var x=x0+2;
+  niv.forEach(function(p,j){var cat=CAT[p.cat];
+   for(var f=0;f<p.frentes;f++){
+    var prof=Math.min(cat.d,cfg.fondo);
+    var caja=new THREE.Mesh(new THREE.BoxGeometry(cat.w-.7,cat.h,prof),materialProducto(cat));
+    caja.position.set(x+cat.w/2,y+cat.h/2,cfg.fondo/2-prof/2);
+    caja.castShadow=caja.receiveShadow=true;
+    caja.userData={nivel:i,idx:j};
+    if(sel&&sel.nivel===i&&sel.idx===j&&vista!=="antes"){caja.position.z+=7;caja.position.y+=3;}
+    grupo.add(caja);pickables.push(caja);
+    /* unidades detrás, atenuadas */
+    var detras=Math.min(3,Math.floor(cfg.fondo/cat.d)-1);
+    for(var d=1;d<=detras;d++){var b=new THREE.Mesh(new THREE.BoxGeometry(cat.w-.9,cat.h-.6,prof-.6),
+      new THREE.MeshStandardMaterial({color:FAM[cat.fam],roughness:.85,transparent:true,opacity:.55}));
+     b.position.set(x+cat.w/2,y+cat.h/2,cfg.fondo/2-prof/2-d*(prof+1));grupo.add(b);}
+    x+=cat.w;}
+  });
+  /* hueco visible */
+  var hueco=huecoNivel(i);
+  if(hueco>4){var h=new THREE.Mesh(new THREE.BoxGeometry(hueco-4,gapNivel(i)-4,2),
+    new THREE.MeshBasicMaterial({color:0xff5252,transparent:true,opacity:.16}));
+   h.position.set(x+hueco/2-2,y+gapNivel(i)/2,cfg.fondo/2-1);grupo.add(h);}
+ });
+ actualizarHUD();renderPanel();
+}
+function actualizarHUD(){
+ var datos=nivelData(),unidades=0,frentes=0,valor=0;
+ datos.forEach(function(niv){niv.forEach(function(p){unidades+=capacidad(p);frentes+=p.frentes;valor+=capacidad(p)*CAT[p.cat].precio;});});
+ var huecos=datos.reduce(function(s,_,i){return s+Math.max(0,huecoNivel(i));},0);
+ var fallos=noEntra();
+ document.getElementById("stats").innerHTML=
+  chip(cfg.modulos+"×"+cfg.anchoModulo,"módulos cm")+chip(frentes,"frentes")+chip(unidades,"unidades")+
+  chip(huecos+" cm","hueco",huecos>120)+chip(fallos.length?fallos.length+" ⚠":"OK","entra",fallos.length>0);
+ document.getElementById("step").textContent=vista==="antes"?"◀ Así estaba antes · tocá DESPUÉS":
+  sel?"② "+CAT[estado[sel.nivel][sel.idx].cat].nombre+" · frentes, nivel o arrastrá ↔":
+  "① Tocá un producto · nivel "+(nivelSel+1)+" seleccionado";
+}
+function chip(v,l,bad){return '<div class="chip'+(bad?" bad":"")+'"><b>'+v+"</b><i>"+l+"</i></div>";}
+
+/* ---------- panel ---------- */
+function renderPanel(){
+ var b=document.getElementById("body");
+ document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.t===tab);});
+ if(tab==="prod"){
+  var html="";
+  if(sel&&vista!=="antes"){var p=estado[sel.nivel][sel.idx],cat=CAT[p.cat];
+   html+='<div class="sel"><b>'+cat.nombre+"</b> · "+cat.fam+" · "+cat.w+"×"+cat.h+"×"+cat.d+" cm · nivel "+(sel.nivel+1)+
+   "<br>Frentes <b>"+p.frentes+"</b> · capacidad <b>"+capacidad(p)+" uds</b> · ocupa <b>"+(cat.w*p.frentes)+" cm</b> · rotación "+cat.rot+"/sem"+
+   (cat.h>gapNivel(sel.nivel)?'<br><span class="warn">⚠ No entra: '+cat.h+" cm de alto, hueco "+gapNivel(sel.nivel)+" cm</span>":"")+
+   '<div class="acts"><button data-a="menos">− Frente</button><button data-a="mas">+ Frente</button><button data-a="subir">⬆ Nivel</button><button data-a="bajar">⬇ Nivel</button><button data-a="quitar">✕ Quitar</button></div></div>';}
+  html+='<div class="row"><label>Nivel destino</label><input type="range" id="nivelR" min="1" max="5" step="1" value="'+(nivelSel+1)+'"><output>Nivel '+(nivelSel+1)+" · hueco "+Math.max(0,huecoNivel(nivelSel))+" cm</output></div>";
+  html+='<div class="grid">'+CAT.map(function(c){return '<button class="prod" data-add="'+c.id+'"><span class="dot" style="background:#'+FAM[c.fam].toString(16).padStart(6,"0")+'"></span><b>'+c.nombre+"</b><small>"+c.fam+" · "+c.w+"×"+c.h+"×"+c.d+" cm<br>"+c.precio.toFixed(2).replace(".",",")+" € · rot "+c.rot+"</small></button>";}).join("")+"</div>";
+  b.innerHTML=html;
+  b.querySelector("#nivelR").oninput=function(e){nivelSel=+e.target.value-1;construir();};
+  b.querySelectorAll("[data-add]").forEach(function(x){x.onclick=function(){anadir(+x.dataset.add);};});
+  b.querySelectorAll("[data-a]").forEach(function(x){x.onclick=function(){accion(x.dataset.a);};});
+ }else if(tab==="med"){
+  b.innerHTML=
+  fila("Módulos","modulos",1,8,1,cfg.modulos+" mód")+
+  fila("Ancho módulo","anchoModulo",80,125,5,cfg.anchoModulo+" cm")+
+  fila("Fondo balda","fondo",30,60,5,cfg.fondo+" cm")+
+  '<p style="font-size:13px;line-height:1.55;opacity:.9">Góndola total: <b>'+anchoTotal()+' cm</b> de ancho × '+ALTO_TOTAL+' cm de alto. '+
+  'Niveles a '+ALTURAS.join(", ")+' cm. El fondo manda la capacidad: unidades = frentes × filas que entran en '+cfg.fondo+' cm.</p>'+
+  (noEntra().length?'<p class="warn">⚠ '+noEntra().join("<br>⚠ ")+"</p>":'<p class="ok">✓ Todo entra en la góndola.</p>');
+  b.querySelectorAll("input[type=range]").forEach(function(r){r.oninput=function(){cfg[r.dataset.k]=+r.value;construir();};});
+ }else{
+  var pasos=listaTrabajo();
+  b.innerHTML='<ol class="lista">'+pasos.map(function(s){return "<li>"+s+"</li>";}).join("")+"</ol>"+
+  '<button class="big" id="copiar">📋 Copiar lista de trabajo</button>'+
+  '<button class="big ghost" id="reset">↺ Volver al planograma inicial</button>';
+  b.querySelector("#copiar").onclick=function(){var t="PLANOGRAMA 3D — Orden de implantación\n"+pasos.map(function(s,i){return (i+1)+". "+s.replace(/<[^>]+>/g,"");}).join("\n");
+   if(navigator.clipboard)navigator.clipboard.writeText(t);this.textContent="✓ Copiada";};
+  b.querySelector("#reset").onclick=function(){estado=JSON.parse(JSON.stringify(ANTES));sel=null;vista="despues";sincronizarModos();construir();};
+ }
+}
+function fila(label,k,min,max,step,val){return '<div class="row"><label>'+label+'</label><input type="range" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+cfg[k]+'"><output>'+val+"</output></div>";}
+function anadir(id){if(vista==="antes")vista="despues";
+ var niv=estado[nivelSel],ex=niv.find(function(p){return p.cat===id;});
+ if(ex){ex.frentes++;sel={nivel:nivelSel,idx:niv.indexOf(ex)};}
+ else{niv.push({cat:id,frentes:2});sel={nivel:nivelSel,idx:niv.length-1};}
+ sincronizarModos();construir();}
+function accion(a){if(!sel)return;var niv=estado[sel.nivel],p=niv[sel.idx];
+ if(a==="mas")p.frentes=Math.min(30,p.frentes+1);
+ if(a==="menos"){p.frentes--;if(p.frentes<1){niv.splice(sel.idx,1);sel=null;}}
+ if(a==="quitar"){niv.splice(sel.idx,1);sel=null;}
+ if((a==="subir"||a==="bajar")&&sel){var destino=sel.nivel+(a==="subir"?1:-1);
+  if(destino>=0&&destino<5){niv.splice(sel.idx,1);estado[destino].push(p);sel={nivel:destino,idx:estado[destino].length-1};nivelSel=destino;}}
+ construir();}
+function listaTrabajo(){
+ var pasos=["Foto del <b>antes</b> y retirar producto caducado o dañado. Tienda abierta: trabajar módulo a módulo, sin bloquear el pasillo."];
+ estado.forEach(function(niv,i){
+  var orden=niv.map(function(p){return CAT[p.cat].nombre+" ×"+p.frentes+" frentes ("+capacidad(p)+" uds)";}).join(" → ");
+  pasos.push("<b>Nivel "+(i+1)+"</b> ("+ALTURAS[i]+" cm): "+(orden||"vacío")+". Hueco libre: "+Math.max(0,huecoNivel(i))+" cm.");
+ });
+ pasos.push("Ajustar raíles de precio a cada frente y comprobar que cada etiqueta cae bajo su producto.");
+ pasos.push("Frentear, alinear a ras de balda y foto del <b>después</b> para cerrar la implantación.");
+ if(noEntra().length)pasos.push('<span class="warn">Antes de empezar, resolver: '+noEntra().join("; ")+"</span>");
+ return pasos;
+}
+
+/* auto-implantar: familias juntas, rotación manda frentes, pesado abajo */
+function autoImplantar(){
+ var todos=[];estado.forEach(function(niv){niv.forEach(function(p){todos.push(p.cat);});});
+ todos=[...new Set(todos)];
+ var porFam={};todos.forEach(function(id){(porFam[CAT[id].fam]=porFam[CAT[id].fam]||[]).push(id);});
+ var ordenFam=["Limpieza","Bebidas","Conservas","Pasta","Aceites","Dulces"].filter(function(f){return porFam[f];});
+ var nuevo=[[],[],[],[],[]],nivel=0,x=0,W=anchoTotal();
+ ordenFam.forEach(function(fam){
+  porFam[fam].sort(function(a,b){return CAT[b].rot-CAT[a].rot;}).forEach(function(id){
+   var cat=CAT[id];
+   while(nivel<5&&cat.h>gapNivel(nivel)){nivel++;x=0;}
+   if(nivel>4)return;
+   var frentes=Math.max(2,Math.min(10,Math.round(cat.rot/9)));
+   if(x+cat.w*frentes>W){frentes=Math.floor((W-x)/cat.w);}
+   if(frentes<1){nivel++;x=0;if(nivel>4)return;frentes=Math.max(2,Math.min(10,Math.round(cat.rot/9)));}
+   nuevo[nivel].push({cat:id,frentes:frentes});x+=cat.w*frentes;
+  });
+ });
+ estado=nuevo;sel=null;vista="despues";sincronizarModos();construir();
+}
+
+/* ---------- modos / tabs ---------- */
+function sincronizarModos(){document.querySelectorAll("#modes button").forEach(function(x){
+ x.classList.toggle("on",x.dataset.m===vista||(x.dataset.m==="pasillo"&&pasillo));});}
+document.getElementById("modes").addEventListener("click",function(e){var m=e.target.dataset.m;if(!m)return;
+ if(m==="antes"||m==="despues"){vista=m;sel=null;}
+ if(m==="pasillo"){pasillo=!pasillo;cfg.modulos=pasillo?8:4;distancia=pasillo?980:620;}
+ if(m==="auto"){autoImplantar();return;}
+ sincronizarModos();construir();});
+document.getElementById("tabs").addEventListener("click",function(e){var t=e.target.dataset.t;if(!t)return;tab=t;renderPanel();});
+
+/* ---------- cámara + tocar/arrastrar ---------- */
+var angulo=.32,alto=.34,distancia=620,objetivo=new THREE.Vector3(0,105,0);
+var ray=new THREE.Raycaster(),puntero=new THREE.Vector2();
+var drag=null,arrastreProd=null,pinch=0;
+function posPuntero(e){puntero.x=(e.clientX/innerWidth)*2-1;puntero.y=-(e.clientY/innerHeight)*2+1;}
+renderer.domElement.addEventListener("pointerdown",function(e){
+ posPuntero(e);ray.setFromCamera(puntero,camera);
+ var hit=ray.intersectObjects(pickables)[0];
+ if(hit&&vista!=="antes"){sel={nivel:hit.object.userData.nivel,idx:hit.object.userData.idx};nivelSel=sel.nivel;
+  arrastreProd={x:e.clientX,obj:hit.object,movido:false};construir();}
+ else drag={x:e.clientX,y:e.clientY};
+});
+renderer.domElement.addEventListener("pointermove",function(e){
+ if(arrastreProd){var dx=e.clientX-arrastreProd.x;
+  if(Math.abs(dx)>24){arrastreProd.movido=true;
+   var niv=estado[sel.nivel],dir=dx>0?1:-1,nuevo=sel.idx+dir;
+   if(nuevo>=0&&nuevo<niv.length){var t=niv[sel.idx];niv[sel.idx]=niv[nuevo];niv[nuevo]=t;sel.idx=nuevo;arrastreProd.x=e.clientX;construir();}}}
+ else if(drag){angulo-=(e.clientX-drag.x)*.005;alto=Math.max(.08,Math.min(1.15,alto+(e.clientY-drag.y)*.004));
+  drag={x:e.clientX,y:e.clientY};}
+});
+addEventListener("pointerup",function(){drag=null;arrastreProd=null;});
+renderer.domElement.addEventListener("touchmove",function(e){
+ if(e.touches.length===2){var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  if(pinch)distancia=Math.max(320,Math.min(1300,distancia*pinch/d));pinch=d;e.preventDefault();}
+},{passive:false});
+renderer.domElement.addEventListener("touchend",function(){pinch=0;});
+renderer.domElement.addEventListener("wheel",function(e){distancia=Math.max(320,Math.min(1300,distancia+e.deltaY*.6));},{passive:true});
+addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+var reloj=new THREE.Clock();
+function animar(){requestAnimationFrame(animar);var t=reloj.getElapsedTime();
+ if(!drag&&!arrastreProd)angulo+=Math.sin(t*.14)*.00035;
+ camera.position.set(objetivo.x+Math.sin(angulo)*Math.cos(alto)*distancia,
+  objetivo.y+Math.sin(alto)*distancia,objetivo.z+Math.cos(angulo)*Math.cos(alto)*distancia);
+ camera.lookAt(objetivo);renderer.render(scene,camera);}
+construir();sincronizarModos();animar();
+</script></body></html>
