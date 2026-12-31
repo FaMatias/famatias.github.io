@@ -92,6 +92,9 @@ input[type=range]{width:100%;accent-color:var(--green);height:34px}
 </style>
 </head>
 <body>
+<div id="nv-gate" style="position:fixed;inset:0;z-index:9999;background:#04070d;color:#dcebe2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-family:system-ui,sans-serif"><div style="font-size:13px;letter-spacing:.28em;color:#57d992">🌙 PRÓXIMAMENTE</div><div style="font-size:clamp(28px,7vw,44px);font-weight:900">NOCHE EN <span style="color:#57d992">VERDE</span></div><p style="color:#b9d6c6;max-width:420px;line-height:1.55">El turno empieza el 1 de enero a las 12:00. Volvé a esa hora.</p></div>
+<script>(function(){var t=new Date("2027-01-01T12:00:00+01:00").getTime();function c(){if(Date.now()>=t){var e=document.getElementById("nv-gate");if(e)e.remove();}else setTimeout(c,Math.min(t-Date.now(),60000));}c();})();</script>
+
 <canvas id="bg"></canvas><div id="vignette"></div>
 <div id="app">
  <header>
